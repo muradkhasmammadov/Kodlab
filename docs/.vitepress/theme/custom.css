@@ -1,0 +1,47 @@
+:root {
+  /* .NET purple as the brand colour */
+  --vp-c-brand-1: #7c4dff;
+  --vp-c-brand-2: #9670ff;
+  --vp-c-brand-3: #6a3df0;
+  --vp-c-brand-soft: rgba(124, 77, 255, 0.14);
+  --vp-home-hero-name-color: transparent;
+  --vp-home-hero-name-background: linear-gradient(120deg, #7c4dff 20%, #00b4d8);
+  --vp-home-hero-image-background-image: linear-gradient(-45deg, #7c4dff 50%, #00b4d8 50%);
+  --vp-home-hero-image-filter: blur(56px);
+}
+
+/* Comfortable reading */
+.vp-doc p, .vp-doc li { line-height: 1.75; }
+.vp-doc h2 { margin-top: 40px; }
+
+/* "In one sentence" summary box at the top of each lesson */
+.tldr {
+  border-radius: 10px;
+  padding: 12px 16px;
+  margin: 16px 0 24px;
+  background: var(--vp-c-brand-soft);
+  border-left: 5px solid var(--vp-c-brand-1);
+  font-size: 15.5px;
+}
+.tldr b:first-child { color: var(--vp-c-brand-1); }
+
+/* Real-world analogy box */
+.analogy {
+  border-radius: 10px;
+  padding: 12px 16px;
+  margin: 16px 0;
+  background: rgba(0, 180, 216, 0.1);
+  border-left: 5px solid #00b4d8;
+}
+
+/* Side-by-side comparison */
+.compare { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 16px 0; }
+.compare > div { border: 1px solid var(--vp-c-divider); border-radius: 10px; padding: 4px 14px; }
+@media (max-width: 640px) { .compare { grid-template-columns: 1fr; } }
+
+/* Level tags used in the roadmap */
+.lvl { font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 8px; vertical-align: middle; }
+.lvl.b { background: rgba(16, 185, 129, .18); color: #059669; }
+.lvl.i { background: rgba(245, 158, 11, .2); color: #b45309; }
+.lvl.a { background: rgba(239, 68, 68, .18); color: #dc2626; }
+.soon { opacity: .55; }

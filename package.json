@@ -1,0 +1,24 @@
+{
+  "name": "kodlab",
+  "version": "1.0.0",
+  "description": "Learn C# and .NET with clear explanations and animations",
+  "scripts": {
+    "dev": "vitepress dev docs",
+    "build": "vitepress build docs",
+    "preview": "vitepress preview docs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/muradkhasmammadov/kodlab.git"
+  },
+  "bugs": {
+    "url": "https://github.com/muradkhasmammadov/kodlab/issues"
+  },
+  "homepage": "https://github.com/muradkhasmammadov/kodlab#readme",
+  "devDependencies": {
+    "vitepress": "^1.6.4",
+    "vue": "^3.5.48"
+  },
+  "private": true,
+  "type": "module"
+}
