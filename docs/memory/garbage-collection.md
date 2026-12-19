@@ -94,4 +94,4 @@ using var file = File.OpenRead("data.txt");
 
 <Quiz :questions="quiz" />
 
-**Next:** [LINQ: deferred execution →](/linq/deferred-execution)
+**Next:** [async/await & Tasks →](/async/async-await)

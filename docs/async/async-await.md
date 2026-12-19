@@ -138,3 +138,5 @@ await Task.WhenAll(ta, tb);
 <Quiz :questions="quiz" />
 
 **You've reached the end of the first lessons!** Check the [roadmap](/roadmap) to see what's coming next.
+
+**Next:** [Exceptions & error handling →](/errors/exceptions)

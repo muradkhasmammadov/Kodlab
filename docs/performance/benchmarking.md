@@ -1,0 +1,134 @@
+# Benchmarking
+
+<div class="tldr">
+<b>In one sentence</b> Don't guess what's fast: <b>measure</b> it with <b>BenchmarkDotNet</b>, which handles warm-up, the JIT, statistics and memory allocation for you, so you compare real numbers instead of hunches.
+</div>
+
+Performance intuition is often wrong. The "obviously faster" version can be slower once the JIT and CPU caches get involved, and many "optimisations" make code harder to read for no measurable gain. A good benchmark turns opinions into data.
+
+## Real-life analogy
+
+<div class="analogy">
+
+Timing a car with a **stopwatch from the moment you turn the key**, once, on a cold engine, and declaring its top speed: that's `Stopwatch` around one call.
+
+A real test track lets the engine **warm up**, does **many runs**, ignores the one where a bird flew past, and reports the **average and the spread**. BenchmarkDotNet is the test track.
+
+</div>
+
+## Watch it: what BenchmarkDotNet does
+
+<script setup>
+const stages = [
+  { title: 'Build in Release', text: 'Your benchmark project is compiled and run in a <b>separate process</b>, with optimisations on and no debugger attached.', sample: 'dotnet run -c Release' },
+  { title: 'Pilot', text: 'It works out how many times to call your method per iteration, so each measurement is long enough to time accurately, even for nanosecond operations.', sample: 'Pilot: 1,048,576 ops per iteration' },
+  { title: 'Warm-up', text: 'Runs the code until the JIT has produced the optimised tier 1 version and caches are warm. These runs are thrown away.', sample: 'WorkloadWarmup  1..6' },
+  { title: 'Measure', text: 'Many measured iterations, with outliers detected and removed, and the overhead of the benchmark harness itself subtracted.', sample: 'WorkloadActual  1..15' },
+  { title: 'Report', text: 'Mean, error, standard deviation, and with <code>[MemoryDiagnoser]</code> the bytes allocated and GC counts per operation.', sample: '| Method  | Mean     | Allocated |\n| Concat  | 1,204 ns | 4,792 B   |\n| Builder |   182 ns |   312 B   |' }
+]
+
+const quiz = [
+  { q: 'Why is <code>Stopwatch</code> around a single call a bad benchmark?', options: ['Stopwatch is inaccurate', 'It includes JIT time, runs unoptimised tier 0 code, and has no statistics', 'It only measures memory', 'It needs admin rights'], answer: 1, why: 'One cold run measures JIT compilation and noise, not the steady-state speed of your code.' },
+  { q: 'What does <code>[MemoryDiagnoser]</code> add?', options: ['Faster runs', 'Allocated bytes and GC collection counts per operation', 'A memory leak detector', 'Debug symbols'], answer: 1, why: 'Allocations often matter more than raw speed, because they create GC pressure under load.' },
+  { q: 'A benchmark computes a value and never uses it. What can happen?', options: ['Nothing', 'The JIT may optimise the work away entirely, giving impossibly fast results', 'It throws', 'It runs twice'], answer: 1, why: 'Return the result from the benchmark method so BenchmarkDotNet consumes it, preventing dead-code elimination.' },
+  { q: 'Version A has a Mean of 100 ns ± 40 ns, version B 110 ns ± 45 ns. Conclusion?', options: ['A is clearly faster', 'The difference is within the noise; it is not meaningful', 'B is faster', 'Both are broken'], answer: 1, why: 'Look at the error and standard deviation. Overlapping ranges mean you can\'t claim a winner.' }
+]
+</script>
+
+<FlowAnim title="Inside a BenchmarkDotNet run" :stages="stages" />
+
+## Deep dive
+
+### Your first benchmark
+
+```bash
+dotnet new console -o Bench
+cd Bench
+dotnet add package BenchmarkDotNet
+```
+
+```csharp
+using BenchmarkDotNet.Attributes;
+using BenchmarkDotNet.Running;
+
+BenchmarkRunner.Run<StringBuilding>();
+
+[MemoryDiagnoser]
+public class StringBuilding
+{
+    [Params(10, 1000)]
+    public int N;
+
+    [Benchmark(Baseline = true)]
+    public string Concat()
+    {
+        var s = "";
+        for (int i = 0; i < N; i++) s += i;
+        return s;                            // return the result so it isn't optimised away
+    }
+
+    [Benchmark]
+    public string Builder()
+    {
+        var sb = new StringBuilder();
+        for (int i = 0; i < N; i++) sb.Append(i);
+        return sb.ToString();
+    }
+}
+```
+
+```bash
+dotnet run -c Release
+```
+
+### Reading the results
+
+Example output (illustrative: your numbers will differ by machine):
+
+```text
+| Method  | N    | Mean         | Error      | Ratio | Gen0    | Allocated  |
+|-------- |----- |-------------:|-----------:|------:|--------:|-----------:|
+| Concat  | 10   |     98.12 ns |   1.20 ns  |  1.00 |  0.0430 |      360 B |
+| Builder | 10   |     71.40 ns |   0.90 ns  |  0.73 |  0.0254 |      216 B |
+| Concat  | 1000 | 702,300 ns   | 9,100 ns   |  1.00 | 2,000   | 7,780,000 B|
+| Builder | 1000 |   9,850 ns   |   110 ns   |  0.01 |  2.2    |   26,000 B |
+```
+
+- **Mean**: average time per operation.
+- **Error / StdDev**: how much the runs varied. A big spread means a noisy result.
+- **Ratio**: compared to the `Baseline`.
+- **Gen0 / Allocated**: GC pressure per operation (here, per 1,000 operations for Gen0).
+
+Notice the story it tells: at N = 10 the difference barely matters; at N = 1000, `+=` is 70× slower and allocates 300× more memory.
+
+### Useful attributes
+
+| Attribute | Purpose |
+|---|---|
+| `[Params(...)]` | run with several input sizes |
+| `[GlobalSetup]` | prepare data once, outside the measurement |
+| `[Arguments(...)]` | pass arguments to one benchmark method |
+| `[SimpleJob(RuntimeMoniker.Net90)]` / `Net10_0` | compare .NET versions |
+| `[DisassemblyDiagnoser]` | show the JIT's machine code |
+
+### Micro vs macro
+
+BenchmarkDotNet measures **micro** performance: one method in isolation. For the whole application, use:
+
+- **profilers** (`dotnet-trace`, Visual Studio, Rider, PerfView) to find **where** time is spent,
+- **load testing** (k6, NBomber, Bombardier) for requests per second and latency under load,
+- **production metrics** (p50/p95/p99 latency), the numbers users actually feel.
+
+The workflow: **profile** to find the hot spot, **benchmark** the alternatives, **change** the code, then **verify** in the real app.
+
+## Common mistakes
+
+- **Running in Debug** or with the debugger attached. BenchmarkDotNet warns you, so listen to it.
+- **Setup inside the benchmark.** Creating test data in the measured method measures the setup. Use `[GlobalSetup]`.
+- **Dead-code elimination.** Always return or consume the result.
+- **Optimising code that isn't hot.** Saving 50 ns in code that runs once per request doesn't matter next to a 20 ms database call.
+- **Ignoring allocations.** A version that's 5% faster but allocates 10× more can be slower under real load.
+
+<Quiz :questions="quiz" />
+
+**Next:** [Reflection, attributes & source generators →](/performance/reflection-and-source-generators)

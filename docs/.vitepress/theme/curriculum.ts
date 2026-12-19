@@ -19,7 +19,8 @@ export const modules: Module[] = [
       L('How C# runs', 'C# necə işləyir', 'beginner', 6, '/foundations/how-csharp-runs', true),
       L('Variables, types & nullability', 'Dəyişənlər, tiplər və null', 'beginner', 7, '/foundations/variables-and-types'),
       L('Control flow', 'İdarəetmə axını', 'beginner', 5, '/foundations/control-flow'),
-      L('Methods & the call stack', 'Metodlar və çağırış steki', 'beginner', 6, '/foundations/methods-and-call-stack')
+      L('Methods & the call stack', 'Metodlar və çağırış steki', 'beginner', 6, '/foundations/methods-and-call-stack'),
+      L('Strings & text', 'Sətirlər və mətn', 'beginner', 6, '/foundations/strings')
     ]
   },
   {
@@ -29,10 +30,12 @@ export const modules: Module[] = [
       az: 'Vəziyyətini qoruyan, davranış paylaşan və konkret siniflərə deyil, müqavilələrə bağlı olan obyektlərlə modelləşdirmə.'
     },
     lessons: [
-      L('Classes & objects', 'Siniflər və obyektlər', 'beginner', 6),
-      L('Encapsulation & properties', 'İnkapsulyasiya və xassələr', 'beginner', 6),
-      L('Inheritance & polymorphism', 'Varislik və polimorfizm', 'intermediate', 7),
-      L('Interfaces & abstract classes', 'İnterfeyslər və abstrakt siniflər', 'intermediate', 7)
+      L('Classes & objects', 'Siniflər və obyektlər', 'beginner', 6, '/oop/classes-and-objects'),
+      L('Encapsulation & properties', 'İnkapsulyasiya və xassələr', 'beginner', 6, '/oop/encapsulation'),
+      L('Inheritance & polymorphism', 'Varislik və polimorfizm', 'intermediate', 7, '/oop/inheritance-polymorphism'),
+      L('Interfaces & abstract classes', 'İnterfeyslər və abstrakt siniflər', 'intermediate', 7, '/oop/interfaces-abstract-classes'),
+      L('Records, structs & enums', 'Record-lar, struct-lar və enum-lar', 'intermediate', 7, '/oop/records-structs-enums'),
+      L('Static members & extension methods', 'Statik üzvlər və genişləndirmə metodları', 'intermediate', 6, '/oop/static-and-extension-methods')
     ]
   },
   {
@@ -43,9 +46,10 @@ export const modules: Module[] = [
     },
     lessons: [
       L('Collections & LINQ', 'Kolleksiyalar və LINQ', 'beginner', 7, '/linq/deferred-execution'),
-      L('Generics', 'Generiklər', 'intermediate', 6),
-      L('Delegates, events & lambdas', 'Delegatlar, hadisələr və lambdalar', 'intermediate', 7),
-      L('Pattern matching', 'Nümunə uyğunlaşdırma', 'intermediate', 6)
+      L('Generics', 'Generiklər', 'intermediate', 6, '/data/generics'),
+      L('Delegates, events & lambdas', 'Delegatlar, hadisələr və lambdalar', 'intermediate', 7, '/data/delegates-events-lambdas'),
+      L('Pattern matching', 'Nümunə uyğunlaşdırma', 'intermediate', 6, '/data/pattern-matching'),
+      L('Iterators & yield', 'İteratorlar və yield', 'intermediate', 6, '/data/iterators-and-yield')
     ]
   },
   {
@@ -58,7 +62,8 @@ export const modules: Module[] = [
       L('Stack, heap & references', 'Stek, heap və istinadlar', 'intermediate', 7, '/memory/value-vs-reference'),
       L('Garbage collection & disposal', 'Zibil yığımı və azad etmə', 'intermediate', 7, '/memory/garbage-collection'),
       L('async/await & Tasks', 'async/await və Task-lar', 'intermediate', 8, '/async/async-await'),
-      L('Exceptions & error handling', 'İstisnalar və xətaların idarəsi', 'intermediate', 6)
+      L('Exceptions & error handling', 'İstisnalar və xətaların idarəsi', 'intermediate', 6, '/errors/exceptions'),
+      L('Threads, locks & thread safety', 'Axınlar, kilidlər və axın təhlükəsizliyi', 'advanced', 8, '/concurrency/threads-and-locks')
     ]
   },
   {
@@ -68,10 +73,11 @@ export const modules: Module[] = [
       az: 'Dil imkanlarından platformaya keçid: layihələr, asılılıq inyeksiyası, konfiqurasiya və ASP.NET Core sorğu konveyeri.'
     },
     lessons: [
-      L('Projects, solutions & SDK', 'Layihələr, həllər və SDK', 'beginner', 6),
-      L('Dependency injection & hosting', 'Asılılıq inyeksiyası və hostinq', 'intermediate', 7),
-      L('Configuration, logging & options', 'Konfiqurasiya, loq və seçimlər', 'intermediate', 7),
-      L('ASP.NET Core pipeline', 'ASP.NET Core konveyeri', 'intermediate', 8)
+      L('Projects, solutions & SDK', 'Layihələr, həllər və SDK', 'beginner', 6, '/platform/projects-and-sdk'),
+      L('Dependency injection & hosting', 'Asılılıq inyeksiyası və hostinq', 'intermediate', 7, '/platform/dependency-injection'),
+      L('Configuration, logging & options', 'Konfiqurasiya, loq və seçimlər', 'intermediate', 7, '/platform/configuration-and-logging'),
+      L('ASP.NET Core pipeline', 'ASP.NET Core konveyeri', 'intermediate', 8, '/platform/aspnet-core-pipeline'),
+      L('Entity Framework Core', 'Entity Framework Core', 'intermediate', 8, '/platform/ef-core')
     ]
   },
   {
@@ -81,10 +87,10 @@ export const modules: Module[] = [
       az: 'Kodun işlədiyini sübut edin və elə saxlayın: unit testlər, test əvəzediciləri, inteqrasiya testləri və sazlama.'
     },
     lessons: [
-      L('Unit testing with xUnit', 'xUnit ilə unit test', 'beginner', 6),
-      L('Mocks & test doubles', 'Mock-lar və test əvəzediciləri', 'intermediate', 6),
-      L('Integration tests', 'İnteqrasiya testləri', 'intermediate', 7),
-      L('Debugging & diagnostics', 'Sazlama və diaqnostika', 'intermediate', 6)
+      L('Unit testing with xUnit', 'xUnit ilə unit test', 'beginner', 6, '/testing/unit-testing'),
+      L('Mocks & test doubles', 'Mock-lar və test əvəzediciləri', 'intermediate', 6, '/testing/mocks-and-test-doubles'),
+      L('Integration tests', 'İnteqrasiya testləri', 'intermediate', 7, '/testing/integration-tests'),
+      L('Debugging & diagnostics', 'Sazlama və diaqnostika', 'intermediate', 6, '/testing/debugging-and-diagnostics')
     ]
   },
   {
@@ -95,9 +101,10 @@ export const modules: Module[] = [
     },
     lessons: [
       L('Boxing & allocations', 'Boxing və ayırmalar', 'intermediate', 5, '/memory/boxing'),
-      L('Span<T> & memory', 'Span<T> və yaddaş', 'advanced', 7),
-      L('The JIT & tiered compilation', 'JIT və pilləli kompilyasiya', 'advanced', 7),
-      L('Benchmarking', 'Benchmark', 'advanced', 6)
+      L('Span<T> & memory', 'Span<T> və yaddaş', 'advanced', 7, '/performance/span-and-memory'),
+      L('The JIT & tiered compilation', 'JIT və pilləli kompilyasiya', 'advanced', 7, '/performance/jit-and-tiered-compilation'),
+      L('Benchmarking', 'Benchmark', 'advanced', 6, '/performance/benchmarking'),
+      L('Reflection, attributes & source generators', 'Refleksiya, atributlar və mənbə generatorları', 'advanced', 7, '/performance/reflection-and-source-generators')
     ]
   }
 ]
@@ -110,7 +117,7 @@ export function sidebar() {
     .map((m, i) => ({
       text: `${String(i + 1).padStart(2, '0')} · ${m.title.en}`,
       collapsed: false,
-      items: m.lessons.filter((l) => l.link).map((l) => ({ text: l.title.en, link: l.link! }))
+      items: m.lessons.filter((l) => l.link).map((l) => ({ text: l.title.en.replace(/</g, '&lt;').replace(/>/g, '&gt;'), link: l.link! }))
     }))
     .filter((g) => g.items.length)
 }

@@ -100,4 +100,4 @@ while (e.MoveNext())          // ← "pull the next item"
 
 <Quiz :questions="quiz" />
 
-**Next:** [async / await →](/async/async-await)
+**Next:** [Generics →](/data/generics)

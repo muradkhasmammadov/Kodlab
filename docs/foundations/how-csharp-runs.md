@@ -113,4 +113,4 @@ You can look at the IL of any code:
 
 <Quiz :questions="quiz" />
 
-**Next:** [Variables & types →](/foundations/variables-and-types)
+**Next:** [Variables, types & nullability →](/foundations/variables-and-types)

@@ -150,4 +150,4 @@ Make a type a `struct` when it is **small** (around 16 bytes or less), **immutab
 
 <Quiz :questions="quiz" />
 
-**Next:** [Boxing & unboxing →](/memory/boxing)
+**Next:** [Garbage collection & disposal →](/memory/garbage-collection)

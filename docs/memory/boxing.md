@@ -94,4 +94,4 @@ box [System.Runtime]System.Int32     // ← here it is
 
 <Quiz :questions="quiz" />
 
-**Next:** [Garbage collection →](/memory/garbage-collection)
+**Next:** [`Span<T>` & memory →](/performance/span-and-memory)

@@ -203,4 +203,4 @@ static int SumOfSquares(int a, int b)
 
 <Quiz :questions="quiz" />
 
-**Next:** [Stack, heap & references →](/memory/value-vs-reference)
+**Next:** [Strings & text →](/foundations/strings)
