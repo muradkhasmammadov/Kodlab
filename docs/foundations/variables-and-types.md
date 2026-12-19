@@ -47,7 +47,8 @@ const steps = [
 const quiz = [
   { q: 'What is the type of <code>x</code> in <code>var x = 3.5;</code>?', options: ['<code>var</code>', '<code>int</code>', '<code>double</code>', 'It can change later'], answer: 2, why: '<code>3.5</code> is a <code>double</code> literal, so the compiler makes <code>x</code> a <code>double</code>, permanently.' },
   { q: 'Which type should you use for money?', options: ['<code>float</code>', '<code>double</code>', '<code>decimal</code>', '<code>int</code>'], answer: 2, why: '<code>decimal</code> stores base-10 digits exactly, so 0.1 + 0.2 really equals 0.3.' },
-  { q: 'When is <code>int n = "hello";</code> caught?', options: ['At compile time', 'When the line runs', 'Never', 'Only in Release builds'], answer: 0, why: 'C# is statically typed: the compiler checks types before the program runs.' }
+  { q: 'When is <code>int n = "hello";</code> caught?', options: ['At compile time', 'When the line runs', 'Never', 'Only in Release builds'], answer: 0, why: 'C# is statically typed: the compiler checks types before the program runs.' },
+  { q: 'With <code>string? name = null;</code>, what is <code>name?.Length ?? 0</code>?', options: ['<code>null</code>', '<code>0</code>', 'It throws <code>NullReferenceException</code>', 'It doesn\'t compile'], answer: 1, why: '<code>?.</code> stops at the null and gives <code>null</code>, and then <code>??</code> replaces that with 0. Nothing throws.' }
 ]
 </script>
 
@@ -91,13 +92,58 @@ checked { big = int.MaxValue + 1; } // throws OverflowException instead
 
 Fields that you don't set get a **default value**: `0`, `false`, `'\0'`, or `null` for references. **Local** variables, though, must be assigned before you use them. The compiler enforces this.
 
+## Nullability: "no value at all"
+
+`null` means **"this variable points at nothing"**. It is the most common source of crashes in .NET: calling a member on `null` throws a `NullReferenceException`. C# gives you tools to say **up front** whether something may be missing, and to handle it safely.
+
+### Nullable value types: `int?`
+
+A plain `int` always holds a number. Add `?` and it can also be `null`, which is handy for "not answered yet":
+
+```csharp
+int? age = null;              // Nullable<int>
+if (age.HasValue)
+    Console.WriteLine(age.Value);
+int years = age ?? 0;         // use 0 when age is null
+```
+
+### Nullable reference types: `string?`
+
+In modern projects (`<Nullable>enable</Nullable>`, on by default since .NET 6), the compiler tracks nulls for you:
+
+```csharp
+string  name     = "Ada";     // promised never to be null
+string? nickname = null;      // allowed to be null
+
+Console.WriteLine(nickname.Length);   // warning: may be null
+```
+
+This is a **compile-time check only**. At runtime `string` and `string?` are the same type, so take the warnings seriously instead of silencing them with `!`.
+
+### The null operators
+
+| Operator | Name | Meaning | Example |
+|---|---|---|---|
+| `?.` | null-conditional | stop and give `null` if the left side is null | `user?.Address?.City` |
+| `??` | null-coalescing | use the right side if the left is null | `name ?? "guest"` |
+| `??=` | null-coalescing assignment | assign only if currently null | `cache ??= Load();` |
+| `is null` | null check | the safest way to test for null | `if (user is null) return;` |
+| `!` | null-forgiving | "trust me, it's not null" (silences the warning) | `nickname!.Length` |
+
+They combine nicely:
+
+```csharp
+int length = nickname?.Length ?? 0;   // 0 when nickname is null
+```
+
 ## Common mistakes
 
 - Thinking `var` means "dynamic". It doesn't: the type is fixed at compile time.
 - Using `double` or `float` for money. Use `decimal`.
 - Forgetting the suffix: `decimal d = 9.99;` fails. You need `9.99m`.
 - Dividing integers: `5 / 2` is `2`, not `2.5`. Use `5 / 2.0`.
+- Silencing nullable warnings with `!` instead of handling the `null` case. The warning was right, and the crash will come at runtime.
 
 <Quiz :questions="quiz" />
 
-**Next:** [Value vs reference types →](/memory/value-vs-reference)
+**Next:** [Control flow →](/foundations/control-flow)

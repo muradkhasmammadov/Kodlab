@@ -18,8 +18,8 @@ export const modules: Module[] = [
     lessons: [
       L('How C# runs', 'C# necə işləyir', 'beginner', 6, '/foundations/how-csharp-runs', true),
       L('Variables, types & nullability', 'Dəyişənlər, tiplər və null', 'beginner', 7, '/foundations/variables-and-types'),
-      L('Control flow', 'İdarəetmə axını', 'beginner', 5),
-      L('Methods & the call stack', 'Metodlar və çağırış steki', 'beginner', 6)
+      L('Control flow', 'İdarəetmə axını', 'beginner', 5, '/foundations/control-flow'),
+      L('Methods & the call stack', 'Metodlar və çağırış steki', 'beginner', 6, '/foundations/methods-and-call-stack')
     ]
   },
   {
