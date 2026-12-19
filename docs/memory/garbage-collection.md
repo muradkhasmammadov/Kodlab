@@ -1,10 +1,10 @@
 # Garbage collection
 
 <div class="tldr">
-<b>💡 In one sentence:</b> The <b>Garbage Collector (GC)</b> regularly finds heap objects that no variable can reach any more and frees their memory for you, so you never call <code>free</code> or <code>delete</code>.
+<b>In one sentence</b> The <b>Garbage Collector (GC)</b> regularly finds heap objects that no variable can reach any more and frees their memory for you, so you never call <code>free</code> or <code>delete</code>.
 </div>
 
-## 🌍 Real-life analogy
+## Real-life analogy
 
 <div class="analogy">
 
@@ -14,7 +14,7 @@ The waiter checks the **newest tables most often**, because people who just sat 
 
 </div>
 
-## 🎬 Step 1: what makes an object "garbage"?
+## Step 1: what makes an object "garbage"?
 
 <script setup>
 const code = `var a = new Person { Name = "Ann" };
@@ -28,7 +28,7 @@ const bob = (g) => ({ id: '#2', type: 'Person', fields: [{ name: 'Name', value: 
 const steps = [
   { line: 1, text: '<code>a</code> points to Ann. Ann is <b>reachable</b>: you can get to it from a <b>root</b> (a local variable).', stack: [{ frame: 'Main', vars: [{ name: 'a', ref: '#1' }] }], heap: [ann()] },
   { line: 2, text: '<code>b</code> points to Bob. Both objects are reachable.', stack: [{ frame: 'Main', vars: [{ name: 'a', ref: '#1' }, { name: 'b', ref: '#2' }] }], heap: [ann(), bob()] },
-  { line: 3, text: 'Now <code>a</code> points to Bob as well. <b>Nobody points to Ann any more</b>, so Ann is garbage 🗑. Note that it is <b>not freed yet</b>. It just sits there until the next collection.', stack: [{ frame: 'Main', vars: [{ name: 'a', ref: '#2' }, { name: 'b', ref: '#2' }] }], heap: [ann(true), bob()] },
+  { line: 3, text: 'Now <code>a</code> points to Bob as well. <b>Nobody points to Ann any more</b>, so Ann is garbage . Note that it is <b>not freed yet</b>. It just sits there until the next collection.', stack: [{ frame: 'Main', vars: [{ name: 'a', ref: '#2' }, { name: 'b', ref: '#2' }] }], heap: [ann(true), bob()] },
   { line: 4, text: '<code>b</code> lets go of Bob, but <code>a</code> still holds it, so Bob stays alive.', stack: [{ frame: 'Main', vars: [{ name: 'a', ref: '#2' }, { name: 'b', value: 'null' }] }], heap: [ann(true), bob()] },
   { line: 5, text: 'Now nothing reaches Bob either. Both objects are garbage, and the GC will free them on its next run. Remember: <b>the GC doesn\'t count references, it follows them from the roots.</b>', stack: [{ frame: 'Main', vars: [{ name: 'a', value: 'null' }, { name: 'b', value: 'null' }] }], heap: [ann(true), bob(true)] }
 ]
@@ -42,11 +42,11 @@ const quiz = [
 
 <Stepper :code="code" :steps="steps" />
 
-## 🎬 Step 2: generations
+## Step 2: generations
 
 <GcAnim />
 
-## 🔍 Deep dive
+## Deep dive
 
 ### Roots: where the GC starts
 
@@ -86,7 +86,7 @@ using var file = File.OpenRead("data.txt");
 // ... file is closed automatically at the end of the scope
 ```
 
-## ⚠️ Common mistakes
+## Common mistakes
 
 - Thinking `x = null` frees memory immediately. It only removes one arrow.
 - **Memory leaks still happen** in .NET: an object stays alive while *something* references it, for example a static list that only grows, or an event handler that is never unsubscribed.

@@ -1,10 +1,10 @@
 # LINQ: deferred execution
 
 <div class="tldr">
-<b>💡 In one sentence:</b> Writing a LINQ query does <b>not</b> run it. It only builds a <b>recipe</b>. The work happens later, <b>one item at a time</b>, when someone loops over the result (<code>foreach</code>, <code>ToList()</code>, <code>Count()</code>…).
+<b>In one sentence</b> Writing a LINQ query does <b>not</b> run it. It only builds a <b>recipe</b>. The work happens later, <b>one item at a time</b>, when someone loops over the result (<code>foreach</code>, <code>ToList()</code>, <code>Count()</code>…).
 </div>
 
-## 🌍 Real-life analogy
+## Real-life analogy
 
 <div class="analogy">
 
@@ -12,7 +12,7 @@ A LINQ query is like a **factory conveyor belt** that is switched **off**. `Wher
 
 </div>
 
-## 🎬 Watch the items flow, one at a time
+## Watch the items flow, one at a time
 
 Keep an eye on the **Console** panel. Notice the order of the lines.
 
@@ -33,11 +33,11 @@ const steps = [
   { line: 3, text: 'We build the query… and <b>nothing is printed</b>! <code>Where</code> and <code>Select</code> only <b>wrap</b> the source in objects that remember what to do. This is <b>deferred execution</b>.', output: [] },
   { line: 7, text: 'Proof: "Query created" is the very <b>first</b> line in the console. No lambda has run yet.', output: ['Query created'] },
   { line: 9, text: '<code>foreach</code> asks the query: <i>"give me your first item"</i>. <code>Select</code> asks <code>Where</code>, which asks the array → <b>1</b>. Is 1 even? No, so it\'s dropped. <code>Select</code> never even sees it.', output: ['Query created', 'Where 1'] },
-  { line: 9, text: '<code>Where</code> pulls the next item → <b>2</b>. It\'s even ✅, so it is passed up to <code>Select</code>…', output: ['Query created', 'Where 1', 'Where 2'] },
+  { line: 9, text: '<code>Where</code> pulls the next item → <b>2</b>. It\'s even , so it is passed up to <code>Select</code>…', output: ['Query created', 'Where 1', 'Where 2'] },
   { line: 9, text: '…<code>Select</code> turns 2 into <b>20</b> and hands it to the loop.', output: ['Query created', 'Where 1', 'Where 2', 'Select 2'] },
   { line: 10, text: 'The loop body runs <b>before</b> 3 or 4 are even looked at! Each item travels through the <b>whole pipeline</b> before the next one starts.', output: ['Query created', 'Where 1', 'Where 2', 'Select 2', '  → got 20'] },
   { line: 9, text: 'Next pull: 3 is odd, so it is dropped. Then 4 is even, so it goes to Select.', output: ['Query created', 'Where 1', 'Where 2', 'Select 2', '  → got 20', 'Where 3', 'Where 4', 'Select 4'] },
-  { line: 10, text: 'The loop gets <b>40</b>. The source is now empty, so the loop ends. ✅ Notice the zig-zag order: it is <b>not</b> "all Where, then all Select".', output: ['Query created', 'Where 1', 'Where 2', 'Select 2', '  → got 20', 'Where 3', 'Where 4', 'Select 4', '  → got 40'] }
+  { line: 10, text: 'The loop gets <b>40</b>. The source is now empty, so the loop ends. Notice the zig-zag order: it is <b>not</b> "all Where, then all Select".', output: ['Query created', 'Where 1', 'Where 2', 'Select 2', '  → got 20', 'Where 3', 'Where 4', 'Select 4', '  → got 40'] }
 ]
 
 const quiz = [
@@ -49,7 +49,7 @@ const quiz = [
 
 <Stepper :code="code" :steps="steps" :showStack="false" :showHeap="false" />
 
-## 🔍 Deep dive
+## Deep dive
 
 ### How is this possible? `IEnumerable` + `yield return`
 
@@ -79,7 +79,7 @@ while (e.MoveNext())          // ← "pull the next item"
 
 ### Immediate vs deferred operators
 
-| Deferred (lazy) 💤 | Immediate (eager) ⚡ |
+| Deferred (lazy) | Immediate (eager) |
 |---|---|
 | `Where`, `Select`, `SelectMany`, `Take`, `Skip`, `Concat`, `Distinct` | `ToList`, `ToArray`, `ToDictionary`, `Count`, `Sum`, `Max`, `First`, `Any`, `Single` |
 
@@ -92,7 +92,7 @@ while (e.MoveNext())          // ← "pull the next item"
 - **Composability:** you can build a query in steps (`if (x) q = q.Where(...)`) at no cost.
 - **Databases:** with EF Core (`IQueryable`), the whole recipe is translated into **one SQL query**.
 
-## ⚠️ Common mistakes
+## Common mistakes
 
 - **Multiple enumeration:** calling `query.Count()` and then `foreach (var x in query)` runs everything twice. With a database query, that's two round-trips.
 - **The source changes after the query is created.** The query sees the *new* data, because it reads the source only when it runs.

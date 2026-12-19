@@ -30,22 +30,28 @@ npm run dev        # open http://localhost:5173/Kodlab/
 
 ```
 docs/
-├── index.md                     # home page
-├── roadmap.md                   # the full curriculum
-├── guide/ foundations/ memory/ linq/ async/   # lessons (Markdown)
+├── index.md, az/index.md        # home page (English / Azerbaijani)
+├── roadmap.md                   # full curriculum
+├── foundations/ memory/ linq/ async/   # lessons (Markdown)
 └── .vitepress/
-    ├── config.mts               # site config + sidebar
-    └── theme/components/
-        ├── Stepper.vue          # code + stack + heap + console step-through
-        ├── FlowAnim.vue         # process shown as animated stages
-        ├── GcAnim.vue           # garbage-collector generations
-        └── Quiz.vue             # end-of-lesson quiz
+    ├── config.mts               # site config
+    └── theme/
+        ├── curriculum.ts        # modules + lessons (drives home page and sidebar)
+        ├── i18n.ts              # EN / AZ interface text
+        ├── custom.css           # design tokens + page styles
+        └── components/
+            ├── HomePage.vue, ProgramPanel.vue, LabPanel.vue, CurriculumList.vue
+            ├── SiteBrand.vue, HeaderNav.vue, HeaderActions.vue
+            ├── Stepper.vue      # code + stack + heap + console step-through
+            ├── FlowAnim.vue     # process shown as animated stages
+            ├── GcAnim.vue       # garbage-collector generations
+            └── Quiz.vue         # end-of-lesson quiz
 ```
 
 ## Writing a new lesson
 
 1. Create a Markdown file, e.g. `docs/oop/classes.md`.
-2. Add it to the `sidebar` in `docs/.vitepress/config.mts` and tick it in `docs/roadmap.md`.
+2. Set its `link` in `docs/.vitepress/theme/curriculum.ts`. It then shows up on the home page, the curriculum and the sidebar.
 3. Add an animation with a `<script setup>` block:
 
 ```md

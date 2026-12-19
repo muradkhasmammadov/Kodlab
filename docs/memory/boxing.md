@@ -1,36 +1,36 @@
 # Boxing & unboxing
 
 <div class="tldr">
-<b>💡 In one sentence:</b> <b>Boxing</b> wraps a value type (like an <code>int</code>) inside a new object on the heap so it can be treated as an <code>object</code>; <b>unboxing</b> copies the value back out.
+<b>In one sentence</b> <b>Boxing</b> wraps a value type (like an <code>int</code>) inside a new object on the heap so it can be treated as an <code>object</code>; <b>unboxing</b> copies the value back out.
 </div>
 
-## 🌍 Real-life analogy
+## Real-life analogy
 
 <div class="analogy">
 
-You want to send a single **coin** 🪙 by post, but the post office only accepts **parcels** 📦. So you put the coin in a box, write a label on it ("contains: int") and send it. That's **boxing**. The person who receives it opens the box, checks the label, and takes the coin out. That's **unboxing**. If the label says "int" and they expect a "long", they refuse it, and you get an `InvalidCastException`.
+You want to send a single **coin** by post, but the post office only accepts **parcels** . So you put the coin in a box, write a label on it ("contains: int") and send it. That's **boxing**. The person who receives it opens the box, checks the label, and takes the coin out. That's **unboxing**. If the label says "int" and they expect a "long", they refuse it, and you get an `InvalidCastException`.
 
 </div>
 
 Boxing a coin works fine, but boxing **millions** of coins wastes time and cardboard. In C#, the time is the allocation and the cardboard is garbage that the GC must clean up.
 
-## 🎬 Watch it
+## Watch it
 
 <script setup>
 const code = `int n = 42;
 object o = n;      // boxing
 n = 7;
 int m = (int)o;    // unboxing
-long x = (long)o;  // 💥 InvalidCastException`
+long x = (long)o;  // InvalidCastException`
 
 const f = (vars) => [{ frame: 'Main', vars }]
 const box = { id: '#1', type: 'Int32 (boxed)', value: '42' }
 const steps = [
   { line: 1, text: 'A plain <code>int</code>: 4 bytes, right in the variable on the stack. No heap involved.', stack: f([{ name: 'n', type: 'int', value: '42' }]), heap: [] },
-  { line: 2, text: '📦 <b>Boxing!</b> <code>object</code> is a reference type, so it needs an arrow to something on the heap. The runtime <b>allocates a new object</b>, <b>copies</b> 42 into it, and gives <code>o</code> the arrow. This happens <b>silently</b>: you don\'t see any <code>new</code>.', stack: f([{ name: 'n', type: 'int', value: '42' }, { name: 'o', type: 'object', ref: '#1' }]), heap: [box] },
+  { line: 2, text: '<b>Boxing!</b> <code>object</code> is a reference type, so it needs an arrow to something on the heap. The runtime <b>allocates a new object</b>, <b>copies</b> 42 into it, and gives <code>o</code> the arrow. This happens <b>silently</b>: you don\'t see any <code>new</code>.', stack: f([{ name: 'n', type: 'int', value: '42' }, { name: 'o', type: 'object', ref: '#1' }]), heap: [box] },
   { line: 3, text: 'Changing <code>n</code> does <b>not</b> change the box. The box holds a <b>copy</b>.', stack: f([{ name: 'n', type: 'int', value: '7' }, { name: 'o', type: 'object', ref: '#1' }]), heap: [box] },
-  { line: 4, text: '📭 <b>Unboxing:</b> the runtime checks the label ("is this really a boxed <code>int</code>?") and then <b>copies</b> the value back out into <code>m</code>.', stack: f([{ name: 'n', type: 'int', value: '7' }, { name: 'o', type: 'object', ref: '#1' }, { name: 'm', type: 'int', value: '42' }]), heap: [box] },
-  { line: 5, text: '💥 You must unbox to the <b>exact</b> type that was boxed. The box says <code>Int32</code>, not <code>Int64</code>, so this throws <code>InvalidCastException</code>. (The fix is <code>(long)(int)o</code>.)', stack: f([{ name: 'n', type: 'int', value: '7' }, { name: 'o', type: 'object', ref: '#1' }, { name: 'm', type: 'int', value: '42' }]), heap: [box] }
+  { line: 4, text: '<b>Unboxing:</b> the runtime checks the label ("is this really a boxed <code>int</code>?") and then <b>copies</b> the value back out into <code>m</code>.', stack: f([{ name: 'n', type: 'int', value: '7' }, { name: 'o', type: 'object', ref: '#1' }, { name: 'm', type: 'int', value: '42' }]), heap: [box] },
+  { line: 5, text: 'You must unbox to the <b>exact</b> type that was boxed. The box says <code>Int32</code>, not <code>Int64</code>, so this throws <code>InvalidCastException</code>. (The fix is <code>(long)(int)o</code>.)', stack: f([{ name: 'n', type: 'int', value: '7' }, { name: 'o', type: 'object', ref: '#1' }, { name: 'm', type: 'int', value: '42' }]), heap: [box] }
 ]
 
 const quiz = [
@@ -42,7 +42,7 @@ const quiz = [
 
 <Stepper :code="code" :steps="steps" />
 
-## 🔍 Deep dive
+## Deep dive
 
 ### Why does boxing exist?
 
@@ -69,7 +69,7 @@ Every object on the heap carries a small header, so a boxed `int` takes ~24 byte
 ### Hidden boxing: where it sneaks in
 
 ```csharp
-ArrayList list = new(); list.Add(1);        // boxed ❌, use List<int>
+ArrayList list = new(); list.Add(1);        // boxed , use List<int>
 string s = string.Format("{0}", 5);         // boxed (an object param)
 IComparable c = 5;                          // boxed: casting a struct to an interface
 Enum.HasFlag(...)                           // used to box (fixed in newer .NET)
@@ -86,7 +86,7 @@ ldc.i4.s 42
 box [System.Runtime]System.Int32     // ← here it is
 ```
 
-## ⚠️ Common mistakes
+## Common mistakes
 
 - Using non-generic collections (`ArrayList`, `Hashtable`). Use `List<T>` and `Dictionary<TKey,TValue>`.
 - Unboxing to the wrong type (`(long)o` when an `int` was boxed).

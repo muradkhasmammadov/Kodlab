@@ -1,4 +1,4 @@
-# Start here 👋
+# Start here
 
 Welcome to **Kodlab**. This site has one goal: you should **understand** C# and .NET, not just memorize them.
 
@@ -6,12 +6,12 @@ Welcome to **Kodlab**. This site has one goal: you should **understand** C# and 
 
 Every lesson follows the same simple pattern, so you always know where you are:
 
-1. **💡 In one sentence**: the whole idea in a single sentence.
-2. **🌍 Real-life analogy**: something from everyday life that works the same way.
-3. **🎬 Animation**: watch the code run step by step.
-4. **🔍 Deep dive**: what really happens inside the runtime.
-5. **⚠️ Common mistakes**: the traps that catch everyone.
-6. **🧠 Check yourself**: a short quiz.
+1. **In one sentence**: the whole idea in a single sentence.
+2. **Real-life analogy**: something from everyday life that works the same way.
+3. **Animation**: watch the code run step by step.
+4. **Deep dive**: what really happens inside the runtime.
+5. **Common mistakes**: the traps that catch everyone.
+6. **Check yourself**: a short quiz.
 
 ## How to use the animations
 
@@ -26,7 +26,7 @@ const steps = [
   { line: 0, text: 'Here is a tiny program. The <b>yellow line</b> shows which line is running. The panels on the right show the computer\'s memory.', stack: [{ frame: 'Main', vars: [] }], heap: [], output: [] },
   { line: 1, text: 'We create a variable called <code>apples</code> and put the number <b>3</b> inside it. Think of a variable as a <b>labelled box</b>.', stack: [{ frame: 'Main', vars: [{ name: 'apples', type: 'int', value: '3' }] }], heap: [], output: [] },
   { line: 2, text: 'We read the box (3), add 2, and put the result back in the <b>same box</b>. Things that change <b>flash yellow</b>.', stack: [{ frame: 'Main', vars: [{ name: 'apples', type: 'int', value: '5' }] }], heap: [], output: [] },
-  { line: 3, text: 'We print the value to the console. 🎉 That\'s it! Every animation on this site works this way.', stack: [{ frame: 'Main', vars: [{ name: 'apples', type: 'int', value: '5' }] }], heap: [], output: ['5'] }
+  { line: 3, text: 'We print the value to the console. That\'s it! Every animation on this site works this way.', stack: [{ frame: 'Main', vars: [{ name: 'apples', type: 'int', value: '5' }] }], heap: [], output: ['5'] }
 ]
 </script>
 

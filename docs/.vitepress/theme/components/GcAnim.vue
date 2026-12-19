@@ -17,7 +17,7 @@ const steps = [
   { text: 'The program keeps going. New objects arrive in Gen 0 (<b>F, G, H</b>). Most of them die young (<b>F</b>, <b>H</b>). This is the key idea: <b>most objects die young</b>.', g0: [o('F', false), o('G'), o('H', false)], g1: [o('A'), o('C', false), o('E')], g2: [] },
   { text: '<b>A Gen 1 collection</b> (this also collects Gen 0). Gen 1 survivors move to <b>Gen 2</b>, and Gen 0 survivors move to Gen 1.', g0: [o('F', false), o('G'), o('H', false)], g1: [o('A'), o('C', false), o('E')], g2: [], gc: 1, mark: true },
   { text: 'Result: <b>A</b> and <b>E</b> are long-lived and now sit in <b>Gen 2</b>. Gen 2 is collected <b>rarely</b> because checking it is expensive, and its objects usually stay alive anyway (caches, app settings…).', g0: [], g1: [o('G')], g2: [o('A'), o('E')] },
-  { text: '💡 <b>Why generations?</b> Checking only the small, young Gen 0 is <b>cheap</b>, and it frees most of the garbage. That keeps your app fast. Big objects (≥ 85 KB) go straight to a separate <b>Large Object Heap</b>.', g0: [], g1: [o('G')], g2: [o('A'), o('E')] }
+  { text: '<b>Why generations?</b> Checking only the small, young Gen 0 is <b>cheap</b>, and it frees most of the garbage. That keeps your app fast. Big objects (≥ 85 KB) go straight to a separate <b>Large Object Heap</b>.', g0: [], g1: [o('G')], g2: [o('A'), o('E')] }
 ]
 
 const i = ref(0)
@@ -49,7 +49,7 @@ const gens = computed(() => [
             {{ x.id }}
           </div>
         </TransitionGroup>
-        <div v-if="s.gc !== undefined && g.n <= s.gc" class="sweep">🧹 collecting…</div>
+        <div v-if="s.gc !== undefined && g.n <= s.gc" class="sweep">collecting</div>
       </div>
     </div>
     <div class="legend">
@@ -61,40 +61,47 @@ const gens = computed(() => [
       <div class="text" :key="i" v-html="s.text"></div>
     </Transition>
     <div class="ctl">
-      <button @click="stop(); i = 0">⏮</button>
-      <button @click="stop(); i--" :disabled="i === 0">◀ Back</button>
-      <button class="primary" @click="playing ? stop() : play()">{{ playing ? '⏸ Pause' : '▶ Play' }}</button>
-      <button @click="stop(); i++" :disabled="i === steps.length - 1">Next ▶</button>
+      <button @click="stop(); i = 0" aria-label="Restart">↺</button>
+      <button @click="stop(); i--" :disabled="i === 0">← Back</button>
+      <button class="primary" @click="playing ? stop() : play()">{{ playing ? 'Pause' : 'Play' }}</button>
+      <button @click="stop(); i++" :disabled="i === steps.length - 1">Next →</button>
       <span class="count">{{ i + 1 }} / {{ steps.length }}</span>
     </div>
   </div>
 </template>
 
 <style scoped>
-.gc { border: 1px solid var(--vp-c-divider); border-radius: 12px; padding: 14px; margin: 20px 0; background: var(--vp-c-bg-soft); }
-.gens { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 10px; }
+.gc { position: relative; margin: 28px 0; padding: 26px; border-radius: 28px; color: #e9e7f2;
+  background-color: var(--k-panel);
+  background-image: linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
+  background-size: 34px 34px; box-shadow: 0 30px 60px -36px rgba(23, 21, 31, .6); }
+.gens { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 12px; }
 @media (max-width: 640px) { .gens { grid-template-columns: 1fr; } }
-.gen { position: relative; background: var(--vp-c-bg); border: 2px solid var(--vp-c-divider); border-radius: 10px; padding: 8px; min-height: 130px; transition: border-color .3s, box-shadow .3s; }
-.gen.collecting { border-color: #f59e0b; box-shadow: 0 0 0 4px rgba(245, 158, 11, .2); }
-.g-name { font-weight: 700; }
-.g-sub { font-size: 11px; color: var(--vp-c-text-2); margin-bottom: 8px; }
+.gen { position: relative; border-radius: 18px; border: 1px solid rgba(255,255,255,.08); background: rgba(255,255,255,.025); padding: 14px; min-height: 140px; transition: border-color .3s, background .3s; }
+.gen.collecting { border-color: var(--k-lime); background: rgba(215,242,125,.06); }
+.g-name { font-weight: 700; color: #fff; }
+.g-sub { font-family: var(--k-mono); font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase; color: #8e8a9e; margin: 4px 0 12px; }
 .g-items { display: flex; flex-wrap: wrap; gap: 8px; }
-.ball { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; color: #fff; background: #10b981; transition: all .4s; font-family: var(--vp-font-family-mono); }
-.ball.dead { background: #ef4444; opacity: .75; }
-.ball.marked { box-shadow: 0 0 0 3px #facc15; }
+.ball { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; color: var(--k-ink); background: var(--k-lime); transition: all .4s; font-family: var(--k-mono); }
+.ball.dead { background: transparent; color: #f3aabd; border: 1.5px dashed #f3aabd; }
+.ball.marked { box-shadow: 0 0 0 3px var(--k-panel), 0 0 0 5px #fff; }
 .ball.sm { width: 12px; height: 12px; display: inline-block; vertical-align: middle; }
-.sweep { position: absolute; top: 8px; right: 10px; font-size: 12px; color: #f59e0b; font-weight: 600; animation: pulse 1s infinite; }
+.ball.sm.dead { width: 10px; height: 10px; }
+.sweep { position: absolute; top: 14px; right: 14px; font-family: var(--k-mono); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--k-lime); animation: pulse 1s infinite; }
 @keyframes pulse { 50% { opacity: .4; } }
-.legend { display: flex; gap: 16px; font-size: 12px; color: var(--vp-c-text-2); margin: 10px 0 0; }
-.text { margin-top: 10px; padding: 10px 14px; border-left: 4px solid var(--vp-c-brand-1); background: var(--vp-c-bg); border-radius: 6px; line-height: 1.6; min-height: 3.2em; }
-.ctl { display: flex; gap: 6px; align-items: center; margin-top: 10px; }
-.ctl button { border: 1px solid var(--vp-c-divider); background: var(--vp-c-bg); border-radius: 6px; padding: 4px 12px; cursor: pointer; }
-.ctl button:disabled { opacity: .4; cursor: default; }
-.ctl button.primary { background: var(--vp-c-brand-1); color: #fff; border-color: var(--vp-c-brand-1); }
-.count { font-size: 12px; color: var(--vp-c-text-2); margin-left: auto; }
+.legend { display: flex; gap: 18px; flex-wrap: wrap; font-family: var(--k-mono); font-size: 11.5px; letter-spacing: .08em; color: #a9a5b8; margin: 14px 0 0; }
+.text { margin-top: 16px; padding-top: 16px; border-top: 1px solid rgba(255,255,255,.08); color: #e4e2ec; font-size: 16.5px; line-height: 1.65; min-height: 3.3em; }
+.text :deep(b) { color: #fff; }
+.text :deep(code) { background: rgba(255,255,255,.08); color: #fff; padding: 1px 6px; border-radius: 6px; font-size: .88em; }
+.ctl { display: flex; gap: 8px; align-items: center; margin-top: 16px; flex-wrap: wrap; }
+.ctl button { font-family: var(--k-sans); font-size: 14.5px; font-weight: 600; border-radius: 999px; padding: 9px 18px; cursor: pointer; border: 1px solid rgba(255,255,255,.16); background: transparent; color: #e9e7f2; }
+.ctl button:hover:not(:disabled) { border-color: rgba(255,255,255,.4); }
+.ctl button:disabled { opacity: .35; cursor: default; }
+.ctl button.primary { background: var(--k-lime); color: var(--k-ink); border-color: var(--k-lime); min-width: 84px; }
+.count { font-family: var(--k-mono); font-size: 12px; color: #8e8a9e; margin-left: auto; }
 .obj-enter-active, .obj-leave-active { transition: all .5s ease; }
 .obj-enter-from { opacity: 0; transform: scale(.3); }
-.obj-leave-to { opacity: 0; transform: scale(.3) rotate(90deg); }
+.obj-leave-to { opacity: 0; transform: scale(.3); }
 .obj-move { transition: transform .5s; }
 .fade-enter-active, .fade-leave-active { transition: opacity .2s; }
 .fade-enter-from, .fade-leave-to { opacity: 0; }

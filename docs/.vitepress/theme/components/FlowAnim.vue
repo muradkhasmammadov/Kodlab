@@ -44,7 +44,7 @@ watch(active, async () => {
     <div class="track" ref="track">
       <template v-for="(s, n) in stages" :key="n">
         <button class="stage" :class="{ on: n === active, done: n < active }" @click="pick(n)">
-          <span class="icon">{{ s.icon }}</span>
+          <span class="icon">{{ s.icon || String(n + 1).padStart(2, "0") }}</span>
           <span class="name">{{ s.title }}</span>
         </button>
         <div v-if="n < stages.length - 1" class="arrow" :class="{ lit: n < active }">
@@ -55,44 +55,51 @@ watch(active, async () => {
 
     <Transition name="slide" mode="out-in">
       <div class="detail" :key="active">
-        <div class="d-head">{{ stages[active].icon }} {{ stages[active].title }}</div>
+        <div class="d-head">{{ stages[active].title }}</div>
         <div class="d-text" v-html="stages[active].text"></div>
         <pre v-if="stages[active].sample" class="d-sample">{{ stages[active].sample }}</pre>
       </div>
     </Transition>
 
     <div class="ctl">
-      <button class="primary" @click="playing ? stop() : play()">{{ playing ? '⏸ Pause' : '▶ Play' }}</button>
-      <button @click="pick(Math.max(0, active - 1))" :disabled="active === 0">◀</button>
-      <button @click="pick(Math.min(stages.length - 1, active + 1))" :disabled="active === stages.length - 1">▶</button>
+      <button class="primary" @click="playing ? stop() : play()">{{ playing ? 'Pause' : 'Play' }}</button>
+      <button @click="pick(Math.max(0, active - 1))" :disabled="active === 0" aria-label="Previous stage">←</button>
+      <button @click="pick(Math.min(stages.length - 1, active + 1))" :disabled="active === stages.length - 1" aria-label="Next stage">→</button>
       <span class="count">Stage {{ active + 1 }} / {{ stages.length }}</span>
     </div>
   </div>
 </template>
 
 <style scoped>
-.flow { border: 1px solid var(--vp-c-divider); border-radius: 12px; padding: 14px; margin: 20px 0; background: var(--vp-c-bg-soft); }
-.f-title { font-weight: 700; margin-bottom: 10px; }
-.track { position: relative; display: flex; align-items: center; overflow-x: auto; padding: 6px 2px 10px; }
-.stage { flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; gap: 4px; width: 92px; padding: 8px 4px; border-radius: 10px; border: 2px solid var(--vp-c-divider); background: var(--vp-c-bg); cursor: pointer; transition: all .3s; }
-.stage .icon { font-size: 26px; transition: transform .3s; }
-.stage .name { font-size: 12px; font-weight: 600; text-align: center; line-height: 1.25; }
-.stage.done { border-color: var(--vp-c-brand-2); opacity: .8; }
-.stage.on { border-color: var(--vp-c-brand-1); box-shadow: 0 0 0 4px var(--vp-c-brand-soft); transform: translateY(-3px); }
-.stage.on .icon { transform: scale(1.2); }
-.arrow { flex: 1 0 18px; height: 4px; background: var(--vp-c-divider); position: relative; margin: 0 4px; border-radius: 2px; transition: background .3s; }
-.arrow.lit { background: var(--vp-c-brand-1); }
-.dot { position: absolute; top: -4px; width: 12px; height: 12px; border-radius: 50%; background: #facc15; box-shadow: 0 0 8px #facc15; animation: travel .7s ease-out forwards; }
-@keyframes travel { from { left: 0; } to { left: calc(100% - 12px); } }
-.detail { background: var(--vp-c-bg); border-left: 4px solid var(--vp-c-brand-1); border-radius: 6px; padding: 10px 14px; min-height: 90px; }
-.d-head { font-weight: 700; margin-bottom: 4px; }
-.d-text { line-height: 1.6; }
-.d-sample { margin: 8px 0 0; background: var(--vp-code-block-bg); padding: 8px 12px; border-radius: 6px; font-size: 12.5px; overflow-x: auto; }
-.ctl { display: flex; gap: 6px; align-items: center; margin-top: 10px; }
-.ctl button { border: 1px solid var(--vp-c-divider); background: var(--vp-c-bg); border-radius: 6px; padding: 4px 12px; cursor: pointer; }
-.ctl button:disabled { opacity: .4; cursor: default; }
-.ctl button.primary { background: var(--vp-c-brand-1); color: #fff; border-color: var(--vp-c-brand-1); }
-.count { font-size: 12px; color: var(--vp-c-text-2); margin-left: auto; }
+.flow { position: relative; margin: 28px 0; padding: 26px; border-radius: 28px; color: #e9e7f2;
+  background-color: var(--k-panel);
+  background-image: linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
+  background-size: 34px 34px; box-shadow: 0 30px 60px -36px rgba(23, 21, 31, .6); }
+.f-title { font-family: var(--k-mono); font-size: 13px; letter-spacing: .2em; text-transform: uppercase; color: #d9d6e4; margin-bottom: 18px; display: flex; align-items: center; gap: 12px; }
+.f-title::before { content: ''; width: 10px; height: 10px; border-radius: 50%; background: var(--k-lime-dot); box-shadow: 0 0 0 4px rgba(155,219,77,.18); }
+.track { position: relative; display: flex; align-items: center; overflow-x: auto; padding: 6px 2px 14px; }
+.stage { flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; gap: 6px; width: 96px; padding: 12px 6px; border-radius: 16px; border: 1px solid rgba(255,255,255,.1); background: rgba(255,255,255,.03); color: #d9d6e4; cursor: pointer; transition: all .3s; }
+.stage .icon { font-family: var(--k-mono); font-size: 13px; color: var(--k-lime); transition: transform .3s; }
+.stage .name { font-family: var(--k-sans); font-size: 12px; font-weight: 600; text-align: center; line-height: 1.25; }
+.stage.done { border-color: rgba(215,242,125,.35); }
+.stage.on { border: 1.5px solid var(--k-lime); background: rgba(215,242,125,.12); color: #fff; }
+.stage.on .icon { transform: scale(1.12); }
+.arrow { flex: 1 0 18px; height: 2px; background: rgba(255,255,255,.12); position: relative; margin: 0 4px; transition: background .3s; }
+.arrow.lit { background: var(--k-lime); }
+.dot { position: absolute; top: -4px; width: 10px; height: 10px; border-radius: 50%; background: var(--k-lime); animation: travel .7s ease-out forwards; }
+@keyframes travel { from { left: 0; } to { left: calc(100% - 10px); } }
+.detail { border-radius: 18px; border: 1px solid rgba(255,255,255,.07); background: rgba(255,255,255,.025); padding: 16px 18px; min-height: 100px; }
+.d-head { font-weight: 700; color: #fff; margin-bottom: 6px; }
+.d-text { line-height: 1.65; color: #d9d6e4; }
+.d-text :deep(code) { background: rgba(255,255,255,.08); color: #fff; padding: 1px 6px; border-radius: 6px; font-size: .88em; }
+.d-text :deep(b) { color: #fff; }
+.d-sample { margin: 12px 0 0; background: rgba(215,242,125,.06); border: 1px solid rgba(215,242,125,.12); color: #e9e7f2; padding: 10px 14px; border-radius: 12px; font-family: var(--k-mono); font-size: 12.5px; overflow-x: auto; }
+.ctl { display: flex; gap: 8px; align-items: center; margin-top: 16px; flex-wrap: wrap; }
+.ctl button { font-family: var(--k-sans); font-size: 14.5px; font-weight: 600; border-radius: 999px; padding: 9px 18px; cursor: pointer; border: 1px solid rgba(255,255,255,.16); background: transparent; color: #e9e7f2; }
+.ctl button:hover:not(:disabled) { border-color: rgba(255,255,255,.4); }
+.ctl button:disabled { opacity: .35; cursor: default; }
+.ctl button.primary { background: var(--k-lime); color: var(--k-ink); border-color: var(--k-lime); min-width: 84px; }
+.count { font-family: var(--k-mono); font-size: 12px; color: #8e8a9e; margin-left: auto; }
 .slide-enter-active, .slide-leave-active { transition: all .25s; }
 .slide-enter-from { opacity: 0; transform: translateX(10px); }
 .slide-leave-to { opacity: 0; transform: translateX(-10px); }

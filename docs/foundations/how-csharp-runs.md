@@ -1,10 +1,10 @@
 # How C# code runs
 
 <div class="tldr">
-<b>💡 In one sentence:</b> Your C# code is first compiled into a universal in-between language called <b>IL</b>, and then, while the program runs, the <b>.NET runtime</b> turns that IL into real machine instructions for your exact computer.
+<b>In one sentence</b> Your C# code is first compiled into a universal in-between language called <b>IL</b>, and then, while the program runs, the <b>.NET runtime</b> turns that IL into real machine instructions for your exact computer.
 </div>
 
-## 🌍 Real-life analogy
+## Real-life analogy
 
 <div class="analogy">
 
@@ -14,38 +14,38 @@ Imagine you write a recipe in **English** (C#). Before you share it, a translato
 
 You write the recipe once, and it works in every kitchen. That's why the same `.dll` can run on Windows, Linux and macOS.
 
-## 🎬 Watch the journey
+## Watch the journey
 
 Press **▶ Play**, or click any stage.
 
 <script setup>
 const stages = [
   {
-    icon: '📝', title: 'C# source code',
+    icon: '', title: 'C# source code',
     text: 'You write human-readable code in <code>.cs</code> files. Computers cannot run this directly.',
     sample: 'int Add(int a, int b)\n{\n    return a + b;\n}'
   },
   {
-    icon: '🛠️', title: 'Roslyn compiler',
+    icon: '', title: 'Roslyn compiler',
     text: 'When you run <code>dotnet build</code>, the C# compiler (called <b>Roslyn</b>) checks your code for errors (wrong types, missing semicolons…) and translates it. This happens <b>once, on your machine</b>.'
   },
   {
-    icon: '📦', title: 'IL in a .dll',
+    icon: '', title: 'IL in a .dll',
     text: 'The result is <b>IL (Intermediate Language)</b> stored in a <code>.dll</code> file (an <b>assembly</b>). IL is like assembly language for an imaginary CPU. The .dll also holds <b>metadata</b>: a description of every type and method.',
     sample: 'ldarg.1   // push a onto the evaluation stack\nldarg.2   // push b\nadd       // pop both, push a + b\nret       // return the top value'
   },
   {
-    icon: '⚙️', title: 'CLR loads it',
+    icon: '', title: 'CLR loads it',
     text: 'When you start the program, the <b>CLR (Common Language Runtime)</b> loads the assembly, checks that the IL is safe, and prepares the types. The CLR is the "engine" of .NET: it also handles memory (garbage collection), exceptions and threads.'
   },
   {
-    icon: '⚡', title: 'JIT compiler',
+    icon: '', title: 'JIT compiler',
     text: 'The first time a method is called, the <b>JIT (Just-In-Time) compiler</b> turns its IL into <b>native machine code</b> for your CPU (x64, ARM…). The result is cached, so the second call is instant. Hot methods are later <b>re-compiled with more optimizations</b> (this is called <i>tiered compilation</i>).',
     sample: 'lea eax, [rdx+r8]   ; x64 machine code\nret'
   },
   {
-    icon: '🖥️', title: 'CPU runs it',
-    text: 'Now the processor executes real machine instructions. 🎉 Your <code>Add(2, 3)</code> returns <b>5</b>.'
+    icon: '', title: 'CPU runs it',
+    text: 'Now the processor executes real machine instructions. Your <code>Add(2, 3)</code> returns <b>5</b>.'
   }
 ]
 
@@ -73,7 +73,7 @@ const quiz = [
 
 <FlowAnim title="From C# to the CPU" :stages="stages" />
 
-## 🔍 Deep dive
+## Deep dive
 
 ### What is ".NET", exactly?
 
@@ -105,7 +105,7 @@ You can look at the IL of any code:
 - Online: paste code into [sharplab.io](https://sharplab.io) and choose **IL** or **JIT Asm** on the right.
 - Locally: open a `.dll` with **ILSpy** or **dotPeek**.
 
-## ⚠️ Common mistakes
+## Common mistakes
 
 - **"C# is interpreted."** No. IL is always **compiled** to machine code before it runs (by the JIT, or ahead of time with AOT).
 - **"A .dll is machine code."** A .NET `.dll` holds **IL plus metadata**, not CPU instructions.

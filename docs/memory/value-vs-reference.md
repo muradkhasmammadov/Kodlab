@@ -1,17 +1,17 @@
 # Value vs reference types
 
 <div class="tldr">
-<b>💡 In one sentence:</b> A <b>value type</b> variable holds the <b>data itself</b>; a <b>reference type</b> variable holds only an <b>address (arrow)</b> pointing to an object somewhere else, on the heap.
+<b>In one sentence</b> A <b>value type</b> variable holds the <b>data itself</b>; a <b>reference type</b> variable holds only an <b>address (arrow)</b> pointing to an object somewhere else, on the heap.
 </div>
 
 This is one of the **most important ideas in C#**. Once it clicks, a lot of "weird" bugs suddenly make sense.
 
-## 🌍 Real-life analogy
+## Real-life analogy
 
 <div class="compare">
 <div>
 
-### 📄 Value type = a photocopy
+### Value type = a photocopy
 You give a friend a **photocopy** of your notes. They scribble on it. **Your notes don't change**, because each of you has your own copy.
 
 `int`, `double`, `bool`, `char`, `DateTime`, every `struct`, every `enum`
@@ -19,7 +19,7 @@ You give a friend a **photocopy** of your notes. They scribble on it. **Your not
 </div>
 <div>
 
-### 🏠 Reference type = a house address
+### Reference type = a house address
 You give a friend your **home address** on a piece of paper. They go there and paint the door red. **Your door is red now**, because you both had the address of the *same house*.
 
 `class`, `string`, arrays, `List<T>`, delegates, `object`
@@ -27,7 +27,7 @@ You give a friend your **home address** on a piece of paper. They go there and p
 </div>
 </div>
 
-## 🎬 Watch it: copying a value type
+## Watch it: copying a value type
 
 <script setup>
 const code1 = `struct Point { public int X; }
@@ -40,9 +40,9 @@ Console.WriteLine(a.X);`
 const steps1 = [
   { line: 1, text: '<code>Point</code> is a <b>struct</b>, so it is a <b>value type</b>.', stack: [{ frame: 'Main', vars: [] }], heap: [], output: [] },
   { line: 3, text: '<code>a</code> is created. Its data (<code>X = 1</code>) lives <b>right inside the variable</b>, on the stack. There is no arrow, and nothing goes on the heap.', stack: [{ frame: 'Main', vars: [{ name: 'a', type: 'Point', value: '{ X = 1 }' }] }], heap: [], output: [] },
-  { line: 4, text: '<code>b = a</code> <b>copies all the data</b>. Now there are two completely separate Points. 📄📄', stack: [{ frame: 'Main', vars: [{ name: 'a', type: 'Point', value: '{ X = 1 }' }, { name: 'b', type: 'Point', value: '{ X = 1 }' }] }], heap: [], output: [] },
+  { line: 4, text: '<code>b = a</code> <b>copies all the data</b>. Now there are two completely separate Points. ', stack: [{ frame: 'Main', vars: [{ name: 'a', type: 'Point', value: '{ X = 1 }' }, { name: 'b', type: 'Point', value: '{ X = 1 }' }] }], heap: [], output: [] },
   { line: 5, text: 'We change <code>b</code>. Only <code>b</code>\'s copy changes.', stack: [{ frame: 'Main', vars: [{ name: 'a', type: 'Point', value: '{ X = 1 }' }, { name: 'b', type: 'Point', value: '{ X = 99 }' }] }], heap: [], output: [] },
-  { line: 6, text: '<code>a.X</code> is still <b>1</b>. ✅ Copies are independent.', stack: [{ frame: 'Main', vars: [{ name: 'a', type: 'Point', value: '{ X = 1 }' }, { name: 'b', type: 'Point', value: '{ X = 99 }' }] }], heap: [], output: ['1'] }
+  { line: 6, text: '<code>a.X</code> is still <b>1</b>. Copies are independent.', stack: [{ frame: 'Main', vars: [{ name: 'a', type: 'Point', value: '{ X = 1 }' }, { name: 'b', type: 'Point', value: '{ X = 99 }' }] }], heap: [], output: ['1'] }
 ]
 
 const code2 = `class Person { public string Name; }
@@ -56,10 +56,10 @@ p1 = new Person { Name = "Cat" };`
 const pv = (a, b) => [{ frame: 'Main', vars: [a, b].filter(Boolean) }]
 const steps2 = [
   { line: 1, text: '<code>Person</code> is a <b>class</b>, so it is a <b>reference type</b>.', stack: pv(), heap: [], output: [] },
-  { line: 3, text: '<code>new Person</code> creates the object on the <b>heap</b> (🏠 #1). The variable <code>p1</code> on the stack only holds an <b>arrow</b> to it (same colour = same object).', stack: pv({ name: 'p1', type: 'Person', ref: '#1' }), heap: [{ id: '#1', type: 'Person', fields: [{ name: 'Name', value: '"Ann"' }] }], output: [] },
-  { line: 4, text: '<code>p2 = p1</code> copies <b>only the arrow</b>, not the object. Both variables now point to the <b>same house</b> 🏠.', stack: pv({ name: 'p1', type: 'Person', ref: '#1' }, { name: 'p2', type: 'Person', ref: '#1' }), heap: [{ id: '#1', type: 'Person', fields: [{ name: 'Name', value: '"Ann"' }] }], output: [] },
+  { line: 3, text: '<code>new Person</code> creates the object on the <b>heap</b> (#1). The variable <code>p1</code> on the stack only holds an <b>arrow</b> to it (same colour = same object).', stack: pv({ name: 'p1', type: 'Person', ref: '#1' }), heap: [{ id: '#1', type: 'Person', fields: [{ name: 'Name', value: '"Ann"' }] }], output: [] },
+  { line: 4, text: '<code>p2 = p1</code> copies <b>only the arrow</b>, not the object. Both variables now point to the <b>same house</b> .', stack: pv({ name: 'p1', type: 'Person', ref: '#1' }, { name: 'p2', type: 'Person', ref: '#1' }), heap: [{ id: '#1', type: 'Person', fields: [{ name: 'Name', value: '"Ann"' }] }], output: [] },
   { line: 5, text: 'We follow <code>p2</code>\'s arrow and change the object…', stack: pv({ name: 'p1', type: 'Person', ref: '#1' }, { name: 'p2', type: 'Person', ref: '#1' }), heap: [{ id: '#1', type: 'Person', fields: [{ name: 'Name', value: '"Bob"' }] }], output: [] },
-  { line: 6, text: '…so <code>p1.Name</code> is <b>"Bob"</b> too! 😮 There was only ever <b>one</b> Person.', stack: pv({ name: 'p1', type: 'Person', ref: '#1' }, { name: 'p2', type: 'Person', ref: '#1' }), heap: [{ id: '#1', type: 'Person', fields: [{ name: 'Name', value: '"Bob"' }] }], output: ['Bob'] },
+  { line: 6, text: '…so <code>p1.Name</code> is <b>"Bob"</b> too! There was only ever <b>one</b> Person.', stack: pv({ name: 'p1', type: 'Person', ref: '#1' }, { name: 'p2', type: 'Person', ref: '#1' }), heap: [{ id: '#1', type: 'Person', fields: [{ name: 'Name', value: '"Bob"' }] }], output: ['Bob'] },
   { line: 7, text: 'Assigning a <b>new</b> object to <code>p1</code> only re-points <code>p1</code>\'s arrow. <code>p2</code> still points to #1, unchanged.', stack: pv({ name: 'p1', type: 'Person', ref: '#2' }, { name: 'p2', type: 'Person', ref: '#1' }), heap: [{ id: '#1', type: 'Person', fields: [{ name: 'Name', value: '"Bob"' }] }, { id: '#2', type: 'Person', fields: [{ name: 'Name', value: '"Cat"' }] }], output: ['Bob'] }
 ]
 
@@ -92,17 +92,17 @@ const quiz = [
 
 <Stepper title="struct: copying copies the data" :code="code1" :steps="steps1" />
 
-## 🎬 Watch it: copying a reference type
+## Watch it: copying a reference type
 
 <Stepper title="class: copying copies the arrow" :code="code2" :steps="steps2" />
 
-## 🎬 Passing to a method
+## Passing to a method
 
 This one surprises many developers:
 
 <Stepper title="Changing the object vs re-pointing the arrow" :code="code3" :steps="steps3" />
 
-## 🔍 Deep dive
+## Deep dive
 
 ### The stack and the heap
 
@@ -113,7 +113,7 @@ This one surprises many developers:
 | Lifetime | Freed automatically when the method returns | Lives until nothing references it, then the GC frees it |
 | Size | Small (≈1 MB per thread) | Large (limited by memory) |
 
-### "Value types live on the stack" is only half true ⚠️
+### "Value types live on the stack" is only half true
 
 The rule is: **a value type lives wherever its container lives.**
 
@@ -142,7 +142,7 @@ A reference variable can hold `null`, which means **"no arrow, I point nowhere."
 
 Make a type a `struct` when it is **small** (around 16 bytes or less), **immutable**, and represents **a single value**: `Point`, `Money`, `Color`, `DateTime`. Everything else should be a `class`. Big structs are slow, because every assignment copies every byte.
 
-## ⚠️ Common mistakes
+## Common mistakes
 
 - Expecting `b = a` to make a copy of a **class** object. It doesn't, so both variables see each other's changes.
 - Making a **mutable struct** and wondering why changes "disappear" (you changed a copy).

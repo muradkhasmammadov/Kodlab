@@ -1,10 +1,10 @@
 # Variables & types
 
 <div class="tldr">
-<b>💡 In one sentence:</b> A <b>variable</b> is a named box in memory, and its <b>type</b> decides what can go in the box, how big the box is, and what you can do with it.
+<b>In one sentence</b> A <b>variable</b> is a named box in memory, and its <b>type</b> decides what can go in the box, how big the box is, and what you can do with it.
 </div>
 
-## 🌍 Real-life analogy
+## Real-life analogy
 
 <div class="analogy">
 
@@ -12,7 +12,7 @@ Think of a kitchen with labelled containers: an **egg carton** only holds eggs, 
 
 </div>
 
-## 🎬 Watch it
+## Watch it
 
 <script setup>
 const code = `int age = 25;
@@ -22,7 +22,7 @@ char grade = 'A';
 string name = "Ada";
 var count = 10;      // compiler infers: int
 age = age + 1;
-// age = "old";      // ❌ compile error!`
+// age = "old";      // compile error!`
 
 const main = (vars) => [{ frame: 'Main', vars }]
 const v1 = { name: 'age', type: 'int', value: '25' }
@@ -53,7 +53,7 @@ const quiz = [
 
 <Stepper :code="code" :steps="steps" />
 
-## 🔍 Deep dive
+## Deep dive
 
 ### The built-in types you'll use most
 
@@ -72,8 +72,8 @@ const quiz = [
 ### Why `0.1 + 0.2 != 0.3` with `double`
 
 ```csharp
-Console.WriteLine(0.1 + 0.2 == 0.3);     // False 😱
-Console.WriteLine(0.1m + 0.2m == 0.3m);  // True ✅
+Console.WriteLine(0.1 + 0.2 == 0.3);     // False 
+Console.WriteLine(0.1m + 0.2m == 0.3m);  // True 
 ```
 
 A `double` stores numbers in **binary**. Just as 1/3 can't be written exactly in decimal (0.3333…), 0.1 can't be stored exactly in binary. `decimal` stores **base-10 digits**, so it is exact for money.
@@ -91,7 +91,7 @@ checked { big = int.MaxValue + 1; } // throws OverflowException instead
 
 Fields that you don't set get a **default value**: `0`, `false`, `'\0'`, or `null` for references. **Local** variables, though, must be assigned before you use them. The compiler enforces this.
 
-## ⚠️ Common mistakes
+## Common mistakes
 
 - Thinking `var` means "dynamic". It doesn't: the type is fixed at compile time.
 - Using `double` or `float` for money. Use `decimal`.
