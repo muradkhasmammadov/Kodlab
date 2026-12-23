@@ -1,3 +1,3 @@
-# Modul testi: Performans və daxili quruluş
+# Modul testi: Performance və internals
 
 <ModuleQuiz slug="performance" />

@@ -1,10 +1,10 @@
-# İnteqrasiya testləri
+# Integration test-lər
 
 <div class="tldr">
 <b>Bir cümlədə</b> İnteqrasiya testləri <b>bir neçə real hissəni birlikdə</b> (API-niz, onun DI quraşdırması, middleware, real verilənlər bazası) işə salır və onların bütöv halda həqiqətən işlədiyini sübut edir. Fake-lərlə yazılmış unit testlər bunu göstərə bilməz.
 </div>
 
-Unit testlər hər hissənin ayrılıqda işlədiyini sübut edir. Amma çoxlu səhv hissələrin **arasında** yaşayır: çatışmayan DI qeydiyyatı, səhv marşrut, SQL-ə çevrilə bilməyən EF sorğusu, səhv yerdə olan middleware. İnteqrasiya testləri real şeyi yaddaşda, real (birdəfəlik) verilənlər bazası ilə işə salaraq bunları tutur.
+Unit testlər hər hissənin ayrılıqda işlədiyini sübut edir. Amma çoxlu səhv hissələrin **arasında** yaşayır: çatışmayan DI qeydiyyatı, səhv route, SQL-ə çevrilə bilməyən EF request-i, səhv yerdə olan middleware. İnteqrasiya testləri real şeyi yaddaşda, real (birdəfəlik) verilənlər bazası ilə işə salaraq bunları tutur.
 
 ## Həyatdan bənzətmə
 
@@ -14,22 +14,22 @@ Unit testlər hər **avtomobil hissəsinin** stend üzərində işlədiyini yoxl
 
 </div>
 
-## İzlə: real tətbiqdən keçən test sorğusu
+## İzlə: real tətbiqdən keçən test request-i
 
 <script setup>
 const stages = [
-  { title: 'Verilənlər bazasını başlat', text: 'Testcontainers yalnız bu test işi üçün Docker konteynerində <b>real</b> SQL Server və ya PostgreSQL başladır. Sonra o, atılır.', sample: 'var db = new PostgreSqlBuilder().Build();\nawait db.StartAsync();' },
+  { title: 'Verilənlər bazasını başlat', text: 'Testcontainers yalnız bu test işi üçün Docker container-ində <b>real</b> SQL Server və ya PostgreSQL başladır. Sonra o, atılır.', sample: 'var db = new PostgreSqlBuilder().Build();\nawait db.StartAsync();' },
   { title: 'Tətbiqi yaddaşda başlat', text: '<code>WebApplicationFactory&lt;Program&gt;</code> sizin <b>real</b> <code>Program.cs</code>-inizi işə salır: eyni DI, middleware və endpoint-lər, amma şəbəkə portu əvəzinə yaddaşdaxili serverlə.', sample: 'var factory = new WebApplicationFactory<Program>()\n    .WithWebHostBuilder(b => b.UseSetting(\n        "ConnectionStrings:Shop", db.GetConnectionString()));' },
   { title: 'Yalnız kənarları dəyiş', text: 'Yalnız testdə istifadə edə bilmədiyinizi, məsələn, xarici ödəniş API-ni əvəz edirsiniz və qalan hər şeyi real saxlayırsınız.', sample: 'b.ConfigureTestServices(s =>\n    s.AddSingleton<IPaymentGateway, FakeGateway>());' },
-  { title: 'Sorğu göndər', text: '<code>HttpClient</code> marşrutlaşdırma, model bağlama, yoxlama, servisiniz və EF Core vasitəsilə real verilənlər bazasına gedən sorğu göndərir.', sample: 'var res = await client.PostAsJsonAsync("/orders",\n    new { customerId = 1, total = 40 });' },
+  { title: 'Request göndər', text: '<code>HttpClient</code> routing, model bağlama, yoxlama, service-iniz və EF Core vasitəsilə real verilənlər bazasına gedən request göndərir.', sample: 'var res = await client.PostAsJsonAsync("/orders",\n    new { customerId = 1, total = 40 });' },
   { title: 'Başdan-sona yoxla', text: 'HTTP statusunu, JSON gövdəsini və hətta verilənlər bazasına həqiqətən nə yazıldığını yoxlayın.', sample: 'Assert.Equal(HttpStatusCode.Created, res.StatusCode);\nvar saved = await dbContext.Orders.SingleAsync();\nAssert.Equal(40, saved.Total);' }
 ]
 
 const quiz = [
-  { q: '<code>WebApplicationFactory&lt;Program&gt;</code> nə edir?', options: ['Hər servisi mock edir', 'Real tətbiqinizi yaddaşda başladır və onun üçün sizə HttpClient verir', 'Serverə yerləşdirir', 'Unit testlər yaradır'], answer: 1, why: 'O, real başlanğıc kodunuzu, DI-ni və middleware-i yaddaşdaxili test serverinə qarşı işə salır.' },
-  { q: 'Niyə EF Core InMemory provayderi əvəzinə real verilənlər bazası (məsələn, Testcontainers) üstündür?', options: ['Daha sürətlidir', 'InMemory provayderi SQL kimi davranmır: məhdudiyyət yoxdur, tranzaksiya yoxdur, sorğu çevrilməsi fərqlidir', 'InMemory hər şey üçün köhnəlib', 'Heç bir səbəb yoxdur'], answer: 1, why: 'Testlər InMemory-də keçir, amma real verilənlər bazasında uğursuz olur. İstehsalda işlətdiyinizə qarşı test edin.' },
-  { q: 'Unit testin buraxdığı hansı səhvi inteqrasiya testi daha çox ehtimalla tutur?', options: ['Səhv if şərti', 'DI-də heç vaxt qeydiyyatdan keçməmiş servis', 'Döngüdə bir artıq/bir əskik səhvi', 'Dəyişən adında yazı səhvi'], answer: 1, why: 'Unit testlər sinifləri əl ilə qurur, ona görə çatışmayan qeydiyyat yalnız real konteyner qrafiki quranda üzə çıxır.' },
-  { q: 'İnteqrasiya testləri verilənlər bazası vasitəsilə bir-birinə təsir etməməsi üçün nə etməlidir?', options: ['Təsadüfi ardıcıllıqla işləmək', 'Testlər arasında məlumatı sıfırlamaq (tranzaksiyalar, Respawn və ya təzə verilənlər bazası)', 'Heç vaxt məlumat yazmamaq', 'Yalnız bir test istifadə etmək'], answer: 1, why: 'Ortaq məlumat testləri ardıcıllıqdan asılı və etibarsız edir. Hər testə təmiz, məlum başlanğıc vəziyyəti verin.' }
+  { q: '<code>WebApplicationFactory&lt;Program&gt;</code> nə edir?', options: ['Hər service-i mock edir', 'Real tətbiqinizi yaddaşda başladır və onun üçün sizə HttpClient verir', 'Serverə yerləşdirir', 'Unit testlər yaradır'], answer: 1, why: 'O, real başlanğıc kodunuzu, DI-ni və middleware-i yaddaşdaxili test serverinə qarşı işə salır.' },
+  { q: 'Niyə EF Core InMemory provayderi əvəzinə real verilənlər bazası (məsələn, Testcontainers) üstündür?', options: ['Daha sürətlidir', 'InMemory provayderi SQL kimi davranmır: məhdudiyyət yoxdur, transaction yoxdur, request çevrilməsi fərqlidir', 'InMemory hər şey üçün köhnəlib', 'Heç bir səbəb yoxdur'], answer: 1, why: 'Testlər InMemory-də keçir, amma real verilənlər bazasında uğursuz olur. İstehsalda işlətdiyinizə qarşı test edin.' },
+  { q: 'Unit testin buraxdığı hansı səhvi inteqrasiya testi daha çox ehtimalla tutur?', options: ['Səhv if şərti', 'DI-də heç vaxt qeydiyyatdan keçməmiş service', 'Loop-da bir artıq/bir əskik səhvi', 'Variable adında yazı səhvi'], answer: 1, why: 'Unit testlər class-ları əl ilə qurur, ona görə çatışmayan qeydiyyat yalnız real container qrafiki quranda üzə çıxır.' },
+  { q: 'İnteqrasiya testləri verilənlər bazası vasitəsilə bir-birinə təsir etməməsi üçün nə etməlidir?', options: ['Təsadüfi ardıcıllıqla işləmək', 'Testlər arasında məlumatı sıfırlamaq (transaction-lar, Respawn və ya təzə verilənlər bazası)', 'Heç vaxt məlumat yazmamaq', 'Yalnız bir test istifadə etmək'], answer: 1, why: 'Ortaq məlumat testləri ardıcıllıqdan asılı və etibarsız edir. Hər testə təmiz, məlum başlanğıc vəziyyəti verin.' }
 ]
 </script>
 
@@ -75,7 +75,7 @@ public class OrdersApiTests(ShopApiFactory factory) : IClassFixture<ShopApiFacto
 }
 ```
 
-`IClassFixture` sinifdəki bütün testlər arasında **bir** factory-ni (bir başladılmış tətbiq və bir verilənlər bazası konteyneri) paylaşır, çünki onları başlatmaq yavaş hissədir.
+`IClassFixture` class-dakı bütün testlər arasında **bir** factory-ni (bir başladılmış tətbiq və bir verilənlər bazası container-i) paylaşır, çünki onları başlatmaq yavaş hissədir.
 
 ### Factory
 
@@ -105,15 +105,15 @@ public class ShopApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 }
 ```
 
-`Program` üst səviyyəli ifadələrdən istifadə edirsə, test layihəsi ona istinad edə bilsin deyə `Program.cs`-in sonuna `public partial class Program;` əlavə edin.
+`Program` üst səviyyəli ifadələrdən istifadə edirsə, test layihəsi ona reference edə bilsin deyə `Program.cs`-in sonuna `public partial class Program;` əlavə edin.
 
 ### Testlərdə autentifikasiya
 
-Sabit istifadəçini daxil edən test autentifikasiya idarəedicisini qeydiyyatdan keçirin ki, qorunan endpoint-ləri real tokenlər olmadan çağırmaq mümkün olsun. Sonra həm "icazəli", həm də "qadağan" halı üçün testlər əlavə edin.
+Sabit istifadəçini daxil edən test autentifikasiya handler-ini qeydiyyatdan keçirin ki, qorunan endpoint-ləri real tokenlər olmadan çağırmaq mümkün olsun. Sonra həm "icazəli", həm də "qadağan" halı üçün testlər əlavə edin.
 
 ### Testləri müstəqil saxlamaq
 
-- Hər testi tranzaksiyaya bükün və geri qaytarın, və ya
+- Hər testi transaction-a bükün və geri qaytarın, və ya
 - **Respawn** kimi alətlə testlər arasında cədvəlləri sıfırlayın, və ya
 - hər test üçün unikal məlumat yaradın (yeni müştəri ID-ləri) və heç vaxt cədvəlin boş olduğunu fərz etməyin.
 
@@ -121,16 +121,16 @@ Sabit istifadəçini daxil edən test autentifikasiya idarəedicisini qeydiyyatd
 
 - Hər endpoint-in **uğurlu yolu** və onun ən vacib uğursuzluq kodları (400, 401, 404, 409).
 - **Repozitoriya sorğuları**: SQL çevrilməsi sürprizləri orada yaşayır.
-- **Başlanğıc**: sadəcə tətbiqi başladan bir test çatışmayan konfiqurasiya və qeydiyyatları tutur.
+- **Başlanğıc**: sadəcə tətbiqi başladan bir test çatışmayan configuration və qeydiyyatları tutur.
 
 ## Tipik səhvlər
 
 - **EF InMemory provayderindən istifadə edib** sorğuların SQL Server-də işlədiyinə inanmaq.
 - Bir-birinin məlumatından və ya icra ardıcıllığından **asılı olan testlər**.
 - **Hər test üçün yeni tətbiq başlatmaq.** Factory-ni fixture-lərlə paylaşın. Bu, çox vaxt 10 dəfə sürətlidir.
-- **Həddən artıq çox şeyi əvəz etmək.** Verilənlər bazasını, servisləri və repozitoriyaları saxta etsəniz, bu, inteqrasiya testi yox, yavaş unit testdir.
+- **Həddən artıq çox şeyi əvəz etmək.** Verilənlər bazasını, service-ləri və repozitoriyaları saxta etsəniz, bu, inteqrasiya testi yox, yavaş unit testdir.
 - **Yalnız başdan-sona testlər.** Onlar yavaş və kövrəkdir. Məntiqin çoxunu unit testlərlə əhatə edin.
 
 <Quiz :questions="quiz" />
 
-**Növbəti:** [Sazlama və diaqnostika →](/testing/debugging-and-diagnostics)
+**Növbəti:** [Debugging və diagnostics →](/testing/debugging-and-diagnostics)

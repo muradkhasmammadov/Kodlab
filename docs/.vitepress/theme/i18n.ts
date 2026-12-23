@@ -70,11 +70,11 @@ export const t = {
   },
   az: {
     ui: {
-      code: 'Kod', stack: 'Stek', heap: 'Heap', console: 'Konsol', empty: 'boş', nothing: '(hələ heç nə çap olunmayıb)',
+      code: 'Kod', stack: 'Stack', heap: 'Heap', console: 'Konsol', empty: 'boş', nothing: '(hələ heç nə çap olunmayıb)',
       back: '← Geri', next: 'İrəli →', play: 'Başlat', pause: 'Dayan', restart: 'Yenidən', stage: 'Mərhələ',
-      noRefs: 'istinad yoxdur · zibil', min: 'dəq',
+      noRefs: 'reference yoxdur · garbage', min: 'dəq',
       quiz: { title: 'Özünü yoxla', correct: 'Düzdür!', wrong: 'Tam deyil.', score: 'Nəticə', perfect: 'Əla!', again: 'Yenidən cəhd et', answered: 'cavablandı', review: 'Bu dərsi təkrarla' },
-      gc: { gen0: 'yeni və gənc · tez-tez yığılır', gen1: 'bufer · bəzən yığılır', gen2: 'uzunömürlü · nadir hallarda yığılır', collecting: 'yığılır', reachable: 'əlçatan', garbage: 'zibil', marked: 'GC tərəfindən işarələndi' }
+      gc: { gen0: 'yeni və gənc · tez-tez yığılır', gen1: 'buffer · bəzən yığılır', gen2: 'uzunömürlü · nadir hallarda yığılır', collecting: 'yığılır', reachable: 'əlçatan', garbage: 'garbage', marked: 'GC tərəfindən işarələndi' }
     },
     tagline: 'C# və .NET bələdçisi',
     nav: { curriculum: 'Proqram', lab: 'Laboratoriya', how: 'Necə işləyir' },
@@ -82,17 +82,17 @@ export const t = {
     hero: {
       chip: 'C# və .NET · AZ / EN',
       title: ['Kodun arxasındakı', 'maşını', 'öyrən.'],
-      lead: 'C# və .NET üçün sakit, vizual bələdçi — ilk dəyişəndən sorğu konveyerinə qədər. İdeyanı oxu, hərəkətdə izlə, sonra özünü yoxla.',
+      lead: 'C# və .NET üçün sakit, vizual bələdçi — ilk variable-dan request pipeline-ına qədər. İdeyanı oxu, hərəkətdə izlə, sonra özünü yoxla.',
       primary: 'Əsaslardan başla',
       secondary: 'Xəritəyə bax',
       stats: { concepts: 'Mövzu', modules: 'Modul', languages: 'Dillər' },
       caption: 'Hər dərsdə hərəkətli diaqram var. Təkrar düyməsini bas və ideyanın işini izlə.'
     },
-    panel: { file: 'Program.cs', running: 'İşləyir', happened: 'Nə baş verdi', allocated: 'obyekt yaradıldı', runs: 'metod işləyir', printed: 'çap olundu' },
+    panel: { file: 'Program.cs', running: 'İşləyir', happened: 'Nə baş verdi', allocated: 'object yaradıldı', runs: 'method işləyir', printed: 'çap olundu' },
     path: {
       eyebrow: 'Yol',
-      title: ['İlk dəyişəndən', 'real .NET layihəsinə.'],
-      lead: 'Yeddi modul, bir aydın marşrut. Yenisənsə yuxarıdan başla, ya da səni ləngidən mövzuya birbaşa keç.',
+      title: ['İlk variable-dan', 'real .NET layihəsinə.'],
+      lead: 'Yeddi modul, bir aydın yol. Yenisənsə yuxarıdan başla, ya da səni ləngidən mövzuya birbaşa keç.',
       lessons: 'dərs',
       startHere: 'Buradan başla',
       soon: 'Tezliklə',

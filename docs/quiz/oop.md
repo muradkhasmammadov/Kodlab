@@ -1,3 +1,3 @@
-# Modul testi: Obyekt yönümlü C#
+# Modul testi: Object-oriented C#
 
 <ModuleQuiz slug="oop" />

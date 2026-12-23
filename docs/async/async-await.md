@@ -1,7 +1,7 @@
 # async/await və Task-lar
 
 <div class="tldr">
-<b>Bir cümlədə</b> <code>await</code> <b>"bu yavaş iş bitənə qədər axını burax, qoy başqa işlə məşğul olsun; iş bitəndə bura qayıt"</b> deməkdir. Bu, işləri paralel icra etmək haqqında yox, <b>boş-boşuna gözləməmək</b> haqqındadır.
+<b>Bir cümlədə</b> <code>await</code> <b>"bu yavaş iş bitənə qədər thread-i burax, qoy başqa işlə məşğul olsun; iş bitəndə bura qayıt"</b> deməkdir. Bu, işləri paralel icra etmək haqqında yox, <b>boş-boşuna gözləməmək</b> haqqındadır.
 </div>
 
 ## Həyatdan bənzətmə
@@ -10,7 +10,7 @@
 <div>
 
 ### Bloklama (sinxron)
-Ofisiant sifarişinizi alır, mətbəxə gedir və pizzanız hazır olana qədər aşpaza baxaraq **15 dəqiqə orada dayanır**. Qalan bütün masalar gözləyir. Daha çox qonağa xidmət etmək üçün daha çox ofisiant (axın) işə götürməlisiniz. Bu bahadır.
+Ofisiant sifarişinizi alır, mətbəxə gedir və pizzanız hazır olana qədər aşpaza baxaraq **15 dəqiqə orada dayanır**. Qalan bütün masalar gözləyir. Daha çox qonağa xidmət etmək üçün daha çox ofisiant (thread) işə götürməlisiniz. Bu bahadır.
 
 </div>
 <div>
@@ -21,18 +21,18 @@ Ofisiant sifarişinizi mətbəxə verir və **başqa masalara xidmət etməyə g
 </div>
 </div>
 
-**Ofisiant** axındır (thread). **Mətbəx** yavaş I/O-dur: veb sorğu, verilənlər bazası, fayl. **Zəng** isə `Task`-ın tamamlanmasıdır.
+**Ofisiant** thread-dir. **Mətbəx** yavaş I/O-dur: veb request, verilənlər bazası, fayl. **Zəng** isə `Task`-ın tamamlanmasıdır.
 
 ## `await`-in səyahəti
 
 <script setup>
 const stages = [
-  { title: 'Metod başlayır', text: '<code>async</code> metod ilk <code>await</code>-ə çatana qədər, adi metod kimi, çağıranın axınında <b>sinxron</b> işləyir.' },
-  { title: 'Yavaş I/O başlayır', text: '<code>client.GetStringAsync(url)</code> sorğunu şəbəkə kartına göndərir və dərhal <b>Task</b> qaytarır: gələcək nəticənin vədi. <b>Heç bir axın şəbəkəni gözləmir.</b> Məlumat gələndə əməliyyat sistemi xəbər verəcək.' },
-  { title: 'await: fasilə', text: 'Task hələ bitməyib, ona görə metod <b>lokal dəyişənlərini və mövqeyini</b> (kompilyatorun yaratdığı vəziyyət maşınında) saxlayır, "sonra məni davam etdir" qeydiyyatı edir və çağırana <b>qayıdır</b>. Axın indi <b>boşdur</b>.' },
-  { title: 'Axın başqa iş görür', text: 'Veb serverdə həmin axın başqa sorğuları idarə etməyə davam edir. UI tətbiqində pəncərə cavab verməyə və yenidən çəkilməyə davam edir. Heç nə ilişib qalmır.' },
-  { title: 'I/O tamamlanır', text: 'Məlumat gəlir. ƏS .NET-ə xəbər verir və Task tamamlanmış kimi qeyd olunur. Davam (metodun "qalan hissəsi") axın hovuzunda (UI tətbiqlərində isə UI axınında) planlaşdırılır.' },
-  { title: 'Metod davam edir', text: 'Metod bütün lokal dəyişənləri bərpa olunmuş halda <b><code>await</code>-dən dərhal sonra</b> davam edir və <code>await</code> sizə nəticəni verir. Bu, əvvəlkindən <b>fərqli axında</b> ola bilər. Siz bunu hiss etmirsiniz, çünki kod adi kod kimi yuxarıdan aşağı oxunur.' }
+  { title: 'Method başlayır', text: '<code>async</code> method ilk <code>await</code>-ə çatana qədər, adi method kimi, çağıranın thread-ində <b>sinxron</b> işləyir.' },
+  { title: 'Yavaş I/O başlayır', text: '<code>client.GetStringAsync(url)</code> request-i şəbəkə kartına göndərir və dərhal <b>Task</b> qaytarır: gələcək nəticənin vədi. <b>Heç bir thread şəbəkəni gözləmir.</b> Məlumat gələndə əməliyyat sistemi xəbər verəcək.' },
+  { title: 'await: fasilə', text: 'Task hələ bitməyib, ona görə method <b>lokal variable-larını və mövqeyini</b> (compiler-in yaratdığı state machine-də) saxlayır, "sonra məni davam etdir" qeydiyyatı edir və çağırana <b>qayıdır</b>. Thread indi <b>boşdur</b>.' },
+  { title: 'Thread başqa iş görür', text: 'Veb serverdə həmin thread başqa sorğuları idarə etməyə davam edir. UI tətbiqində pəncərə cavab verməyə və yenidən çəkilməyə davam edir. Heç nə ilişib qalmır.' },
+  { title: 'I/O tamamlanır', text: 'Məlumat gəlir. ƏS .NET-ə xəbər verir və Task tamamlanmış kimi qeyd olunur. Davam (method-un "qalan hissəsi") thread pool-da (UI tətbiqlərində isə UI thread-ində) planlaşdırılır.' },
+  { title: 'Method davam edir', text: 'Method bütün lokal variable-ları bərpa olunmuş halda <b><code>await</code>-dən dərhal sonra</b> davam edir və <code>await</code> sizə nəticəni verir. Bu, əvvəlkindən <b>fərqli thread-də</b> ola bilər. Siz bunu hiss etmirsiniz, çünki kod adi kod kimi yuxarıdan aşağı oxunur.' }
 ]
 
 const code = `async Task<int> GetLengthAsync()
@@ -50,22 +50,22 @@ int len = await t;
 Log($"5. length = {len}");`
 
 const steps = [
-  { line: 9, badge: 'Axın #1 məşğuldur', text: 'Çağıran async metodu çağırır. O, əvvəlcə Axın #1-də <b>sinxron</b> işləyir.', stack: [{ frame: 'Main', vars: [] }, { frame: 'GetLengthAsync', vars: [] }], output: [] },
-  { line: 3, badge: 'Axın #1 məşğuldur', text: 'Bu birinci sətir dərhal, çağıranın axınında işləyir.', stack: [{ frame: 'Main', vars: [] }, { frame: 'GetLengthAsync', vars: [] }], output: ['1. start'] },
-  { line: 4, badge: 'Axın #1 məşğuldur', text: 'HTTP sorğusu göndərilir və <b>Task</b> qayıdır. O, <b>tamamlanmayıb</b>, ona görə <code>await</code>-ə çatırıq…', stack: [{ frame: 'Main', vars: [] }, { frame: 'GetLengthAsync', vars: [{ name: 'html', value: '(gözləyir)' }] }], output: ['1. start'] },
-  { line: 9, badge: 'GetLengthAsync dayandı', text: '…ona görə metod <b>dayanır</b>. Onun vəziyyəti heap-də saxlanılır, çərçivəsi stekdən çıxır və çağırana <b>bitməmiş Task qaytarır</b>. Heç bir axın şəbəkəni gözləyərək bloklanmayıb!', stack: [{ frame: 'Main', vars: [{ name: 't', value: 'Task (işləyir)' }] }], output: ['1. start'] },
-  { line: 10, badge: 'Axın #1 başqa iş üçün boşdur', text: 'Yükləmə arxa fonda (şəbəkə avadanlığında, heç bir axın olmadan) gedərkən çağıran <b>işləməyə davam edir</b>.', stack: [{ frame: 'Main', vars: [{ name: 't', value: 'Task (işləyir)' }] }], output: ['1. start', '2. caller keeps going'] },
-  { line: 11, badge: 'Axın #1 başqa iş üçün boşdur', text: 'Faydalı iş yükləmə ilə eyni vaxtda görülür. async-in bütün mənası budur.', stack: [{ frame: 'Main', vars: [{ name: 't', value: 'Task (işləyir)' }] }], output: ['1. start', '2. caller keeps going', '3. doing other work…'] },
-  { line: 12, badge: 'Main dayandı', text: 'İndi çağırana nəticə həqiqətən lazımdır. O, <code>t</code>-ni <code>await</code> edir, ona görə <b>Main də dayanır</b> və axın hovuza qayıdır.', stack: [], output: ['1. start', '2. caller keeps going', '3. doing other work…'] },
-  { line: 5, badge: 'Axın #4 davam etdirdi', text: 'Yükləmə bitir! Axın hovuzundan bir axın (bəlkə <b>başqası</b>, burada #4) <code>GetLengthAsync</code>-i <code>html</code> doldurulmuş halda <b>öz await-indən dərhal sonra</b> davam etdirir.', stack: [{ frame: 'GetLengthAsync', vars: [{ name: 'html', value: '"<html>…"' }] }], output: ['1. start', '2. caller keeps going', '3. doing other work…', '4. resumed'] },
-  { line: 6, badge: 'Axın #4', text: 'Metod qayıdır. Onun Task-ı <b>1256</b> dəyəri ilə tamamlanır.', stack: [{ frame: 'GetLengthAsync', vars: [{ name: 'html', value: '"<html>…"' }] }], output: ['1. start', '2. caller keeps going', '3. doing other work…', '4. resumed'] },
-  { line: 13, badge: 'Axın #4', text: 'Bu tamamlanma <code>Main</code>-i davam etdirir. <code>await t</code> 1256 dəyərini verir. Kod iki dəfə dayandırılıb davam etdirilsə də, yuxarıdan aşağı oxunur.', stack: [{ frame: 'Main', vars: [{ name: 'len', type: 'int', value: '1256' }] }], output: ['1. start', '2. caller keeps going', '3. doing other work…', '4. resumed', '5. length = 1256'] }
+  { line: 9, badge: 'Thread #1 məşğuldur', text: 'Çağıran async method-u çağırır. O, əvvəlcə Thread #1-də <b>sinxron</b> işləyir.', stack: [{ frame: 'Main', vars: [] }, { frame: 'GetLengthAsync', vars: [] }], output: [] },
+  { line: 3, badge: 'Thread #1 məşğuldur', text: 'Bu birinci sətir dərhal, çağıranın thread-ində işləyir.', stack: [{ frame: 'Main', vars: [] }, { frame: 'GetLengthAsync', vars: [] }], output: ['1. start'] },
+  { line: 4, badge: 'Thread #1 məşğuldur', text: 'HTTP request-i göndərilir və <b>Task</b> qayıdır. O, <b>tamamlanmayıb</b>, ona görə <code>await</code>-ə çatırıq…', stack: [{ frame: 'Main', vars: [] }, { frame: 'GetLengthAsync', vars: [{ name: 'html', value: '(gözləyir)' }] }], output: ['1. start'] },
+  { line: 9, badge: 'GetLengthAsync dayandı', text: '…ona görə method <b>dayanır</b>. Onun vəziyyəti heap-də saxlanılır, çərçivəsi stack-dən çıxır və çağırana <b>bitməmiş Task qaytarır</b>. Heç bir thread şəbəkəni gözləyərək bloklanmayıb!', stack: [{ frame: 'Main', vars: [{ name: 't', value: 'Task (işləyir)' }] }], output: ['1. start'] },
+  { line: 10, badge: 'Thread #1 başqa iş üçün boşdur', text: 'Yükləmə arxa fonda (şəbəkə avadanlığında, heç bir thread olmadan) gedərkən çağıran <b>işləməyə davam edir</b>.', stack: [{ frame: 'Main', vars: [{ name: 't', value: 'Task (işləyir)' }] }], output: ['1. start', '2. caller keeps going'] },
+  { line: 11, badge: 'Thread #1 başqa iş üçün boşdur', text: 'Faydalı iş yükləmə ilə eyni vaxtda görülür. async-in bütün mənası budur.', stack: [{ frame: 'Main', vars: [{ name: 't', value: 'Task (işləyir)' }] }], output: ['1. start', '2. caller keeps going', '3. doing other work…'] },
+  { line: 12, badge: 'Main dayandı', text: 'İndi çağırana nəticə həqiqətən lazımdır. O, <code>t</code>-ni <code>await</code> edir, ona görə <b>Main də dayanır</b> və thread pool-a qayıdır.', stack: [], output: ['1. start', '2. caller keeps going', '3. doing other work…'] },
+  { line: 5, badge: 'Thread #4 davam etdirdi', text: 'Yükləmə bitir! Thread pool-dan bir thread (bəlkə <b>başqası</b>, burada #4) <code>GetLengthAsync</code>-i <code>html</code> doldurulmuş halda <b>öz await-indən dərhal sonra</b> davam etdirir.', stack: [{ frame: 'GetLengthAsync', vars: [{ name: 'html', value: '"<html>…"' }] }], output: ['1. start', '2. caller keeps going', '3. doing other work…', '4. resumed'] },
+  { line: 6, badge: 'Thread #4', text: 'Method qayıdır. Onun Task-ı <b>1256</b> dəyəri ilə tamamlanır.', stack: [{ frame: 'GetLengthAsync', vars: [{ name: 'html', value: '"<html>…"' }] }], output: ['1. start', '2. caller keeps going', '3. doing other work…', '4. resumed'] },
+  { line: 13, badge: 'Thread #4', text: 'Bu tamamlanma <code>Main</code>-i davam etdirir. <code>await t</code> 1256 dəyərini verir. Kod iki dəfə dayandırılıb davam etdirilsə də, yuxarıdan aşağı oxunur.', stack: [{ frame: 'Main', vars: [{ name: 'len', type: 'int', value: '1256' }] }], output: ['1. start', '2. caller keeps going', '3. doing other work…', '4. resumed', '5. length = 1256'] }
 ]
 
 const quiz = [
-  { q: 'Task hələ bitməyibsə, <code>await</code> nə edir?', options: ['Bitənə qədər axını bloklayır', 'Yeni axın başladır', 'Metodu dayandırır, axını azad edir, sonra davam etdirir', 'İstisna atır'], answer: 2, why: 'Əsas ideya budur: axın boş oturmaq əvəzinə geri verilir.' },
-  { q: '<code>async</code> özü kodu arxa fon axınında işlədirmi?', options: ['Bəli', 'Xeyr: ilk tamamlanmamış <code>await</code>-ə qədər sinxron işləyir'], answer: 1, why: '<code>async</code> açar sözü yalnız metodun içində <code>await</code>-ə icazə verir. Prosessor yükü ağır olan işi başqa axına köçürmək üçün <code>Task.Run</code> istifadə edin.' },
-  { q: 'Task üzərində <code>.Result</code> / <code>.Wait()</code> niyə təhlükəlidir?', options: ['Yazmaq daha yavaşdır', 'Axını bloklayır, UI və ya köhnə ASP.NET tətbiqlərində isə deadlock yarada bilər', 'İstisnaları buraxır', 'Kompilyator icazə vermir'], answer: 1, why: 'Async kodda bloklama axını israf edir və davam məhz blokladığınız axına ehtiyac duyarsa, deadlock yarada bilər. "Sona qədər async" yazın.' }
+  { q: 'Task hələ bitməyibsə, <code>await</code> nə edir?', options: ['Bitənə qədər thread-i bloklayır', 'Yeni thread başladır', 'Method-u dayandırır, thread-i azad edir, sonra davam etdirir', 'Exception atır'], answer: 2, why: 'Əsas ideya budur: thread boş oturmaq əvəzinə geri verilir.' },
+  { q: '<code>async</code> özü kodu arxa fon thread-ində işlədirmi?', options: ['Bəli', 'Xeyr: ilk tamamlanmamış <code>await</code>-ə qədər sinxron işləyir'], answer: 1, why: '<code>async</code> keyword yalnız method-un içində <code>await</code>-ə icazə verir. Prosessor yükü ağır olan işi başqa thread-ə köçürmək üçün <code>Task.Run</code> istifadə edin.' },
+  { q: 'Task üzərində <code>.Result</code> / <code>.Wait()</code> niyə təhlükəlidir?', options: ['Yazmaq daha yavaşdır', 'Thread-i bloklayır, UI və ya köhnə ASP.NET tətbiqlərində isə deadlock yarada bilər', 'Exception-ları buraxır', 'Compiler icazə vermir'], answer: 1, why: 'Async kodda bloklama thread-i israf edir və davam məhz blokladığınız thread-ə ehtiyac duyarsa, deadlock yarada bilər. "Sona qədər async" yazın.' }
 ]
 </script>
 
@@ -73,7 +73,7 @@ const quiz = [
 
 ## Kodu addım-addım izləyin
 
-Konsol sətirlərinin **ardıcıllığına** və hansı axının nə etdiyini göstərən **nişana** baxın.
+Konsol sətirlərinin **ardıcıllığına** və hansı thread-in nə etdiyini göstərən **nişana** baxın.
 
 <Stepper :code="code" :steps="steps" :showHeap="false" :speed="2600" />
 
@@ -81,18 +81,18 @@ Konsol sətirlərinin **ardıcıllığına** və hansı axının nə etdiyini g�
 
 ### `Task` nədir?
 
-`Task` (və ya `Task<T>`) **gələcəkdə bitəcək işi** təmsil edən obyektdir. Onu qəbz kimi düşünün. Siz:
+`Task` (və ya `Task<T>`) **gələcəkdə bitəcək işi** təmsil edən object-dir. Onu qəbz kimi düşünün. Siz:
 
 - onun bitib-bitmədiyini yoxlaya bilərsiniz (`IsCompleted`),
-- nəticəni (və ya istisnanı) almaq üçün onu `await` edə bilərsiniz,
+- nəticəni (və ya exception-ı) almaq üçün onu `await` edə bilərsiniz,
 - bir neçəsini birləşdirə bilərsiniz: `await Task.WhenAll(t1, t2)` onları **eyni vaxtda** işlədir.
 
-### Kompilyator metodunuzu yenidən yazır
+### Compiler method-unuzu yenidən yazır
 
-`async` metodlar **vəziyyət maşınına**, `MoveNext()` metodu olan struct-a çevrilir. Hər `await` nömrələnmiş "yoxlama nöqtəsi" olur:
+`async` method-lar **state machine-ə**, `MoveNext()` method-u olan struct-a çevrilir. Hər `await` nömrələnmiş "yoxlama nöqtəsi" olur:
 
 ```csharp
-// Kompilyatorun GetLengthAsync üçün təxminən yaratdığı kod
+// Compiler-in GetLengthAsync üçün təxminən yaratdığı kod
 switch (state)
 {
     case 0: Log("1. start");
@@ -106,14 +106,14 @@ switch (state)
 }
 ```
 
-Lokal dəyişənləriniz vəziyyət maşınının **sahələrinə** çevrilir. Metod dayananda onlar məhz belə sağ qalır.
+Lokal variable-larınız state machine-in **field-lərinə** çevrilir. Method dayananda onlar məhz belə sağ qalır.
 
 ### I/O ilə bağlı və prosessorla bağlı iş
 
 | İş növü | Nümunə | Nə istifadə etməli |
 |---|---|---|
-| **I/O ilə bağlı** (gözləmə) | HTTP, verilənlər bazası, fayllar | async API-ni `await` edin: gözləyərkən **heç bir axın** istifadə olunmur |
-| **Prosessorla bağlı** (hesablama) | şəkil emalı, böyük riyaziyyat | onu UI axınından çıxarmaq üçün `await Task.Run(() => Compute())` |
+| **I/O ilə bağlı** (gözləmə) | HTTP, verilənlər bazası, fayllar | async API-ni `await` edin: gözləyərkən **heç bir thread** istifadə olunmur |
+| **Prosessorla bağlı** (hesablama) | şəkil emalı, böyük riyaziyyat | onu UI thread-indən çıxarmaq üçün `await Task.Run(() => Compute())` |
 
 ### Pulsuz eyni vaxtlılıq
 
@@ -130,11 +130,11 @@ await Task.WhenAll(ta, tb);
 
 ## Tipik səhvlər
 
-- **`async void`.** Onu yalnız hadisə idarəediciləri üçün istifadə edin. Əks halda `Task` qaytarın, yoxsa istisnalar prosesi çökdürə bilər və heç kim metodu await edə bilməz.
+- **`async void`.** Onu yalnız event handler-ləri üçün istifadə edin. Əks halda `Task` qaytarın, yoxsa exception-lar prosesi çökdürə bilər və heç kim method-u await edə bilməz.
 - **`.Result` / `.Wait()` ilə bloklamaq.** Bu, deadlock yarada bilər. "Sona qədər async" yazın.
 - **`async`-in paralel demək olduğunu düşünmək.** O, *bloklamayan* deməkdir.
-- **`await`-i unutmaq.** Metod "at və unut" rejimində işləyir və onun istisnaları itir.
+- **`await`-i unutmaq.** Method "at və unut" rejimində işləyir və onun exception-ları itir.
 
 <Quiz :questions="quiz" />
 
-**Növbəti:** [İstisnalar və xətaların idarəsi →](/errors/exceptions)
+**Növbəti:** [Exception-lar və error handling →](/errors/exceptions)

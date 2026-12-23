@@ -12,7 +12,7 @@ const scenes = {
     link: '/memory/value-vs-reference',
     blurb: {
       en: 'A reference is an address. Copying it does not clone the object — both variables still point to the same place.',
-      az: 'İstinad bir ünvandır. Onu kopyalamaq obyekti klonlamır — hər iki dəyişən eyni yerə işarə edir.'
+      az: 'Reference bir ünvandır. Onu kopyalamaq object-i klonlamır — hər iki variable eyni yerə işarə edir.'
     },
     left: 'Stack', right: 'Heap',
     rows: [
@@ -22,10 +22,10 @@ const scenes = {
     ],
     boxes: [{ title: 'List<int>', body: '{ 1, 2, 3 }', at: 3 }],
     pill: { text: { en: 'One object, two references', az: 'Bir obyekt, iki istinad' }, at: 5 },
-    caption: { en: 'Copy the reference, not the object', az: 'Obyekti yox, istinadı kopyala' },
+    caption: { en: 'Copy the reference, not the object', az: 'Object-i yox, reference-i kopyala' },
     notes: {
       en: ['The method starts with an empty stack frame.', 'int x = 10 — the value sits right inside the stack slot.', 'var a = new List<int>() — a gets an address…', '…and the list itself is created on the heap.', 'var b = a — only the address is copied.', 'The stack holds the reference. The object lives on the heap.'],
-      az: ['Metod boş stek çərçivəsi ilə başlayır.', 'int x = 10 — dəyər birbaşa stek yuvasında durur.', 'var a = new List<int>() — a bir ünvan alır…', '…siyahının özü isə heap-də yaradılır.', 'var b = a — yalnız ünvan kopyalanır.', 'Stek istinadı saxlayır. Obyekt heap-də yaşayır.']
+      az: ['Method boş stack frame ilə başlayır.', 'int x = 10 — dəyər birbaşa stack yuvasında durur.', 'var a = new List<int>() — a bir ünvan alır…', '…siyahının özü isə heap-də yaradılır.', 'var b = a — yalnız ünvan kopyalanır.', 'Stack reference-i saxlayır. Object heap-də yaşayır.']
     }
   },
   async: {
@@ -33,7 +33,7 @@ const scenes = {
     link: '/async/async-await',
     blurb: {
       en: 'await does not block. While the network works, the thread is handed back and serves other requests.',
-      az: 'await bloklamır. Şəbəkə işləyərkən axın geri qaytarılır və başqa sorğulara xidmət edir.'
+      az: 'await bloklamır. Şəbəkə işləyərkən thread geri qaytarılır və başqa sorğulara xidmət edir.'
     },
     left: 'Thread', right: 'Network',
     rows: [
@@ -43,11 +43,11 @@ const scenes = {
       { label: 'resume after await', value: 'done', at: 5 }
     ],
     boxes: [{ title: 'HTTP request', body: 'in flight · no thread used', at: 2, until: 5, progress: true }],
-    pill: { text: { en: 'Thread free while waiting', az: 'Gözləmə zamanı axın azaddır' }, at: 4 },
-    caption: { en: 'Await releases the thread', az: 'await axını azad edir' },
+    pill: { text: { en: 'Thread free while waiting', az: 'Gözləmə zamanı thread azaddır' }, at: 4 },
+    caption: { en: 'Await releases the thread', az: 'await thread-i azad edir' },
     notes: {
       en: ['A request arrives on a thread-pool thread.', 'The method runs normally until its first await.', 'The request is sent and the method pauses. No thread waits for the network.', 'The same thread is free to serve someone else.', 'Still waiting… and still nobody is blocked.', 'The response arrives and the method continues right after await.'],
-      az: ['Sorğu thread-pool axınına gəlir.', 'Metod ilk await-ə qədər adi qaydada işləyir.', 'Sorğu göndərilir və metod dayanır. Heç bir axın şəbəkəni gözləmir.', 'Eyni axın başqasına xidmət etmək üçün azaddır.', 'Hələ gözləyir… və heç kim bloklanmayıb.', 'Cavab gəlir və metod await-dən sonra davam edir.']
+      az: ['Request thread-pool thread-inə gəlir.', 'Method ilk await-ə qədər adi qaydada işləyir.', 'Request göndərilir və method dayanır. Heç bir thread şəbəkəni gözləmir.', 'Eyni thread başqasına xidmət etmək üçün azaddır.', 'Hələ gözləyir… və heç kim bloklanmayıb.', 'Cavab gəlir və method await-dən sonra davam edir.']
     }
   },
   linq: {
@@ -55,7 +55,7 @@ const scenes = {
     link: '/linq/deferred-execution',
     blurb: {
       en: 'A LINQ query is a recipe. Nothing runs until you loop — then each item travels through the whole pipeline, one at a time.',
-      az: 'LINQ sorğusu bir reseptdir. Dövr başlayana qədər heç nə işləmir — sonra hər element bütün konveyerdən bir-bir keçir.'
+      az: 'LINQ query-si bir reseptdir. Dövr başlayana qədər heç nə işləmir — sonra hər element bütün pipeline-dan bir-bir keçir.'
     },
     left: 'Pipeline', right: 'Output',
     rows: [
@@ -70,7 +70,7 @@ const scenes = {
     caption: { en: 'Nothing runs until you ask', az: 'Soruşana qədər heç nə işləmir' },
     notes: {
       en: ['The query is built. Nothing has run yet.', 'foreach pulls the first item: 1 is odd, so Where drops it.', '2 is even — Where passes it on…', '…Select turns it into 20, and the loop gets it straight away.', 'Back for more: 3 is dropped, 4 is kept.', 'The source is empty. Every item went through the whole pipeline alone.'],
-      az: ['Sorğu quruldu. Hələ heç nə işləməyib.', 'foreach ilk elementi çəkir: 1 təkdir, Where onu atır.', '2 cütdür — Where onu ötürür…', '…Select onu 20-yə çevirir və dövr onu dərhal alır.', 'Növbəti: 3 atılır, 4 saxlanılır.', 'Mənbə boşdur. Hər element konveyerdən tək keçdi.']
+      az: ['Query quruldu. Hələ heç nə işləməyib.', 'foreach ilk elementi çəkir: 1 təkdir, Where onu atır.', '2 cütdür — Where onu ötürür…', '…Select onu 20-yə çevirir və dövr onu dərhal alır.', 'Növbəti: 3 atılır, 4 saxlanılır.', 'Mənbə boşdur. Hər element pipeline-dan tək keçdi.']
     }
   }
 }

@@ -26,7 +26,7 @@ Console.WriteLine(apples);`
 
 const steps = [
   { line: 0, text: 'Bu, kiçik bir proqramdır. <b>Sarı sətir</b> hansı sətrin işlədiyini göstərir. Sağdakı panellər kompüterin yaddaşını göstərir.', stack: [{ frame: 'Main', vars: [] }], heap: [], output: [] },
-  { line: 1, text: '<code>apples</code> adlı dəyişən yaradırıq və içinə <b>3</b> ədədini qoyuruq. Dəyişəni <b>etiketli qutu</b> kimi düşünün.', stack: [{ frame: 'Main', vars: [{ name: 'apples', type: 'int', value: '3' }] }], heap: [], output: [] },
+  { line: 1, text: '<code>apples</code> adlı variable yaradırıq və içinə <b>3</b> ədədini qoyuruq. Variable-ı <b>etiketli qutu</b> kimi düşünün.', stack: [{ frame: 'Main', vars: [{ name: 'apples', type: 'int', value: '3' }] }], heap: [], output: [] },
   { line: 2, text: 'Qutunu oxuyuruq (3), 2 əlavə edirik və nəticəni <b>eyni qutuya</b> geri qoyuruq. Dəyişən şeylər <b>sarı rəngdə yanıb-sönür</b>.', stack: [{ frame: 'Main', vars: [{ name: 'apples', type: 'int', value: '5' }] }], heap: [], output: [] },
   { line: 3, text: 'Dəyəri konsola çap edirik. Bu qədər! Bu saytdakı hər animasiya belə işləyir.', stack: [{ frame: 'Main', vars: [{ name: 'apples', type: 'int', value: '5' }] }], heap: [], output: ['5'] }
 ]

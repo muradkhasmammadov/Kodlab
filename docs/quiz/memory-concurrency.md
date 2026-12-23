@@ -1,3 +1,3 @@
-# Modul testi: Yaddaş və paralellik
+# Modul testi: Memory və concurrency
 
 <ModuleQuiz slug="memory-concurrency" />

@@ -1,18 +1,18 @@
-# Delegatlar, hadisələr və lambdalar
+# Delegate-lər, event-lər və lambda-lar
 
 <div class="tldr">
-<b>Bir cümlədə</b> <b>Delegat</b> <b>metod</b> saxlayan dəyişəndir; <b>lambda</b> (<code>x =&gt; x * 2</code>) həmin metodu yerindəcə yazmağın qısa yoludur; <b>hadisə</b> (event) isə kənardakıların yalnız abunə ola bildiyi, amma işə sala bilmədiyi delegatdır.
+<b>Bir cümlədə</b> <b>Delegate</b> <b>method</b> saxlayan variable-dır; <b>lambda</b> (<code>x =&gt; x * 2</code>) həmin method-u yerindəcə yazmağın qısa yoludur; <b>event</b> isə kənardakıların yalnız abunə ola bildiyi, amma işə sala bilmədiyi delegate-dir.
 </div>
 
-Bəzən məlumatı yox, **davranışı** ötürmək istəyirsiniz: "bunları qiymətə görə sırala", "yükləmə bitəndə mənə xəbər ver", "yalnız ... olan elementləri saxla". Delegatlar funksiyaları saxlaya, ötürə və sonra çağıra biləcəyiniz dəyərlərə çevirir. LINQ, hadisələr, callback-lər və ASP.NET Core-un minimal API-ləri hamısı bu bir ideyaya söykənir.
+Bəzən məlumatı yox, **davranışı** ötürmək istəyirsiniz: "bunları qiymətə görə sırala", "yükləmə bitəndə mənə xəbər ver", "yalnız ... olan elementləri saxla". Delegate-lər funksiyaları saxlaya, ötürə və sonra çağıra biləcəyiniz dəyərlərə çevirir. LINQ, event-lər, callback-lər və ASP.NET Core-un minimal API-ləri hamısı bu bir ideyaya söykənir.
 
 ## Həyatdan bənzətmə
 
 <div class="analogy">
 
-Delegat restorana **telefon nömrənizi** verməyə bənzəyir. Restoran kim olduğunuzu və nə edəcəyinizi bilmir. Sadəcə "masa hazır olanda zəng ediləcək nömrə" saxlayır və düzgün anda zəng edir.
+Delegate restorana **telefon nömrənizi** verməyə bənzəyir. Restoran kim olduğunuzu və nə edəcəyinizi bilmir. Sadəcə "masa hazır olanda zəng ediləcək nömrə" saxlayır və düzgün anda zəng edir.
 
-Hadisə isə **xəbər bülleteninə abunədir**: hər kəs ünvanını əlavə edə və ya silə bilər, amma bülleteni yalnız naşir göndərə bilər.
+Event isə **xəbər bülleteninə abunədir**: hər kəs ünvanını əlavə edə və ya silə bilər, amma bülleteni yalnız naşir göndərə bilər.
 
 </div>
 
@@ -40,63 +40,63 @@ const base = [{ name: 'prices', type: 'int[]', ref: '#1' }]
 const heapA = [{ id: '#1', type: 'int[]', value: '{ 5, 12, 8, 30 }' }, { id: '#2', type: 'Func<int,bool>', fields: [{ name: 'code', value: 'p => p < 10' }] }]
 const heapB = (lim) => [...heapA, { id: '#3', type: 'Closure', fields: [{ name: 'limit', value: lim }] }, { id: '#4', type: 'Func<int,bool>', fields: [{ name: 'code', value: 'p => p < limit' }, { name: 'target', ref: '#3' }] }]
 const steps = [
-  { line: 3, text: 'Lambda <b>delegat obyektinə</b> çevrilir. <code>isCheap</code> indi "int qəbul edib bool qaytaran metoda" istinad saxlayır.', stack: [{ frame: 'Main', vars: [...base, { name: 'isCheap', ref: '#2' }] }], heap: heapA, output: [] },
-  { line: 5, badge: 'closure', text: 'Bu lambda xarici <code>limit</code> dəyişənindən istifadə edir. Kompilyator <code>limit</code>-i gizli <b>closure</b> obyektinə köçürür ki, lambda onu sonra da istifadə edə bilsin. O, 20 dəyərini yox, <b>dəyişəni</b> tutur.', stack: [{ frame: 'Main', vars: [...base, { name: 'isCheap', ref: '#2' }, { name: 'limit', value: '→ closure' }, { name: 'underLimit', ref: '#4' }] }], heap: heapB('20'), output: [] },
-  { line: 14, text: '<code>Count</code> delegatı <code>test</code> kimi alır və testin əslində nə olduğunu bilmədən hər qiymət üçün onu çağırır. 5 və 8 keçir.', stack: [{ frame: 'Main', vars: [...base] }, { frame: 'Count', vars: [{ name: 'test', ref: '#2' }, { name: 'n', value: '2' }] }], heap: heapB('20'), output: [] },
+  { line: 3, text: 'Lambda <b>delegate object-inə</b> çevrilir. <code>isCheap</code> indi "int qəbul edib bool qaytaran method-a" reference saxlayır.', stack: [{ frame: 'Main', vars: [...base, { name: 'isCheap', ref: '#2' }] }], heap: heapA, output: [] },
+  { line: 5, badge: 'closure', text: 'Bu lambda xarici <code>limit</code> variable-ından istifadə edir. Compiler <code>limit</code>-i gizli <b>closure</b> object-inə köçürür ki, lambda onu sonra da istifadə edə bilsin. O, 20 dəyərini yox, <b>variable-ı</b> tutur.', stack: [{ frame: 'Main', vars: [...base, { name: 'isCheap', ref: '#2' }, { name: 'limit', value: '→ closure' }, { name: 'underLimit', ref: '#4' }] }], heap: heapB('20'), output: [] },
+  { line: 14, text: '<code>Count</code> delegate-i <code>test</code> kimi alır və testin əslində nə olduğunu bilmədən hər qiymət üçün onu çağırır. 5 və 8 keçir.', stack: [{ frame: 'Main', vars: [...base] }, { frame: 'Count', vars: [{ name: 'test', ref: '#2' }, { name: 'n', value: '2' }] }], heap: heapB('20'), output: [] },
   { line: 7, text: '<b>2</b> çap olunur.', stack: [{ frame: 'Main', vars: [...base, { name: 'isCheap', ref: '#2' }, { name: 'underLimit', ref: '#4' }] }], heap: heapB('20'), output: ['2'] },
-  { line: 8, text: '<code>limit</code>-i dəyişmək closure-un sahəsini dəyişir və lambda bunu görəcək.', stack: [{ frame: 'Main', vars: [...base, { name: 'isCheap', ref: '#2' }, { name: 'underLimit', ref: '#4' }] }], heap: heapB('100'), output: ['2'] },
-  { line: 9, text: 'İndi hər qiymət 100-dən azdır, ona görə 3 yox, <b>4</b> çap olunur. Tutulan dəyişənlər canlıdır: bu, güclüdür və bəzən təəccübləndirir.', stack: [{ frame: 'Main', vars: [...base, { name: 'isCheap', ref: '#2' }, { name: 'underLimit', ref: '#4' }] }], heap: heapB('100'), output: ['2', '4'] }
+  { line: 8, text: '<code>limit</code>-i dəyişmək closure-un field-ini dəyişir və lambda bunu görəcək.', stack: [{ frame: 'Main', vars: [...base, { name: 'isCheap', ref: '#2' }, { name: 'underLimit', ref: '#4' }] }], heap: heapB('100'), output: ['2'] },
+  { line: 9, text: 'İndi hər qiymət 100-dən azdır, ona görə 3 yox, <b>4</b> çap olunur. Tutulan variable-lar canlıdır: bu, güclüdür və bəzən təəccübləndirir.', stack: [{ frame: 'Main', vars: [...base, { name: 'isCheap', ref: '#2' }, { name: 'underLimit', ref: '#4' }] }], heap: heapB('100'), output: ['2', '4'] }
 ]
 
 const evStages = [
   { title: 'Elan et', text: 'Naşir <code>event</code> elan edir. Kənardan yalnız <code>+=</code> və <code>-=</code> icazəlidir.', sample: 'class Downloader\n{\n    public event EventHandler<int>? Progress;\n}' },
-  { title: 'Abunə ol', text: 'Abunəçilər idarəedicilər əlavə edir. Hadisə delegatların siyahısını saxlayır (<b>multicast</b> delegat).', sample: 'dl.Progress += (s, pct) => bar.Value = pct;\ndl.Progress += (s, pct) => log.Write(pct);' },
+  { title: 'Abunə ol', text: 'Abunəçilər handler-lər əlavə edir. Event delegate-lərin siyahısını saxlayır (<b>multicast</b> delegate).', sample: 'dl.Progress += (s, pct) => bar.Value = pct;\ndl.Progress += (s, pct) => log.Write(pct);' },
   { title: 'İşə sal', text: 'Onu yalnız naşir işə sala bilər. <code>?.Invoke</code> heç kimin abunə olmadığı halı idarə edir.', sample: 'Progress?.Invoke(this, 50);' },
-  { title: 'Hər idarəedici işləyir', text: 'İdarəedicilər bir-birinin ardınca, sinxron olaraq, naşirin axınında, abunə ardıcıllığı ilə işləyir.', sample: '→ bar.Value = 50\n→ log.Write(50)' },
-  { title: 'Abunəni ləğv et', text: 'Abunəçinin işi bitəndə idarəediciləri silin. Naşir hər abunəçiyə istinad saxlayır və bu, onu yaşadır.', sample: 'dl.Progress -= handler;' }
+  { title: 'Hər handler işləyir', text: 'Handler-lər bir-birinin ardınca, sinxron olaraq, naşirin thread-ində, abunə ardıcıllığı ilə işləyir.', sample: '→ bar.Value = 50\n→ log.Write(50)' },
+  { title: 'Abunəni ləğv et', text: 'Abunəçinin işi bitəndə handler-ləri silin. Naşir hər abunəçiyə reference saxlayır və bu, onu yaşadır.', sample: 'dl.Progress -= handler;' }
 ]
 
 const quiz = [
-  { q: '<code>bool IsValid(string s)</code> metoduna hansı delegat tipi uyğundur?', options: ['<code>Action&lt;string&gt;</code>', '<code>Func&lt;string, bool&gt;</code>', '<code>Func&lt;bool, string&gt;</code>', 'Tipsiz <code>Predicate</code>'], answer: 1, why: 'Func əvvəlcə parametr tiplərini, sonda qaytarılan tipi sadalayır. Action void qaytaran metodlar üçündür.' },
-  { q: 'Bu nə çap edir? <code>var fs = new List&lt;Func&lt;int&gt;&gt;(); for (int i = 0; i &lt; 3; i++) fs.Add(() =&gt; i); Console.Write(fs[0]());</code>', options: ['0', '2', '3', 'Kompilyasiya olunmur'], answer: 2, why: '<code>for</code> döngüsündə bütün lambdaların paylaşdığı bir <code>i</code> dəyişəni var və onlar işləyəndə o, 3-dür. (<code>foreach</code> hər dövrədə yeni dəyişən yaradır, ona görə bu problem orada yoxdur.)' },
-  { q: 'Sinifdən <b>kənardakı</b> kod onun <code>event</code>-i ilə nə edə bilər?', options: ['İşə salmaq və abunə olmaq', 'Yalnız abunə olmaq və abunəni ləğv etmək', '<code>=</code> ilə bütün idarəediciləri əvəz etmək', 'Heç nə'], answer: 1, why: '<code>event</code> açar sözü kənardakıları <code>+=</code> və <code>-=</code> ilə məhdudlaşdırır. Onu yalnız elan edən sinif çağıra və ya sıfırlaya bilər.' },
-  { q: 'Uzunömürlü naşirin heç vaxt abunəni ləğv etməyən qısaömürlü abunəçisi var. Nə baş verir?', options: ['Heç nə', 'Abunəçi zibil yığıcı tərəfindən yığıla bilmir: yaddaş sızması', 'İstisna atılır', 'İdarəedici çağırılmağı dayandırır'], answer: 1, why: 'Hadisə abunəçiyə istinad edən delegat saxlayır və naşir yaşadıqca onu əlçatan saxlayır.' }
+  { q: '<code>bool IsValid(string s)</code> method-una hansı delegate tipi uyğundur?', options: ['<code>Action&lt;string&gt;</code>', '<code>Func&lt;string, bool&gt;</code>', '<code>Func&lt;bool, string&gt;</code>', 'Tipsiz <code>Predicate</code>'], answer: 1, why: 'Func əvvəlcə parameter tiplərini, sonda qaytarılan tipi sadalayır. Action void qaytaran method-lar üçündür.' },
+  { q: 'Bu nə çap edir? <code>var fs = new List&lt;Func&lt;int&gt;&gt;(); for (int i = 0; i &lt; 3; i++) fs.Add(() =&gt; i); Console.Write(fs[0]());</code>', options: ['0', '2', '3', 'Compile olunmur'], answer: 2, why: '<code>for</code> loop-unda bütün lambdaların paylaşdığı bir <code>i</code> variable-ı var və onlar işləyəndə o, 3-dür. (<code>foreach</code> hər dövrədə yeni variable yaradır, ona görə bu problem orada yoxdur.)' },
+  { q: 'Class-dan <b>kənardakı</b> kod onun <code>event</code>-i ilə nə edə bilər?', options: ['İşə salmaq və abunə olmaq', 'Yalnız abunə olmaq və abunəni ləğv etmək', '<code>=</code> ilə bütün handler-ləri əvəz etmək', 'Heç nə'], answer: 1, why: '<code>event</code> keyword kənardakıları <code>+=</code> və <code>-=</code> ilə məhdudlaşdırır. Onu yalnız elan edən class çağıra və ya sıfırlaya bilər.' },
+  { q: 'Uzunömürlü naşirin heç vaxt abunəni ləğv etməyən qısaömürlü abunəçisi var. Nə baş verir?', options: ['Heç nə', 'Abunəçi garbage collector tərəfindən yığıla bilmir: memory leak', 'Exception atılır', 'Handler çağırılmağı dayandırır'], answer: 1, why: 'Event abunəçiyə reference edən delegate saxlayır və naşir yaşadıqca onu əlçatan saxlayır.' }
 ]
 </script>
 
-<Stepper title="Lambdalar, delegatlar və closure-lar" :code="code" :steps="steps" />
+<Stepper title="Lambdalar, delegate-lər və closure-lar" :code="code" :steps="steps" />
 
-## Hadisələr: dərc et və abunə ol
+## Event-lər: dərc et və abunə ol
 
-<FlowAnim title="Hadisənin həyatı" :stages="evStages" />
+<FlowAnim title="Event-in həyatı" :stages="evStages" />
 
 ## Dərinə
 
-### Daxili delegat tipləri
+### Daxili delegate tipləri
 
-Öz delegat tiplərinizi nadir hallarda elan edirsiniz. Bunlar demək olar ki, hər şeyi əhatə edir:
+Öz delegate tiplərinizi nadir hallarda elan edirsiniz. Bunlar demək olar ki, hər şeyi əhatə edir:
 
 | Tip | Forma | Nümunə |
 |---|---|---|
-| `Action` | arqumentsiz, heç nə qaytarmır | `Action log = () => Console.WriteLine("hi");` |
-| `Action<T1, T2>` | arqumentli, heç nə qaytarmır | `Action<string> greet = n => Console.WriteLine(n);` |
-| `Func<TResult>` | arqumentsiz, dəyər qaytarır | `Func<DateTime> now = () => DateTime.UtcNow;` |
-| `Func<T1, TResult>` | arqumentli, dəyər qaytarır | `Func<int, int> square = x => x * x;` |
-| `Predicate<T>` | bir arqument, bool qaytarır | `Predicate<int> isEven = x => x % 2 == 0;` |
+| `Action` | argument-siz, heç nə qaytarmır | `Action log = () => Console.WriteLine("hi");` |
+| `Action<T1, T2>` | argument-li, heç nə qaytarmır | `Action<string> greet = n => Console.WriteLine(n);` |
+| `Func<TResult>` | argument-siz, dəyər qaytarır | `Func<DateTime> now = () => DateTime.UtcNow;` |
+| `Func<T1, TResult>` | argument-li, dəyər qaytarır | `Func<int, int> square = x => x * x;` |
+| `Predicate<T>` | bir argument, bool qaytarır | `Predicate<int> isEven = x => x % 2 == 0;` |
 
 ### Lambda sintaksisi
 
 ```csharp
-x => x * 2                         // bir parametr, ifadə gövdəsi
-(a, b) => a + b                    // bir neçə parametr
-() => Console.WriteLine("hi")      // parametrsiz
+x => x * 2                         // bir parameter, expression body
+(a, b) => a + b                    // bir neçə parameter
+() => Console.WriteLine("hi")      // parameter-siz
 (int x, int y) => { var s = x + y; return s; }   // açıq tiplər, blok gövdəsi
 static x => x * 2                  // 'static': təsadüfən heç nə tutmağa icazə vermir
 ```
 
-Metod qrupu da işləyir: `names.ForEach(Console.WriteLine);`
+Method qrupu da işləyir: `names.ForEach(Console.WriteLine);`
 
-### Delegatlar LINQ-i işlədir
+### Delegate-lər LINQ-i işlədir
 
 ```csharp
 var expensive = products
@@ -105,19 +105,19 @@ var expensive = products
     .Select(p => p.Name);              // Func<Product, string>
 ```
 
-Hər lambda LINQ-in hər element üçün çağırdığı kiçik funksiyadır. Bax: [Kolleksiyalar və LINQ](/linq/deferred-execution).
+Hər lambda LINQ-in hər element üçün çağırdığı kiçik funksiyadır. Bax: [Collection-lar və LINQ](/linq/deferred-execution).
 
 ### Closure-lar, dəqiq desək
 
-Lambda özündən kənardakı lokal dəyişəndən istifadə edəndə kompilyator:
+Lambda özündən kənardakı lokal variable-dan istifadə edəndə compiler:
 
-1. həmin dəyişəni sahə kimi saxlayan gizli sinif yaradır,
-2. həm metodu, həm də lambdanı həmin sahədən istifadə etməyə yönəldir,
-3. həmin obyektə istinadı delegatda saxlayır.
+1. həmin variable-ı field kimi saxlayan gizli class yaradır,
+2. həm method-u, həm də lambdanı həmin field-dən istifadə etməyə yönəldir,
+3. həmin object-ə reference-i delegate-də saxlayır.
 
-Elə buna görə tutulan dəyişənlər **ortaq və canlıdır**, tutmaq isə yaddaş ayırır. Qaynar yollarda `static` lambdalar heç nə tutulmayacağına zəmanət verir.
+Elə buna görə tutulan variable-lar **ortaq və canlıdır**, tutmaq isə yaddaş allocate edir. Qaynar yollarda `static` lambdalar heç nə tutulmayacağına zəmanət verir.
 
-### Öz hadisənizi yazmaq
+### Öz event-inizi yazmaq
 
 ```csharp
 public class Thermostat
@@ -135,16 +135,16 @@ t.TooHot += (sender, temp) => Console.WriteLine($"Alert: {temp}°C");
 t.Report(35);
 ```
 
-Qayda `EventHandler<TArgs>`-dir: `sender` və hadisə məlumatı.
+Qayda `EventHandler<TArgs>`-dir: `sender` və event məlumatı.
 
 ## Tipik səhvlər
 
-- Uzunömürlü naşirlərdən **abunəni ləğv etməyi unutmaq**: klassik .NET yaddaş sızması.
-- **`for` döngüsündə döngü dəyişənini tutmaq.** Əvvəlcə onu lokal dəyişənə kopyalayın (`int copy = i;`).
-- **Hadisəni null yoxlaması olmadan işə salmaq.** Heç kim abunə olmayanda `Progress(this, 5)` istisna atır. `Progress?.Invoke(...)` istifadə edin.
-- **`Action`-a ötürülən async lambdalar.** `Action` kimi `async () => await ...` `async void` olur: istisnalar prosesi çökdürür. `Func<Task>` istifadə edin.
-- **Uzun lambdalar.** Bir-iki sətirdən uzundursa, ona ad verin və adi metod edin.
+- Uzunömürlü naşirlərdən **abunəni ləğv etməyi unutmaq**: klassik .NET memory leak.
+- **`for` loop-unda loop variable-ını tutmaq.** Əvvəlcə onu lokal variable-a kopyalayın (`int copy = i;`).
+- **Event-i null yoxlaması olmadan işə salmaq.** Heç kim abunə olmayanda `Progress(this, 5)` exception atır. `Progress?.Invoke(...)` istifadə edin.
+- **`Action`-a ötürülən async lambdalar.** `Action` kimi `async () => await ...` `async void` olur: exception-lar prosesi çökdürür. `Func<Task>` istifadə edin.
+- **Uzun lambdalar.** Bir-iki sətirdən uzundursa, ona ad verin və adi method edin.
 
 <Quiz :questions="quiz" />
 
-**Növbəti:** [Nümunə uyğunlaşdırma →](/data/pattern-matching)
+**Növbəti:** [Pattern matching →](/data/pattern-matching)
