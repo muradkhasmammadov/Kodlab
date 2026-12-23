@@ -15,7 +15,7 @@ const links = computed(() => [
 
 const active = ref('')
 let obs = null
-const isHome = computed(() => route.path === withBase('/') || route.path === withBase('/az/') || /\/(az\/)?index(\.html)?$/.test(route.path))
+const isHome = computed(() => route.path === withBase('/') || route.path === withBase('/en/') || /\/(en\/)?index(\.html)?$/.test(route.path))
 
 function spy() {
   obs?.disconnect()

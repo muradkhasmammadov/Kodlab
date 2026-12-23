@@ -1,22 +1,22 @@
-# Records, structs & enums
+# Record-lar, struct-lar və enum-lar
 
 <div class="tldr">
-<b>In one sentence</b> Use a <b>record</b> for data that is equal when its contents are equal, a <b>struct</b> for small values copied around like numbers, and an <b>enum</b> for a fixed set of named options.
+<b>Bir cümlədə</b> Məzmunu eyni olanda bərabər sayılan məlumat üçün <b>record</b>, ədədlər kimi kopyalanan kiçik dəyərlər üçün <b>struct</b>, sabit adlı seçimlər dəsti üçün isə <b>enum</b> istifadə edin.
 </div>
 
-Classes are the default, but C# has three other kinds of types, each built for a specific job. Picking the right one makes your intent obvious and removes a lot of hand-written code.
+Siniflər standart seçimdir, amma C#-da hər biri konkret iş üçün yaradılmış daha üç tip növü var. Düzgün olanı seçmək niyyətinizi aydın edir və xeyli əl ilə yazılan kodu aradan qaldırır.
 
-## Real-life analogy
+## Həyatdan bənzətmə
 
 <div class="analogy">
 
-- A **record** is like a **banknote's value**: two €10 notes are "the same" for every practical purpose, even though they are separate pieces of paper.
-- A **struct** is like a **number written on a sticky note**: handing it to someone means handing them a copy.
-- An **enum** is a **traffic light**: it can only ever be Red, Yellow or Green, never "Purple" or 42.
+- **Record** **əskinasın dəyəri** kimidir: iki 10 manatlıq əskinas ayrı kağız parçaları olsa da, praktik baxımdan "eynidir".
+- **Struct** **yapışqanlı kağıza yazılmış ədəd** kimidir: onu kiməsə vermək ona surət vermək deməkdir.
+- **Enum** **svetofordur**: o, yalnız Qırmızı, Sarı və ya Yaşıl ola bilər, heç vaxt "Bənövşəyi" və ya 42 yox.
 
 </div>
 
-## Watch it: class vs record equality
+## İzlə: sinif və record bərabərliyi
 
 <script setup>
 const code = `class PointC { public int X, Y; }
@@ -39,39 +39,39 @@ const v = (...xs) => [{ frame: 'Main', vars: xs }]
 const C = [{ name: 'c1', type: 'PointC', ref: '#1' }, { name: 'c2', type: 'PointC', ref: '#2' }]
 const R = [{ name: 'r1', type: 'PointR', ref: '#3' }, { name: 'r2', type: 'PointR', ref: '#4' }]
 const steps = [
-  { line: 5, text: 'Two <b>class</b> objects with identical data. They are two separate objects on the heap.', stack: v(...C), heap: [pc('#1'), pc('#2')], output: [] },
-  { line: 6, badge: 'reference equality', text: 'For a class, <code>==</code> asks "is this the <b>same object</b>?" #1 and #2 are different, so: <b>False</b>.', stack: v(...C), heap: [pc('#1'), pc('#2')], output: ['False'] },
-  { line: 9, text: 'Two <b>record</b> objects with identical data. Still two objects on the heap.', stack: v(...C, ...R), heap: [pc('#1'), pc('#2'), pr('#3'), pr('#4')], output: ['False'] },
-  { line: 10, badge: 'value equality', text: 'For a record, the compiler generated an <code>==</code> that compares <b>every property</b>. X and Y match, so: <b>True</b>.', stack: v(...C, ...R), heap: [pc('#1'), pc('#2'), pr('#3'), pr('#4')], output: ['False', 'True'] },
-  { line: 12, badge: 'non-destructive copy', text: '<code>with</code> creates a <b>copy</b> of r1 with Y changed. r1 itself is untouched: records are immutable by default.', stack: v(...C, ...R, { name: 'r3', type: 'PointR', ref: '#5' }), heap: [pc('#1'), pc('#2'), pr('#3'), pr('#4'), pr('#5', '9')], output: ['False', 'True'] },
-  { line: 13, text: 'Records also get a readable <code>ToString()</code> for free.', stack: v(...C, ...R, { name: 'r3', type: 'PointR', ref: '#5' }), heap: [pc('#1'), pc('#2'), pr('#3'), pr('#4'), pr('#5', '9')], output: ['False', 'True', 'PointR { X = 1, Y = 9 }'] }
+  { line: 5, text: 'Eyni məlumatlı iki <b>sinif</b> obyekti. Onlar heap-də iki ayrı obyektdir.', stack: v(...C), heap: [pc('#1'), pc('#2')], output: [] },
+  { line: 6, badge: 'istinad bərabərliyi', text: 'Sinif üçün <code>==</code> "bu <b>eyni obyektdirmi</b>?" soruşur. #1 və #2 fərqlidir, ona görə: <b>False</b>.', stack: v(...C), heap: [pc('#1'), pc('#2')], output: ['False'] },
+  { line: 9, text: 'Eyni məlumatlı iki <b>record</b> obyekti. Yenə də heap-də iki obyekt.', stack: v(...C, ...R), heap: [pc('#1'), pc('#2'), pr('#3'), pr('#4')], output: ['False'] },
+  { line: 10, badge: 'dəyər bərabərliyi', text: 'Record üçün kompilyator <b>hər xassəni</b> müqayisə edən <code>==</code> yaradıb. X və Y üst-üstə düşür, ona görə: <b>True</b>.', stack: v(...C, ...R), heap: [pc('#1'), pc('#2'), pr('#3'), pr('#4')], output: ['False', 'True'] },
+  { line: 12, badge: 'dağıtmayan surət', text: '<code>with</code> Y-i dəyişdirilmiş r1-in <b>surətini</b> yaradır. r1-in özünə toxunulmur: record-lar standart olaraq dəyişməzdir.', stack: v(...C, ...R, { name: 'r3', type: 'PointR', ref: '#5' }), heap: [pc('#1'), pc('#2'), pr('#3'), pr('#4'), pr('#5', '9')], output: ['False', 'True'] },
+  { line: 13, text: 'Record-lar həmçinin pulsuz olaraq oxunaqlı <code>ToString()</code> alır.', stack: v(...C, ...R, { name: 'r3', type: 'PointR', ref: '#5' }), heap: [pc('#1'), pc('#2'), pr('#3'), pr('#4'), pr('#5', '9')], output: ['False', 'True', 'PointR { X = 1, Y = 9 }'] }
 ]
 
 const quiz = [
-  { q: '<code>record Money(decimal Amount, string Currency);</code> Is <code>new Money(5, "EUR") == new Money(5, "EUR")</code>?', options: ['True', 'False', 'Compile error', 'Depends on the runtime'], answer: 0, why: 'Records compare by value: same type and equal properties means equal.' },
-  { q: 'What does <code>var b = a with { Name = "Bo" };</code> do to <code>a</code>?', options: ['Changes its Name', 'Nothing: it makes a modified copy', 'Deletes it', 'Makes a and b the same object'], answer: 1, why: '<code>with</code> is non-destructive. It copies all properties and then applies your changes to the copy.' },
-  { q: 'Which is the best fit for a <code>struct</code>?', options: ['A Customer with 20 properties', 'A small, immutable value like a 2D point or a temperature', 'Anything that needs inheritance', 'A service class'], answer: 1, why: 'Structs are copied on every assignment, so they suit small values (roughly 16 bytes or less) that behave like numbers.' },
-  { q: '<code>enum Color { Red, Green, Blue }</code>. What is <code>(int)Color.Blue</code>?', options: ['0', '1', '2', '3'], answer: 2, why: 'Enum members are numbered from 0 unless you give values yourself.' }
+  { q: '<code>record Money(decimal Amount, string Currency);</code> <code>new Money(5, "EUR") == new Money(5, "EUR")</code> nədir?', options: ['True', 'False', 'Kompilyasiya xətası', 'Runtime-dan asılıdır'], answer: 0, why: 'Record-lar dəyərə görə müqayisə olunur: eyni tip və bərabər xassələr bərabərlik deməkdir.' },
+  { q: '<code>var b = a with { Name = "Bo" };</code> <code>a</code>-ya nə edir?', options: ['Onun Name-ini dəyişir', 'Heç nə: dəyişdirilmiş surət yaradır', 'Onu silir', 'a və b-ni eyni obyekt edir'], answer: 1, why: '<code>with</code> dağıtmır. Bütün xassələri kopyalayır, sonra dəyişikliklərinizi surətə tətbiq edir.' },
+  { q: '<code>struct</code> üçün ən uyğun hansıdır?', options: ['20 xassəli Customer', '2D nöqtə və ya temperatur kimi kiçik, dəyişməz dəyər', 'Varislik tələb edən istənilən şey', 'Servis sinfi'], answer: 1, why: 'Struct-lar hər təyinatda kopyalanır, ona görə ədədlər kimi davranan kiçik dəyərlərə (təxminən 16 bayt və ya az) uyğundur.' },
+  { q: '<code>enum Color { Red, Green, Blue }</code>. <code>(int)Color.Blue</code> nədir?', options: ['0', '1', '2', '3'], answer: 2, why: 'Dəyərləri özünüz verməsəniz, enum üzvləri 0-dan nömrələnir.' }
 ]
 </script>
 
-<Stepper title="Class equality vs record equality" :code="code" :steps="steps" />
+<Stepper title="Sinif bərabərliyi və record bərabərliyi" :code="code" :steps="steps" />
 
-## Deep dive
+## Dərinə
 
-### Records
+### Record-lar
 
 ```csharp
-public record Person(string Name, int Age);          // positional record (a class)
+public record Person(string Name, int Age);          // mövqeli record (sinifdir)
 
 var p = new Person("Ada", 36);
-var (name, age) = p;                                  // deconstruction for free
+var (name, age) = p;                                  // pulsuz dekonstruksiya
 var older = p with { Age = 37 };
 ```
 
-One line gives you: a constructor, `init`-only properties, value-based `Equals`/`==`/`GetHashCode`, `ToString`, deconstruction and `with`. Records are perfect for **DTOs, API messages, events and value objects**.
+Bir sətir sizə bunları verir: konstruktor, `init`-only xassələr, dəyərə əsaslanan `Equals`/`==`/`GetHashCode`, `ToString`, dekonstruksiya və `with`. Record-lar **DTO-lar, API mesajları, hadisələr və dəyər obyektləri** üçün idealdır.
 
-You can still add members, and use `record struct` when you want a value-type record:
+Yenə də üzvlər əlavə edə bilərsiniz, dəyər tipli record lazımdırsa, `record struct` istifadə edin:
 
 ```csharp
 public record Order(int Id, IReadOnlyList<Line> Lines)
@@ -81,7 +81,7 @@ public record Order(int Id, IReadOnlyList<Line> Lines)
 public readonly record struct Coordinate(double Lat, double Lng);
 ```
 
-### Structs
+### Struct-lar
 
 ```csharp
 public readonly struct Temperature(double celsius)
@@ -91,14 +91,14 @@ public readonly struct Temperature(double celsius)
 }
 ```
 
-- **Value type:** the data lives directly in the variable (on the stack, or inline inside the containing object). Assigning **copies** it. See [Stack, heap & references](/memory/value-vs-reference).
-- **No inheritance** (but they can implement interfaces).
-- Always have a default value where every field is zero, `default(Temperature)`.
-- Mark them `readonly` so nobody can mutate a copy by accident.
+- **Dəyər tipi:** məlumat birbaşa dəyişənin içində yaşayır (stekdə və ya onu saxlayan obyektin daxilində). Təyinat onu **kopyalayır**. Bax: [Stek, heap və istinadlar](/memory/value-vs-reference).
+- **Varislik yoxdur** (amma interfeyslər reallaşdıra bilər).
+- Həmişə bütün sahələri sıfır olan standart dəyəri var: `default(Temperature)`.
+- Heç kim təsadüfən surəti dəyişməsin deyə onları `readonly` qeyd edin.
 
-Choose a struct when the type is **small** (about 16 bytes or less), **immutable**, and logically a **single value**. `int`, `DateTime`, `Guid` and `decimal` are all structs.
+Tip **kiçik** (təxminən 16 bayt və ya az), **dəyişməz** və məntiqi olaraq **tək dəyər** olanda struct seçin. `int`, `DateTime`, `Guid` və `decimal` hamısı struct-dır.
 
-### Enums
+### Enum-lar
 
 ```csharp
 public enum OrderStatus { Pending, Paid, Shipped, Cancelled }
@@ -109,9 +109,9 @@ string text = s.ToString();                       // "Paid"
 var parsed = Enum.Parse<OrderStatus>("Shipped");
 ```
 
-An enum is just a **named integer**, so it costs nothing at runtime and stops typos like `"shiped"`.
+Enum sadəcə **adlı tam ədəddir**, ona görə icra zamanı heç bir xərci yoxdur və `"shiped"` kimi yazı səhvlərinin qarşısını alır.
 
-For combinations, use **flags** with powers of two:
+Kombinasiyalar üçün ikinin qüvvətləri ilə **bayraqlardan** (flags) istifadə edin:
 
 ```csharp
 [Flags]
@@ -121,23 +121,23 @@ var p = Permission.Read | Permission.Write;
 bool canWrite = p.HasFlag(Permission.Write);    // true
 ```
 
-### Quick chooser
+### Tez seçim
 
-| You want... | Use |
+| İstəyirsiniz... | İstifadə edin |
 |---|---|
-| An entity with identity and behavior (Customer, Order) | `class` |
-| Immutable data compared by value (DTO, event, Money) | `record` |
-| A tiny value copied like a number (Point, Temperature) | `readonly struct` or `readonly record struct` |
-| One of a fixed set of options | `enum` |
+| Kimliyi və davranışı olan varlıq (Customer, Order) | `class` |
+| Dəyərə görə müqayisə olunan dəyişməz məlumat (DTO, hadisə, Money) | `record` |
+| Ədəd kimi kopyalanan kiçik dəyər (Point, Temperature) | `readonly struct` və ya `readonly record struct` |
+| Sabit seçimlər dəstindən biri | `enum` |
 
-## Common mistakes
+## Tipik səhvlər
 
-- **Big or mutable structs.** Large structs are slow to copy, and mutating one often changes a **copy** instead of the original (`list[0].X = 5` won't even compile for that reason).
-- **Records with mutable collections.** `record Cart(List<Item> Items)` is still mutable inside, and equality compares the list **reference**, not its contents.
-- **Using records for entities.** Two customers with the same name are not the same customer. Entities have identity, so use a class.
-- **Trusting enum values blindly.** `(OrderStatus)42` compiles. Validate with `Enum.IsDefined` when values come from outside.
-- **Storing enum names in a database and renaming the member later.** Renaming breaks old data. Store the number, or never rename.
+- **Böyük və ya dəyişkən struct-lar.** Böyük struct-ları kopyalamaq yavaşdır, birini dəyişmək isə çox vaxt orijinalı yox, **surəti** dəyişir (elə buna görə `list[0].X = 5` heç kompilyasiya olunmur).
+- **Dəyişkən kolleksiyalı record-lar.** `record Cart(List<Item> Items)` daxildən yenə də dəyişkəndir və bərabərlik siyahının məzmununu yox, **istinadını** müqayisə edir.
+- **Varlıqlar üçün record istifadə etmək.** Eyni adlı iki müştəri eyni müştəri deyil. Varlıqların kimliyi var, ona görə sinif istifadə edin.
+- **Enum dəyərlərinə kor-koranə etibar etmək.** `(OrderStatus)42` kompilyasiya olunur. Dəyərlər kənardan gələndə `Enum.IsDefined` ilə yoxlayın.
+- **Enum adlarını verilənlər bazasında saxlayıb sonra üzvün adını dəyişmək.** Adı dəyişmək köhnə məlumatı sındırır. Ədədi saxlayın və ya heç vaxt adı dəyişməyin.
 
 <Quiz :questions="quiz" />
 
-**Next:** [Static members & extension methods →](/oop/static-and-extension-methods)
+**Növbəti:** [Statik üzvlər və genişləndirmə metodları →](/oop/static-and-extension-methods)

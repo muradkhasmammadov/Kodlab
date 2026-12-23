@@ -1,22 +1,22 @@
-# Pattern matching
+# Nümunə uyğunlaşdırma
 
 <div class="tldr">
-<b>In one sentence</b> Pattern matching lets you test a value's <b>type, shape and contents</b> in one readable expression, and pull out the parts you need at the same time.
+<b>Bir cümlədə</b> Nümunə uyğunlaşdırma (pattern matching) dəyərin <b>tipini, formasını və məzmununu</b> bir oxunaqlı ifadədə yoxlamağa və eyni anda lazım olan hissələri çıxarmağa imkan verir.
 </div>
 
-Old-style code checks a type, casts it, then checks properties one by one in nested `if`s. Patterns let you describe **what the data should look like**, and C# does the checking, casting and extracting for you. Combined with switch expressions, it turns long decision code into something that reads like a table.
+Köhnə üslubda kod tipi yoxlayır, çevirir, sonra iç-içə `if`-lərdə xassələri bir-bir yoxlayır. Nümunələr isə **məlumatın necə görünməli olduğunu** təsvir etməyə imkan verir, yoxlamanı, çevirməni və çıxarmanı C# sizin yerinizə edir. Switch ifadələri ilə birlikdə uzun qərar kodunu cədvəl kimi oxunan bir şeyə çevirir.
 
-## Real-life analogy
+## Həyatdan bənzətmə
 
 <div class="analogy">
 
-Think of a **coin-sorting machine**. Each coin rolls down a ramp past a series of holes of different sizes. The coin drops through the **first hole it fits** and lands in the right bucket. You don't measure each coin by hand: the shapes do the sorting.
+**Sikkə çeşidləyən maşını** düşünün. Hər sikkə müxtəlif ölçülü dəliklərin yanından enişlə yuvarlanır. Sikkə **sığdığı ilk dəlikdən** düşür və düzgün qaba gedir. Hər sikkəni əllə ölçmürsünüz: çeşidləməni formalar edir.
 
-A switch expression is that ramp. Each arm is a hole, the first matching pattern wins, and `_` is the bucket at the end for anything else.
+Switch ifadəsi həmin enişdir. Hər qol bir dəlikdir, ilk uyğun gələn nümunə qalib gəlir, `_` isə sonda qalan hər şey üçün qabdır.
 
 </div>
 
-## Watch it: a switch expression, arm by arm
+## İzlə: switch ifadəsi, qol-qol
 
 <script setup>
 const code = `object[] items = { 0, 42, -3, "hi", null };
@@ -36,40 +36,40 @@ static string Describe(object? x) => x switch
 
 const D = (x, extra = []) => [{ frame: 'Main', vars: [{ name: 'x', type: 'object', value: x }] }, { frame: 'Describe', vars: [{ name: 'x', value: x }, ...extra] }]
 const steps = [
-  { line: 9, badge: 'x = 0', text: '<code>null</code>? No. Is it the constant <code>0</code>? <b>Yes</b>, so the first matching arm wins: "zero".', stack: D('0'), output: ['zero'] },
-  { line: 10, badge: 'x = 42', text: 'Not null, not 0. <code>int n when n &gt; 0</code>: it <b>is</b> an int, so it is copied into <code>n</code>, and the <code>when</code> guard 42 &gt; 0 holds.', stack: D('42', [{ name: 'n', type: 'int', value: '42' }]), output: ['zero', 'positive 42'] },
-  { line: 11, badge: 'x = -3', text: 'It is an int, but the guard fails (-3 is not &gt; 0), so that arm is skipped. The next arm, <code>int n</code>, matches any int.', stack: D('-3', [{ name: 'n', type: 'int', value: '-3' }]), output: ['zero', 'positive 42', 'negative -3'] },
-  { line: 12, badge: 'x = "hi"', text: 'A <b>property pattern</b>: is it a string <i>whose Length is less than 5</i>? Yes, and it is bound to <code>s</code> as a <code>string</code>. No cast needed.', stack: D('"hi"', [{ name: 's', type: 'string', value: '"hi"' }]), output: ['zero', 'positive 42', 'negative -3', "short text 'hi'"] },
-  { line: 8, badge: 'x = null', text: 'The very first arm catches null. Order matters: specific patterns go first, the catch-all <code>_</code> last. The compiler warns if an arm can never be reached.', stack: D('null'), output: ['zero', 'positive 42', 'negative -3', "short text 'hi'", 'nothing'] }
+  { line: 9, badge: 'x = 0', text: '<code>null</code>-dur? Xeyr. Sabit <code>0</code>-dır? <b>Bəli</b>, ona görə ilk uyğun qol qalib gəlir: "zero".', stack: D('0'), output: ['zero'] },
+  { line: 10, badge: 'x = 42', text: 'Null deyil, 0 deyil. <code>int n when n &gt; 0</code>: bu, int-<b>dir</b>, ona görə <code>n</code>-ə kopyalanır və <code>when</code> şərti 42 &gt; 0 ödənir.', stack: D('42', [{ name: 'n', type: 'int', value: '42' }]), output: ['zero', 'positive 42'] },
+  { line: 11, badge: 'x = -3', text: 'Bu, int-dir, amma şərt ödənmir (-3 &gt; 0 deyil), ona görə həmin qol buraxılır. Növbəti qol, <code>int n</code>, istənilən int-ə uyğun gəlir.', stack: D('-3', [{ name: 'n', type: 'int', value: '-3' }]), output: ['zero', 'positive 42', 'negative -3'] },
+  { line: 12, badge: 'x = "hi"', text: '<b>Xassə nümunəsi</b>: bu, <i>Length-i 5-dən az olan</i> sətirdirmi? Bəli, və o, <code>string</code> kimi <code>s</code>-ə bağlanır. Çevirmə lazım deyil.', stack: D('"hi"', [{ name: 's', type: 'string', value: '"hi"' }]), output: ['zero', 'positive 42', 'negative -3', "short text 'hi'"] },
+  { line: 8, badge: 'x = null', text: 'Null-u ən birinci qol tutur. Ardıcıllıq vacibdir: konkret nümunələr əvvəl, hər şeyi tutan <code>_</code> isə sonda gəlir. Qola heç vaxt çatmaq mümkün deyilsə, kompilyator xəbərdarlıq edir.', stack: D('null'), output: ['zero', 'positive 42', 'negative -3', "short text 'hi'", 'nothing'] }
 ]
 
 const quiz = [
-  { q: 'What does <code>if (shape is Circle c)</code> do?', options: ['Creates a new Circle', 'Checks the type and, if it matches, gives you a typed variable <code>c</code>', 'Casts and throws if it fails', 'Compares references'], answer: 1, why: 'A declaration pattern checks and casts in one step. <code>c</code> is only definitely assigned where the test succeeded.' },
-  { q: 'In a switch expression, what is <code>_</code>?', options: ['An error', 'The discard pattern: matches anything', 'Matches only null', 'The previous value'], answer: 1, why: '<code>_</code> is the catch-all arm. Without it, an unmatched value throws <code>SwitchExpressionException</code>.' },
-  { q: 'Which pattern checks that an order has status Paid and a total over 100?', options: ['<code>order is Paid and > 100</code>', '<code>order is { Status: Status.Paid, Total: > 100 }</code>', '<code>order == { Paid, 100 }</code>', '<code>order switch Paid</code>'], answer: 1, why: 'Property patterns nest: each property gets its own sub-pattern.' },
-  { q: 'Why prefer <code>x is null</code> over <code>x == null</code>?', options: ['It is shorter', 'It can\'t be changed by an overloaded == operator', 'It works on ints', 'There is no difference at all'], answer: 1, why: '<code>is null</code> always means a real null check, even if the type overloads <code>==</code>.' }
+  { q: '<code>if (shape is Circle c)</code> nə edir?', options: ['Yeni Circle yaradır', 'Tipi yoxlayır və uyğun gələrsə, sizə tipli <code>c</code> dəyişəni verir', 'Çevirir və uğursuz olsa istisna atır', 'İstinadları müqayisə edir'], answer: 1, why: 'Elan nümunəsi yoxlama və çevirməni bir addımda edir. <code>c</code> yalnız yoxlamanın uğurlu olduğu yerdə mütləq təyin olunub.' },
+  { q: 'Switch ifadəsində <code>_</code> nədir?', options: ['Xəta', 'Discard nümunəsi: hər şeyə uyğun gəlir', 'Yalnız null-a uyğun gəlir', 'Əvvəlki dəyər'], answer: 1, why: '<code>_</code> hər şeyi tutan qoldur. Onsuz uyğun gəlməyən dəyər <code>SwitchExpressionException</code> atır.' },
+  { q: 'Sifarişin statusunun Paid və cəminin 100-dən çox olduğunu hansı nümunə yoxlayır?', options: ['<code>order is Paid and > 100</code>', '<code>order is { Status: Status.Paid, Total: > 100 }</code>', '<code>order == { Paid, 100 }</code>', '<code>order switch Paid</code>'], answer: 1, why: 'Xassə nümunələri iç-içə yazılır: hər xassə öz alt nümunəsini alır.' },
+  { q: 'Niyə <code>x == null</code> əvəzinə <code>x is null</code> üstündür?', options: ['Daha qısadır', 'Yüklənmiş == operatoru onu dəyişə bilməz', 'int-lərdə işləyir', 'Heç bir fərq yoxdur'], answer: 1, why: '<code>is null</code> tip <code>==</code>-ni yükləsə belə həmişə real null yoxlaması deməkdir.' }
 ]
 </script>
 
-<Stepper title="The first matching arm wins" :code="code" :steps="steps" :showHeap="false" />
+<Stepper title="İlk uyğun qol qalib gəlir" :code="code" :steps="steps" :showHeap="false" />
 
-## Deep dive
+## Dərinə
 
-### The pattern toolbox
+### Nümunələr qutusu
 
-| Pattern | Example | Matches when... |
+| Nümunə | Misal | Nə vaxt uyğun gəlir... |
 |---|---|---|
-| constant | `0`, `"yes"`, `null` | the value equals the constant |
-| type / declaration | `int n`, `Circle c` | the value is that type (and binds it) |
-| relational | `> 100`, `<= 0` | the comparison holds |
-| logical | `>= 1 and <= 9`, `not null`, `"a" or "b"` | combined patterns hold |
-| property | `{ Length: > 0 }` | the properties match their sub-patterns |
-| positional | `(0, 0)` | the deconstructed parts match |
-| list | `[1, 2, ..]`, `[var first, .., var last]` | the elements match (C# 11) |
-| var | `var x` | always, and binds the value |
-| discard | `_` | always |
+| sabit | `0`, `"yes"`, `null` | dəyər sabitə bərabərdir |
+| tip / elan | `int n`, `Circle c` | dəyər həmin tipdəndir (və onu bağlayır) |
+| münasibət | `> 100`, `<= 0` | müqayisə doğrudur |
+| məntiqi | `>= 1 and <= 9`, `not null`, `"a" or "b"` | birləşdirilmiş nümunələr doğrudur |
+| xassə | `{ Length: > 0 }` | xassələr öz alt nümunələrinə uyğun gəlir |
+| mövqeli | `(0, 0)` | dekonstruksiya olunmuş hissələr uyğun gəlir |
+| siyahı | `[1, 2, ..]`, `[var first, .., var last]` | elementlər uyğun gəlir (C# 11) |
+| var | `var x` | həmişə, və dəyəri bağlayır |
+| discard | `_` | həmişə |
 
-### `is` patterns in `if`
+### `if` daxilində `is` nümunələri
 
 ```csharp
 if (input is string { Length: > 0 } text)
@@ -80,7 +80,7 @@ if (age is >= 13 and <= 19) Console.WriteLine("teen");
 if (user is not null) { }
 ```
 
-### Switch expressions for business rules
+### Biznes qaydaları üçün switch ifadələri
 
 ```csharp
 decimal Shipping(Order o) => o switch
@@ -93,9 +93,9 @@ decimal Shipping(Order o) => o switch
 };
 ```
 
-That's a pricing table written as code. It's easy to read, easy to review, and the compiler checks every arm.
+Bu, kod kimi yazılmış qiymət cədvəlidir. Oxumaq və nəzərdən keçirmək asandır, kompilyator isə hər qolu yoxlayır.
 
-### Tuples and positional patterns
+### Tuple-lar və mövqeli nümunələr
 
 ```csharp
 string Winner(Move a, Move b) => (a, b) switch
@@ -106,7 +106,7 @@ string Winner(Move a, Move b) => (a, b) switch
 };
 ```
 
-### List patterns
+### Siyahı nümunələri
 
 ```csharp
 string Describe(int[] xs) => xs switch
@@ -117,18 +117,18 @@ string Describe(int[] xs) => xs switch
 };
 ```
 
-### Exhaustiveness
+### Tamlıq
 
-The compiler warns when a switch expression doesn't cover every possible input (for example a missing `null` arm, or an enum value you forgot). Treat that warning as an error: it's the compiler telling you about a bug before it happens.
+Switch ifadəsi mümkün hər girişi əhatə etmədikdə (məsələn, `null` qolu yoxdursa və ya unutduğunuz enum dəyəri varsa) kompilyator xəbərdarlıq edir. Bu xəbərdarlığa xəta kimi yanaşın: bu, kompilyatorun hələ baş verməmiş səhv barədə sizə xəbər verməsidir.
 
-## Common mistakes
+## Tipik səhvlər
 
-- **Wrong arm order.** `int n => ...` before `int n when n > 0 => ...` makes the second arm unreachable. Put specific arms first.
-- **No catch-all.** An unmatched value throws `SwitchExpressionException` at runtime. Add `_` (or cover every case).
-- **Patterns as a replacement for polymorphism.** A switch over 12 subclasses that grows with every new type is a sign the behavior should be a virtual method instead.
-- **Over-nested patterns.** If a single pattern needs three levels of braces, split it or give the condition a named method.
-- **`and` vs `&&`.** Inside patterns you combine with `and`/`or`/`not`. `&&` and `||` are for ordinary boolean expressions.
+- **Qolların səhv ardıcıllığı.** `int n => ...`-ni `int n when n > 0 => ...`-dən əvvəl yazmaq ikinci qolu əlçatmaz edir. Konkret qolları əvvələ qoyun.
+- **Hər şeyi tutan qol yoxdur.** Uyğun gəlməyən dəyər icra zamanı `SwitchExpressionException` atır. `_` əlavə edin (və ya hər halı əhatə edin).
+- **Polimorfizmin əvəzinə nümunələr.** Hər yeni tiplə böyüyən 12 alt sinif üzərində switch davranışın virtual metod olmalı olduğuna işarədir.
+- **Həddən artıq iç-içə nümunələr.** Tək nümunə üç səviyyə fiqurlu mötərizə tələb edirsə, onu bölün və ya şərtə adlı metod verin.
+- **`and` və `&&`.** Nümunələrin içində `and`/`or`/`not` ilə birləşdirirsiniz. `&&` və `||` adi məntiqi ifadələr üçündür.
 
 <Quiz :questions="quiz" />
 
-**Next:** [Iterators & yield →](/data/iterators-and-yield)
+**Növbəti:** [İteratorlar və yield →](/data/iterators-and-yield)

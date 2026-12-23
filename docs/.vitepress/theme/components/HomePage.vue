@@ -1,5 +1,5 @@
 <script setup>
-import { withBase } from 'vitepress'
+import { computed } from 'vue'
 import ProgramPanel from './ProgramPanel.vue'
 import LabPanel from './LabPanel.vue'
 import CurriculumList from './CurriculumList.vue'
@@ -8,9 +8,9 @@ import HeaderNav from './HeaderNav.vue'
 import { modules, lessonCount } from '../curriculum'
 import { t, useLang } from '../i18n'
 
-const { lang } = useLang()
+const { lang, href } = useLang()
 const toTop = () => window.scrollTo({ top: 0, behavior: 'smooth' })
-const first = withBase('/foundations/how-csharp-runs')
+const first = computed(() => href('/foundations/how-csharp-runs'))
 </script>
 
 <template>

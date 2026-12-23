@@ -1,84 +1,84 @@
-# Threads, locks & thread safety
+# Axınlar, kilidlər və axın təhlükəsizliyi
 
 <div class="tldr">
-<b>In one sentence</b> When several threads touch the <b>same data</b> at the same time, their steps can interleave and corrupt it (a <b>race condition</b>); locks, atomic operations and immutable data are how you prevent that.
+<b>Bir cümlədə</b> Bir neçə axın (thread) eyni anda <b>eyni məlumata</b> toxunanda onların addımları bir-birinə qarışıb məlumatı poza bilər (<b>yarış vəziyyəti</b>); kilidlər, atomik əməliyyatlar və dəyişməz məlumat bunun qarşısını alır.
 </div>
 
-Modern CPUs have many cores, and .NET happily runs code on several threads at once: parallel loops, ASP.NET Core handling many requests, background tasks. That's great for speed, but it introduces the hardest bugs in programming. They only appear sometimes, often only in production, and vanish when you add a breakpoint.
+Müasir prosessorların çoxlu nüvəsi var və .NET kodu məmnuniyyətlə eyni anda bir neçə axında işlədir: paralel döngülər, çoxlu sorğunu idarə edən ASP.NET Core, arxa fon tapşırıqları. Bu, sürət üçün əladır, amma proqramlaşdırmanın ən çətin səhvlərini yaradır. Onlar yalnız bəzən, çox vaxt yalnız istehsalda üzə çıxır və breakpoint qoyanda yox olur.
 
-## Real-life analogy
+## Həyatdan bənzətmə
 
 <div class="analogy">
 
-Two people share **one bank account** and both use different ATMs at the same moment. Both machines read the balance (€100), both add their €50 deposit **in their own head**, and both write back €150. One deposit has vanished. Each step was correct on its own. The problem is that the steps **interleaved**.
+İki nəfər **bir bank hesabını** paylaşır və eyni anda müxtəlif bankomatlardan istifadə edir. Hər iki maşın balansı oxuyur (100 AZN), hər biri 50 AZN-lik depoziti **öz "beynində"** əlavə edir və hər ikisi 150 AZN geri yazır. Bir depozit yox oldu. Hər addım ayrılıqda düzgün idi. Problem addımların **bir-birinə qarışmasıdır**.
 
-A **lock** is the bathroom key at a café: only whoever holds the key can go in, and everyone else waits in line until it is handed back.
+**Kilid** kafedəki tualetin açarıdır: içəri yalnız açarı olan girə bilər, qalanları isə açar qaytarılana qədər növbədə gözləyir.
 
 </div>
 
-## Watch it: a lost update
+## İzlə: itən yeniləmə
 
 <script setup>
 const code = `int count = 0;
 
-// Thread A and Thread B both run:
+// Axın A və Axın B hər ikisi işlədir:
 count++;
 
-// count++ is really three steps:
-//   1. read count into a register
-//   2. add 1
-//   3. write it back`
+// count++ əslində üç addımdır:
+//   1. count-u registrə oxu
+//   2. 1 əlavə et
+//   3. geri yaz`
 
-const H = (v) => [{ id: 'shared', type: 'count (shared)', value: v }]
+const H = (v) => [{ id: 'shared', type: 'count (ortaq)', value: v }]
 const steps = [
-  { line: 1, text: 'One shared variable, <code>count = 0</code>. Two threads are each going to add 1, so we expect <b>2</b>.', stack: [{ frame: 'Thread A', vars: [] }, { frame: 'Thread B', vars: [] }], heap: H('0'), output: [] },
-  { line: 7, badge: 'A: read', text: '<b>Thread A</b> reads <code>count</code> (0) into its CPU register.', stack: [{ frame: 'Thread A', vars: [{ name: 'register', value: '0' }] }, { frame: 'Thread B', vars: [] }], heap: H('0'), output: [] },
-  { line: 7, badge: 'B: read', text: 'Before A writes anything, the OS switches to <b>Thread B</b> (or B runs on another core at the same instant). B reads <code>count</code>, which is still 0.', stack: [{ frame: 'Thread A', vars: [{ name: 'register', value: '0' }] }, { frame: 'Thread B', vars: [{ name: 'register', value: '0' }] }], heap: H('0'), output: [] },
-  { line: 8, badge: 'both: add 1', text: 'Each thread adds 1 to <b>its own copy</b>. Both now hold 1.', stack: [{ frame: 'Thread A', vars: [{ name: 'register', value: '1' }] }, { frame: 'Thread B', vars: [{ name: 'register', value: '1' }] }], heap: H('0'), output: [] },
-  { line: 9, badge: 'A: write', text: 'A writes 1 back.', stack: [{ frame: 'Thread A', vars: [] }, { frame: 'Thread B', vars: [{ name: 'register', value: '1' }] }], heap: H('1'), output: [] },
-  { line: 9, badge: 'B: write', text: 'B writes 1 back too, <b>overwriting</b> A\'s work. Two increments ran, but <code>count</code> is <b>1</b>. This is a <b>race condition</b>, and it only happens when the timing is unlucky.', stack: [{ frame: 'Thread A', vars: [] }, { frame: 'Thread B', vars: [] }], heap: H('1'), output: ['count = 1  (expected 2)'] }
+  { line: 1, text: 'Bir ortaq dəyişən, <code>count = 0</code>. İki axının hər biri 1 əlavə edəcək, ona görə <b>2</b> gözləyirik.', stack: [{ frame: 'Axın A', vars: [] }, { frame: 'Axın B', vars: [] }], heap: H('0'), output: [] },
+  { line: 7, badge: 'A: oxu', text: '<b>Axın A</b> <code>count</code>-u (0) öz prosessor registrinə oxuyur.', stack: [{ frame: 'Axın A', vars: [{ name: 'register', value: '0' }] }, { frame: 'Axın B', vars: [] }], heap: H('0'), output: [] },
+  { line: 7, badge: 'B: oxu', text: 'A nəsə yazmazdan əvvəl ƏS <b>Axın B</b>-yə keçir (və ya B eyni anda başqa nüvədə işləyir). B hələ də 0 olan <code>count</code>-u oxuyur.', stack: [{ frame: 'Axın A', vars: [{ name: 'register', value: '0' }] }, { frame: 'Axın B', vars: [{ name: 'register', value: '0' }] }], heap: H('0'), output: [] },
+  { line: 8, badge: 'hər ikisi: 1 əlavə et', text: 'Hər axın <b>öz surətinə</b> 1 əlavə edir. İndi hər ikisində 1 var.', stack: [{ frame: 'Axın A', vars: [{ name: 'register', value: '1' }] }, { frame: 'Axın B', vars: [{ name: 'register', value: '1' }] }], heap: H('0'), output: [] },
+  { line: 9, badge: 'A: yaz', text: 'A geri 1 yazır.', stack: [{ frame: 'Axın A', vars: [] }, { frame: 'Axın B', vars: [{ name: 'register', value: '1' }] }], heap: H('1'), output: [] },
+  { line: 9, badge: 'B: yaz', text: 'B də geri 1 yazır və A-nın işinin <b>üstündən yazır</b>. İki artırma işlədi, amma <code>count</code> <b>1</b>-dir. Bu, <b>yarış vəziyyətidir</b> və yalnız vaxtlama uğursuz olanda baş verir.', stack: [{ frame: 'Axın A', vars: [] }, { frame: 'Axın B', vars: [] }], heap: H('1'), output: ['count = 1  (gözlənilən 2)'] }
 ]
 
 const lockStages = [
-  { title: 'A takes the lock', text: 'Thread A enters <code>lock (_gate)</code>. Nobody else holds it, so A goes straight in.', sample: 'lock (_gate)\n{\n    count++;   // A is here\n}' },
-  { title: 'B must wait', text: 'Thread B reaches the same <code>lock</code> and finds it taken. B <b>blocks</b> and waits.', sample: 'lock (_gate)   // B waits here\n{\n    count++;\n}' },
-  { title: 'A finishes', text: 'A completes all three steps (read, add, write) without interruption: count = 1. Leaving the block releases the lock, even if an exception is thrown.', sample: 'count: 0 → 1' },
-  { title: 'B goes in', text: 'B now enters, reads 1, and writes 2. The steps can no longer interleave.', sample: 'count: 1 → 2' }
+  { title: 'A kilidi götürür', text: 'Axın A <code>lock (_gate)</code>-ə girir. Onu başqa heç kim saxlamır, ona görə A birbaşa içəri keçir.', sample: 'lock (_gate)\n{\n    count++;   // A buradadır\n}' },
+  { title: 'B gözləməlidir', text: 'Axın B eyni <code>lock</code>-a çatır və onun tutulduğunu görür. B <b>bloklanır</b> və gözləyir.', sample: 'lock (_gate)   // B burada gözləyir\n{\n    count++;\n}' },
+  { title: 'A bitirir', text: 'A hər üç addımı (oxu, əlavə et, yaz) fasiləsiz tamamlayır: count = 1. Blokdan çıxmaq kilidi azad edir, istisna atılsa belə.', sample: 'count: 0 → 1' },
+  { title: 'B içəri girir', text: 'İndi B girir, 1 oxuyur və 2 yazır. Addımlar artıq bir-birinə qarışa bilməz.', sample: 'count: 1 → 2' }
 ]
 
 const quiz = [
-  { q: 'Why can <code>count++</code> lose updates when two threads run it?', options: ['It is a compiler bug', 'It is a read, an add and a write, and those steps can interleave', 'ints are not thread-safe types', 'The GC moves the variable'], answer: 1, why: 'Another thread can read the old value between your read and your write.' },
-  { q: 'What is the simplest correct fix for a shared counter?', options: ['Make it <code>volatile</code>', '<code>Interlocked.Increment(ref count)</code>', 'Add <code>Thread.Sleep</code>', 'Use a <code>long</code>'], answer: 1, why: 'Interlocked performs the read-add-write as one atomic CPU instruction. <code>volatile</code> only affects visibility, not atomicity.' },
-  { q: 'Thread 1 locks A then B, while Thread 2 locks B then A. What can happen?', options: ['Nothing bad', 'A deadlock: each waits forever for the other', 'An exception', 'The locks merge'], answer: 1, why: 'Each holds one lock and waits for the other. Always acquire locks in the same order.' },
-  { q: 'Why can\'t you <code>await</code> inside a <code>lock</code> block?', options: ['It is just a style rule', 'The code after await may resume on another thread, but a lock must be released by the thread that took it', 'Locks are too slow', 'await only works in Main'], answer: 1, why: 'Use <code>SemaphoreSlim.WaitAsync()</code> when you need mutual exclusion around async code.' }
+  { q: 'İki axın <code>count++</code> işlədəndə yeniləmələr niyə itə bilər?', options: ['Kompilyator səhvidir', 'Bu, oxuma, əlavə və yazmadır və bu addımlar bir-birinə qarışa bilər', 'int-lər axın üçün təhlükəsiz tip deyil', 'GC dəyişəni köçürür'], answer: 1, why: 'Sizin oxumanızla yazmanız arasında başqa axın köhnə dəyəri oxuya bilər.' },
+  { q: 'Ortaq sayğac üçün ən sadə düzgün həll hansıdır?', options: ['Onu <code>volatile</code> etmək', '<code>Interlocked.Increment(ref count)</code>', '<code>Thread.Sleep</code> əlavə etmək', '<code>long</code> istifadə etmək'], answer: 1, why: 'Interlocked oxu-əlavə-yaz əməliyyatını bir atomik prosessor təlimatı kimi icra edir. <code>volatile</code> atomikliyə yox, yalnız görünməyə təsir edir.' },
+  { q: 'Axın 1 əvvəlcə A, sonra B-ni kilidləyir, Axın 2 isə əvvəlcə B, sonra A-nı. Nə baş verə bilər?', options: ['Pis heç nə', 'Deadlock: hər biri o birini əbədi gözləyir', 'İstisna', 'Kilidlər birləşir'], answer: 1, why: 'Hər biri bir kilidi saxlayır və digərini gözləyir. Kilidləri həmişə eyni ardıcıllıqla götürün.' },
+  { q: 'Niyə <code>lock</code> bloku içində <code>await</code> etmək olmur?', options: ['Bu, sadəcə üslub qaydasıdır', 'await-dən sonrakı kod başqa axında davam edə bilər, kilidi isə onu götürən axın azad etməlidir', 'Kilidlər çox yavaşdır', 'await yalnız Main-də işləyir'], answer: 1, why: 'Async kod ətrafında qarşılıqlı istisna lazım olanda <code>SemaphoreSlim.WaitAsync()</code> istifadə edin.' }
 ]
 </script>
 
-<Stepper title="Two threads, one counter" :code="code" :steps="steps" />
+<Stepper title="İki axın, bir sayğac" :code="code" :steps="steps" />
 
-## The fix: a lock
+## Həll: kilid
 
-<FlowAnim title="lock lets one thread in at a time" :stages="lockStages" />
+<FlowAnim title="lock eyni anda bir axını içəri buraxır" :stages="lockStages" />
 
-## Deep dive
+## Dərinə
 
-### Threads, the thread pool and Tasks
+### Axınlar, axın hovuzu və Task-lar
 
 ```csharp
-var t = new Thread(() => Console.WriteLine("hi"));   // a raw OS thread (rarely needed)
+var t = new Thread(() => Console.WriteLine("hi"));   // xam ƏS axını (nadir hallarda lazımdır)
 t.Start();
 
-Task.Run(() => Crunch());                            // borrow a thread-pool thread (usual)
+Task.Run(() => Crunch());                            // axın hovuzundan axın götür (adi hal)
 
-Parallel.For(0, 1000, i => Process(i));              // spread work across cores
+Parallel.For(0, 1000, i => Process(i));              // işi nüvələr arasında payla
 ```
 
-Creating threads is expensive (each gets about 1 MB of stack), so .NET keeps a **thread pool** of reusable workers. `Task.Run`, `Parallel` and async continuations all use it. For **waiting** (I/O), use `async/await`, which uses no thread at all while waiting. See [async/await & Tasks](/async/async-await).
+Axın yaratmaq bahadır (hər biri təxminən 1 MB stek alır), ona görə .NET təkrar istifadə olunan işçilərdən ibarət **axın hovuzu** saxlayır. `Task.Run`, `Parallel` və async davamları hamısı ondan istifadə edir. **Gözləmə** (I/O) üçün gözləyərkən heç bir axın istifadə etməyən `async/await`-dən istifadə edin. Bax: [async/await və Task-lar](/async/async-await).
 
 ### `lock`
 
 ```csharp
-private readonly object _gate = new();   // or: private readonly Lock _gate = new(); (.NET 9)
+private readonly object _gate = new();   // və ya: private readonly Lock _gate = new(); (.NET 9)
 private int _count;
 
 public void Add()
@@ -90,13 +90,13 @@ public void Add()
 }
 ```
 
-- Lock on a **private** object that only you can see, never on `this`, a `Type` or a string.
-- Keep the locked section **short**, and don't call unknown code (events, callbacks) while holding a lock.
-- **Every** read and write of the shared data must take the same lock.
+- Yalnız sizin görə bildiyiniz **private** obyekt üzərində kilidləyin, heç vaxt `this`, `Type` və ya sətir üzərində yox.
+- Kilidlənmiş hissəni **qısa** saxlayın və kilidi saxlayarkən naməlum kodu (hadisələr, callback-lər) çağırmayın.
+- Ortaq məlumatın **hər** oxunuşu və yazılışı eyni kilidi götürməlidir.
 
-### Atomic operations: `Interlocked`
+### Atomik əməliyyatlar: `Interlocked`
 
-For single numbers, `Interlocked` is faster than a lock:
+Tək ədədlər üçün `Interlocked` kiliddən sürətlidir:
 
 ```csharp
 Interlocked.Increment(ref _count);
@@ -104,18 +104,18 @@ Interlocked.Add(ref _total, amount);
 Interlocked.CompareExchange(ref _state, newValue, expected);
 ```
 
-### Thread-safe collections
+### Axın üçün təhlükəsiz kolleksiyalar
 
-`List<T>` and `Dictionary<TKey, TValue>` are **not** safe for concurrent writes. Use:
+`List<T>` və `Dictionary<TKey, TValue>` eyni vaxtda yazmalar üçün **təhlükəsiz deyil**. Bunlardan istifadə edin:
 
-| Type | For |
+| Tip | Nə üçün |
 |---|---|
-| `ConcurrentDictionary<TKey, TValue>` | shared caches and lookups (`GetOrAdd`, `AddOrUpdate`) |
-| `ConcurrentQueue<T>` / `ConcurrentBag<T>` | many producers and consumers |
-| `Channel<T>` | async producer/consumer pipelines |
-| `ImmutableList<T>` / `FrozenDictionary<TKey, TValue>` | data that is built once and then only read |
+| `ConcurrentDictionary<TKey, TValue>` | ortaq keşlər və axtarışlar (`GetOrAdd`, `AddOrUpdate`) |
+| `ConcurrentQueue<T>` / `ConcurrentBag<T>` | çoxlu istehsalçı və istehlakçı |
+| `Channel<T>` | async istehsalçı/istehlakçı konveyerləri |
+| `ImmutableList<T>` / `FrozenDictionary<TKey, TValue>` | bir dəfə qurulub sonra yalnız oxunan məlumat |
 
-### Async-friendly locking
+### Async-ə uyğun kilidləmə
 
 ```csharp
 private readonly SemaphoreSlim _sem = new(1, 1);
@@ -128,28 +128,28 @@ public async Task SaveAsync()
 }
 ```
 
-`SemaphoreSlim(3, 3)` would let up to **three** callers in at once, which is handy for limiting concurrent HTTP calls.
+`SemaphoreSlim(3, 3)` eyni anda **üç** çağırana qədər içəri buraxardı. Bu, eyni vaxtda gedən HTTP çağırışlarını məhdudlaşdırmaq üçün əlverişlidir.
 
-### The best lock is no lock
+### Ən yaxşı kilid kilidsizlikdir
 
-The safest shared data is data that **never changes**. Immutable objects (records, `readonly` fields, immutable collections) can be read by any number of threads with no locking at all. Prefer giving each thread its own data and combining the results at the end, over sharing mutable state.
+Ən təhlükəsiz ortaq məlumat **heç vaxt dəyişməyən** məlumatdır. Dəyişməz obyektləri (record-lar, `readonly` sahələr, dəyişməz kolleksiyalar) istənilən sayda axın heç bir kilid olmadan oxuya bilər. Dəyişkən vəziyyəti paylaşmaq əvəzinə hər axına öz məlumatını verib nəticələri sonda birləşdirməyə üstünlük verin.
 
-### Deadlocks
+### Deadlock-lar
 
-A deadlock happens when threads wait for each other in a circle. Avoid it by:
+Deadlock axınlar dairəvi şəkildə bir-birini gözləyəndə baş verir. Onun qarşısını belə alın:
 
-- always taking multiple locks in the **same order**,
-- never blocking on async code (`.Result`, `.Wait()`) in contexts with a synchronization context,
-- using timeouts (`Monitor.TryEnter`, `WaitAsync(timeout)`) where appropriate.
+- bir neçə kilidi həmişə **eyni ardıcıllıqla** götürün,
+- sinxronizasiya konteksti olan mühitlərdə async kodu heç vaxt bloklamayın (`.Result`, `.Wait()`),
+- lazım olan yerdə zaman limitlərindən istifadə edin (`Monitor.TryEnter`, `WaitAsync(timeout)`).
 
-## Common mistakes
+## Tipik səhvlər
 
-- **Locking only the writes.** Readers can see half-updated state. Readers need the lock too, or the data must be immutable.
-- **Using `List<T>` from `Parallel.ForEach`.** Random exceptions and lost items. Use a concurrent collection, or collect results per thread.
-- **`lock (this)`** lets outside code take your lock and deadlock you.
-- **`.Result` or `.Wait()` on tasks.** Blocks a thread and can deadlock. `await` instead.
-- **Thinking `volatile` makes `++` safe.** It doesn't. Use `Interlocked` or a lock.
+- **Yalnız yazmaları kilidləmək.** Oxuyanlar yarı yenilənmiş vəziyyəti görə bilər. Oxuyanlara da kilid lazımdır, ya da məlumat dəyişməz olmalıdır.
+- **`Parallel.ForEach`-dən `List<T>` istifadə etmək.** Təsadüfi istisnalar və itən elementlər. Eyni vaxtlı kolleksiya istifadə edin və ya nəticələri hər axın üçün ayrıca toplayın.
+- **`lock (this)`** kənar koda sizin kilidinizi götürüb sizi deadlock-a salmağa imkan verir.
+- **Task-lar üzərində `.Result` və ya `.Wait()`.** Axını bloklayır və deadlock yarada bilər. Əvəzinə `await` edin.
+- **`volatile`-ın `++`-ı təhlükəsiz etdiyini düşünmək.** Etmir. `Interlocked` və ya kilid istifadə edin.
 
 <Quiz :questions="quiz" />
 
-**Next:** [Projects, solutions & SDK →](/platform/projects-and-sdk)
+**Növbəti:** [Modul testi: Yaddaş və paralellik →](/quiz/memory-concurrency)

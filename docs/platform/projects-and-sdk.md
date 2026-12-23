@@ -1,62 +1,62 @@
-# Projects, solutions & SDK
+# Layihələr, həllər və SDK
 
 <div class="tldr">
-<b>In one sentence</b> A <b>project</b> (<code>.csproj</code>) describes how to build one assembly, a <b>solution</b> groups projects together, and the <b>.NET SDK</b> (<code>dotnet</code> CLI) restores packages, builds, tests and publishes them.
+<b>Bir cümlədə</b> <b>Layihə</b> (<code>.csproj</code>) bir assembly-nin necə qurulacağını təsvir edir, <b>həll</b> (solution) layihələri bir yerə toplayır, <b>.NET SDK</b> (<code>dotnet</code> CLI) isə paketləri bərpa edir, onları qurur, test edir və dərc edir.
 </div>
 
-Writing C# is only half the job. You also need to know how code is organised into projects, how projects reference each other and NuGet packages, and what actually happens when you type `dotnet run`. This is the map of a real .NET codebase.
+C# yazmaq işin yalnız yarısıdır. Kodun layihələrə necə təşkil olunduğunu, layihələrin bir-birinə və NuGet paketlərinə necə istinad etdiyini və `dotnet run` yazanda əslində nə baş verdiyini də bilmək lazımdır. Bu, real .NET kod bazasının xəritəsidir.
 
-## Real-life analogy
+## Həyatdan bənzətmə
 
 <div class="analogy">
 
-A **solution** is a **building site**. Each **project** is one building on it, with its own blueprint (the `.csproj`). Some buildings depend on others: the shop needs the warehouse finished first (a **project reference**). Materials ordered from outside suppliers are **NuGet packages**. The **SDK** is the construction company that reads all the blueprints, orders materials, and builds everything in the right order.
+**Həll** **tikinti sahəsidir**. Hər **layihə** orada öz layihə sənədi (`.csproj`) olan bir binadır. Bəzi binalar digərlərindən asılıdır: mağaza üçün əvvəlcə anbar tikilməlidir (**layihə istinadı**). Kənar təchizatçılardan sifariş olunan materiallar **NuGet paketləridir**. **SDK** isə bütün layihə sənədlərini oxuyan, materialları sifariş edən və hər şeyi düzgün ardıcıllıqla tikən tikinti şirkətidir.
 
 </div>
 
-## Watch it: what `dotnet run` does
+## İzlə: `dotnet run` nə edir
 
 <script setup>
 const stages = [
-  { title: 'Read the project', text: 'The SDK reads <code>Shop.Api.csproj</code>: target framework, output type, package references and project references.', sample: '<Project Sdk="Microsoft.NET.Sdk.Web">\n  <PropertyGroup>\n    <TargetFramework>net10.0</TargetFramework>\n  </PropertyGroup>\n</Project>' },
-  { title: 'Restore', text: 'Missing NuGet packages are downloaded into a global cache (<code>~/.nuget/packages</code>), and the full dependency graph is written to <code>obj/project.assets.json</code>.', sample: 'dotnet restore\n  → Serilog 4.x\n  → Shop.Domain (project)' },
-  { title: 'Build dependencies', text: 'Referenced projects build first. <code>Shop.Domain</code> compiles to <code>Shop.Domain.dll</code>.', sample: 'Shop.Domain → bin/Debug/net10.0/Shop.Domain.dll' },
-  { title: 'Compile', text: 'Roslyn compiles your <code>.cs</code> files into IL inside <code>Shop.Api.dll</code>. Source generators run here too.', sample: 'Shop.Api → bin/Debug/net10.0/Shop.Api.dll' },
-  { title: 'Run', text: 'The <code>dotnet</code> host starts the runtime, loads the DLLs, and the JIT turns IL into machine code as methods are called.', sample: 'dotnet bin/Debug/net10.0/Shop.Api.dll\nNow listening on: http://localhost:5000' }
+  { title: 'Layihəni oxu', text: 'SDK <code>Shop.Api.csproj</code>-i oxuyur: hədəf framework, çıxış tipi, paket istinadları və layihə istinadları.', sample: '<Project Sdk="Microsoft.NET.Sdk.Web">\n  <PropertyGroup>\n    <TargetFramework>net10.0</TargetFramework>\n  </PropertyGroup>\n</Project>' },
+  { title: 'Bərpa (restore)', text: 'Çatışmayan NuGet paketləri qlobal keşə (<code>~/.nuget/packages</code>) yüklənir və tam asılılıq qrafiki <code>obj/project.assets.json</code>-a yazılır.', sample: 'dotnet restore\n  → Serilog 4.x\n  → Shop.Domain (layihə)' },
+  { title: 'Asılılıqları qur', text: 'İstinad olunan layihələr birinci qurulur. <code>Shop.Domain</code> <code>Shop.Domain.dll</code>-ə kompilyasiya olunur.', sample: 'Shop.Domain → bin/Debug/net10.0/Shop.Domain.dll' },
+  { title: 'Kompilyasiya', text: 'Roslyn <code>.cs</code> fayllarınızı <code>Shop.Api.dll</code> daxilində IL-ə kompilyasiya edir. Mənbə generatorları da burada işləyir.', sample: 'Shop.Api → bin/Debug/net10.0/Shop.Api.dll' },
+  { title: 'İşə sal', text: '<code>dotnet</code> hostu runtime-ı başladır, DLL-ləri yükləyir və metodlar çağırıldıqca JIT IL-i maşın koduna çevirir.', sample: 'dotnet bin/Debug/net10.0/Shop.Api.dll\nNow listening on: http://localhost:5000' }
 ]
 
 const quiz = [
-  { q: 'What does a <code>.sln</code> or <code>.slnx</code> file contain?', options: ['Compiled code', 'A list of projects that belong together', 'NuGet packages', 'Configuration secrets'], answer: 1, why: 'A solution is just a grouping of projects, so IDEs and <code>dotnet build</code> can work on them all at once.' },
-  { q: 'Your API project needs classes from <code>Shop.Domain</code> in the same solution. What do you add?', options: ['A NuGet package reference', 'A project reference', 'A copy of the files', 'A using directive only'], answer: 1, why: '<code>dotnet add reference ../Shop.Domain</code> creates a ProjectReference, so the domain builds first and its DLL is referenced.' },
-  { q: 'What does <code>dotnet publish -c Release</code> produce?', options: ['A NuGet package', 'An optimised, deployable folder with your app and its dependencies', 'Unit test results', 'A solution file'], answer: 1, why: 'publish builds in Release mode and copies everything the app needs to run into one folder.' },
-  { q: 'Where should shared settings for every project, like <code>Nullable</code> and <code>LangVersion</code>, go?', options: ['Copied into each .csproj', 'Directory.Build.props at the repository root', 'appsettings.json', 'The solution file'], answer: 1, why: 'MSBuild automatically imports Directory.Build.props into every project below it.' }
+  { q: '<code>.sln</code> və ya <code>.slnx</code> faylında nə var?', options: ['Kompilyasiya olunmuş kod', 'Bir yerə aid olan layihələrin siyahısı', 'NuGet paketləri', 'Konfiqurasiya sirləri'], answer: 1, why: 'Həll sadəcə layihələrin qruplaşdırılmasıdır ki, IDE-lər və <code>dotnet build</code> hamısı ilə birdən işləyə bilsin.' },
+  { q: 'API layihənizə eyni həlldəki <code>Shop.Domain</code>-dən siniflər lazımdır. Nə əlavə edirsiniz?', options: ['NuGet paket istinadı', 'Layihə istinadı', 'Faylların surəti', 'Yalnız using direktivi'], answer: 1, why: '<code>dotnet add reference ../Shop.Domain</code> ProjectReference yaradır, ona görə domen birinci qurulur və onun DLL-inə istinad olunur.' },
+  { q: '<code>dotnet publish -c Release</code> nə yaradır?', options: ['NuGet paketi', 'Tətbiqiniz və asılılıqları ilə optimallaşdırılmış, yerləşdirməyə hazır qovluq', 'Unit test nəticələri', 'Həll faylı'], answer: 1, why: 'publish Release rejimində qurur və tətbiqin işləməsi üçün lazım olan hər şeyi bir qovluğa kopyalayır.' },
+  { q: '<code>Nullable</code> və <code>LangVersion</code> kimi bütün layihələr üçün ortaq parametrlər harada olmalıdır?', options: ['Hər .csproj-a kopyalanmalı', 'Repozitoriyanın kökündə Directory.Build.props-da', 'appsettings.json-da', 'Həll faylında'], answer: 1, why: 'MSBuild Directory.Build.props-u ondan aşağıdakı hər layihəyə avtomatik import edir.' }
 ]
 </script>
 
-<FlowAnim title="dotnet run, step by step" :stages="stages" />
+<FlowAnim title="dotnet run, addım-addım" :stages="stages" />
 
-## Deep dive
+## Dərinə
 
-### A typical solution layout
+### Tipik həll quruluşu
 
 ```text
 Shop/
-├─ Shop.slnx                 ← the solution
-├─ Directory.Build.props     ← settings shared by all projects
+├─ Shop.slnx                 ← həll
+├─ Directory.Build.props     ← bütün layihələrin ortaq parametrləri
 ├─ src/
-│  ├─ Shop.Api/              ← web app (Microsoft.NET.Sdk.Web)
-│  ├─ Shop.Domain/           ← business logic (class library)
-│  └─ Shop.Infrastructure/   ← database, email, files
+│  ├─ Shop.Api/              ← veb tətbiq (Microsoft.NET.Sdk.Web)
+│  ├─ Shop.Domain/           ← biznes məntiqi (sinif kitabxanası)
+│  └─ Shop.Infrastructure/   ← verilənlər bazası, e-poçt, fayllar
 └─ tests/
    ├─ Shop.Domain.Tests/
    └─ Shop.Api.Tests/
 ```
 
-Dependencies point **inward**: Api → Infrastructure → Domain. Domain references nothing, so it stays easy to test.
+Asılılıqlar **içəriyə** yönəlir: Api → Infrastructure → Domain. Domain heç nəyə istinad etmir, ona görə test etmək asan qalır.
 
-### The `.csproj` file
+### `.csproj` faylı
 
-Modern project files are short, because the SDK supplies sensible defaults (every `.cs` file in the folder is included automatically):
+Müasir layihə faylları qısadır, çünki SDK ağlabatan standartlar verir (qovluqdakı hər `.cs` faylı avtomatik daxil edilir):
 
 ```xml
 <Project Sdk="Microsoft.NET.Sdk">
@@ -74,45 +74,45 @@ Modern project files are short, because the SDK supplies sensible defaults (ever
 </Project>
 ```
 
-| Setting | Meaning |
+| Parametr | Mənası |
 |---|---|
-| `Sdk` | which SDK flavour: plain, `.Web`, `.Worker`, `.Razor` |
-| `OutputType` | `Exe` (runnable) or `Library` (the default, a DLL for others) |
-| `TargetFramework` | which .NET version to build for (`net10.0`) |
-| `Nullable` | turn on nullable reference type warnings |
-| `ImplicitUsings` | auto-import common namespaces like `System` and `System.Linq` |
+| `Sdk` | SDK növü: adi, `.Web`, `.Worker`, `.Razor` |
+| `OutputType` | `Exe` (işə salına bilən) və ya `Library` (standart, başqaları üçün DLL) |
+| `TargetFramework` | hansı .NET versiyası üçün qurulur (`net10.0`) |
+| `Nullable` | null ola bilən istinad tipi xəbərdarlıqlarını aç |
+| `ImplicitUsings` | `System` və `System.Linq` kimi ümumi namespace-ləri avtomatik import et |
 
-### The `dotnet` CLI
+### `dotnet` CLI
 
 ```bash
-dotnet new list                         # available templates
-dotnet new sln -n Shop                  # new solution
-dotnet new webapi -o src/Shop.Api       # new project from a template
-dotnet sln add src/Shop.Api             # add it to the solution
+dotnet new list                         # mövcud şablonlar
+dotnet new sln -n Shop                  # yeni həll
+dotnet new webapi -o src/Shop.Api       # şablondan yeni layihə
+dotnet sln add src/Shop.Api             # onu həllə əlavə et
 dotnet add src/Shop.Api reference src/Shop.Domain
-dotnet add src/Shop.Api package Serilog # add a NuGet package
-dotnet build                            # compile
-dotnet run --project src/Shop.Api       # build and run
-dotnet watch                            # rebuild and hot-reload on save
-dotnet test                             # run all tests
-dotnet publish -c Release -o out        # deployable output
+dotnet add src/Shop.Api package Serilog # NuGet paketi əlavə et
+dotnet build                            # kompilyasiya
+dotnet run --project src/Shop.Api       # qur və işə sal
+dotnet watch                            # saxlayanda yenidən qur və hot-reload et
+dotnet test                             # bütün testləri işə sal
+dotnet publish -c Release -o out        # yerləşdirməyə hazır nəticə
 ```
 
-### Assemblies and namespaces
+### Assembly-lər və namespace-lər
 
-A project compiles to an **assembly** (`.dll` or `.exe`), the unit of deployment and versioning. A **namespace** is just a name prefix that organises types inside and across assemblies. By convention it mirrors the folder structure:
+Layihə **assembly**-yə (`.dll` və ya `.exe`) kompilyasiya olunur: bu, yerləşdirmə və versiyalaşdırma vahididir. **Namespace** isə assembly-lərin daxilində və arasında tipləri təşkil edən ad prefiksidir. Qaydaya görə o, qovluq quruluşunu əks etdirir:
 
 ```csharp
-namespace Shop.Domain.Orders;   // file-scoped namespace
+namespace Shop.Domain.Orders;   // fayl səviyyəli namespace
 
 public class Order { }
 ```
 
-`internal` members are visible across the whole assembly, but not outside it.
+`internal` üzvlər bütün assembly daxilində görünür, ondan kənarda isə yox.
 
-### Central package management
+### Mərkəzi paket idarəetməsi
 
-In larger solutions, keep versions in one `Directory.Packages.props` so every project uses the same version of each package:
+Böyük həllərdə versiyaları bir `Directory.Packages.props`-da saxlayın ki, hər layihə hər paketin eyni versiyasından istifadə etsin:
 
 ```xml
 <Project>
@@ -122,20 +122,20 @@ In larger solutions, keep versions in one `Directory.Packages.props` so every pr
 </Project>
 ```
 
-Projects then reference `<PackageReference Include="Serilog" />` without a version.
+Layihələr sonra versiyasız `<PackageReference Include="Serilog" />` istinadı yazır.
 
-### Debug vs Release
+### Debug və Release
 
-`Debug` (the default for `build`/`run`) keeps code easy to step through. `Release` turns on compiler optimisations. Always measure performance and deploy with `-c Release`.
+`Debug` (`build`/`run` üçün standart) kodu addım-addım keçməyi asan saxlayır. `Release` kompilyator optimallaşdırmalarını açır. Performansı həmişə `-c Release` ilə ölçün və yerləşdirin.
 
-## Common mistakes
+## Tipik səhvlər
 
-- **Circular project references.** A → B → A won't build. Move the shared types into a third project.
-- **Committing `bin/` and `obj/`.** They're build output. Add a `.gitignore` (`dotnet new gitignore`).
-- **Mismatched package versions** across projects cause confusing runtime errors. Use central package management.
-- **Putting everything in one giant project.** Fine for small apps, painful for large ones. Split by responsibility.
-- **Benchmarking or deploying Debug builds.** They're much slower than Release.
+- **Dairəvi layihə istinadları.** A → B → A qurulmur. Ortaq tipləri üçüncü layihəyə köçürün.
+- **`bin/` və `obj/`-u commit etmək.** Bunlar qurulma nəticəsidir. `.gitignore` əlavə edin (`dotnet new gitignore`).
+- Layihələr arasında **uyğun gəlməyən paket versiyaları** çaşdırıcı icra zamanı xətalarına səbəb olur. Mərkəzi paket idarəetməsindən istifadə edin.
+- **Hər şeyi bir nəhəng layihəyə yığmaq.** Kiçik tətbiqlər üçün normaldır, böyüklər üçün əziyyətlidir. Vəzifələrə görə bölün.
+- **Debug qurulmalarını benchmark etmək və ya yerləşdirmək.** Onlar Release-dən xeyli yavaşdır.
 
 <Quiz :questions="quiz" />
 
-**Next:** [Dependency injection & hosting →](/platform/dependency-injection)
+**Növbəti:** [Asılılıq inyeksiyası və hostinq →](/platform/dependency-injection)

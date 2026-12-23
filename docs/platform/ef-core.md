@@ -1,22 +1,22 @@
 # Entity Framework Core
 
 <div class="tldr">
-<b>In one sentence</b> EF Core maps your C# classes to database tables: you write <b>LINQ</b> against a <code>DbContext</code>, EF translates it to <b>SQL</b>, tracks the changes you make to the loaded objects, and writes them back with <code>SaveChanges()</code>.
+<b>Bir cümlədə</b> EF Core C# siniflərinizi verilənlər bazası cədvəllərinə uyğunlaşdırır: siz <code>DbContext</code> üzərində <b>LINQ</b> yazırsınız, EF onu <b>SQL</b>-ə çevirir, yüklənmiş obyektlərdə etdiyiniz dəyişiklikləri izləyir və onları <code>SaveChanges()</code> ilə geri yazır.
 </div>
 
-Almost every business app stores data in a relational database. EF Core is .NET's standard **ORM** (object-relational mapper): you work with `Order` and `Customer` objects instead of hand-writing SQL strings and copying columns into properties yourself.
+Demək olar ki, hər biznes tətbiqi məlumatı relyasiyalı verilənlər bazasında saxlayır. EF Core .NET-in standart **ORM**-idir (obyekt-relyasiya xəritələyicisi): SQL sətirlərini əl ilə yazıb sütunları xassələrə özünüz kopyalamaq əvəzinə `Order` və `Customer` obyektləri ilə işləyirsiniz.
 
-## Real-life analogy
+## Həyatdan bənzətmə
 
 <div class="analogy">
 
-EF Core is a **translator with a notebook** sitting between you and a database that only speaks SQL. You ask in C#: "orders over €100 from this week". The translator writes it down in SQL, fetches the answer, and gives you real objects back.
+EF Core sizinlə yalnız SQL danışan verilənlər bazası arasında oturan **dəftərli tərcüməçidir**. Siz C# ilə soruşursunuz: "bu həftənin 100 manatdan çox sifarişləri". Tərcüməçi bunu SQL ilə yazır, cavabı gətirir və sizə real obyektlər qaytarır.
 
-While you work with those objects, the translator **watches and takes notes** ("price changed on order 7, order 9 deleted"). When you say `SaveChanges`, they hand the database one tidy list of exactly those changes.
+Siz həmin obyektlərlə işləyərkən tərcüməçi **müşahidə edir və qeyd aparır** ("7 nömrəli sifarişin qiyməti dəyişdi, 9 nömrəli silindi"). `SaveChanges` deyəndə verilənlər bazasına məhz həmin dəyişikliklərin səliqəli siyahısını verir.
 
 </div>
 
-## Watch it: query, change, save
+## İzlə: sorğu, dəyişiklik, yadda saxlama
 
 <script setup>
 const code = `using var db = new ShopContext();
@@ -33,34 +33,34 @@ await db.SaveChangesAsync();`
 
 const ctx = (entries) => ({ id: '#ctx', type: 'ChangeTracker', fields: entries })
 const steps = [
-  { line: 1, text: 'A <code>DbContext</code> is a <b>unit of work</b>: a short-lived session with the database that also tracks the entities it loads.', stack: [{ frame: 'Main', vars: [{ name: 'db', ref: '#ctx' }] }], heap: [ctx([])], output: [] },
-  { line: 5, badge: 'LINQ → SQL', text: 'The LINQ query is <b>not</b> run in C#. EF translates the expression into SQL, and the database does the filtering.', stack: [{ frame: 'Main', vars: [{ name: 'db', ref: '#ctx' }] }], heap: [ctx([])], output: ['SELECT ... FROM Orders WHERE Id = 7'] },
-  { line: 3, badge: 'tracked: Unchanged', text: 'The row comes back as an <code>Order</code> object. The change tracker keeps a <b>snapshot</b> of its original values.', stack: [{ frame: 'Main', vars: [{ name: 'db', ref: '#ctx' }, { name: 'order', ref: '#7' }] }], heap: [ctx([{ name: 'Order 7', value: 'Unchanged' }]), { id: '#7', type: 'Order', fields: [{ name: 'Id', value: '7' }, { name: 'Status', value: 'Paid' }] }], output: ['SELECT ... FROM Orders WHERE Id = 7'] },
-  { line: 7, badge: 'tracked: Modified', text: 'We change a property on an ordinary C# object. Nothing has been sent to the database yet, but EF will notice the difference from the snapshot.', stack: [{ frame: 'Main', vars: [{ name: 'db', ref: '#ctx' }, { name: 'order', ref: '#7' }] }], heap: [ctx([{ name: 'Order 7', value: 'Modified (Status)' }]), { id: '#7', type: 'Order', fields: [{ name: 'Id', value: '7' }, { name: 'Status', value: 'Shipped' }] }], output: ['SELECT ... FROM Orders WHERE Id = 7'] },
-  { line: 9, badge: 'tracked: Added', text: '<code>Add</code> marks a new entity as <b>Added</b>. It still only lives in memory.', stack: [{ frame: 'Main', vars: [{ name: 'db', ref: '#ctx' }, { name: 'order', ref: '#7' }] }], heap: [ctx([{ name: 'Order 7', value: 'Modified (Status)' }, { name: 'new Order', value: 'Added' }]), { id: '#7', type: 'Order', fields: [{ name: 'Id', value: '7' }, { name: 'Status', value: 'Shipped' }] }, { id: '#new', type: 'Order', fields: [{ name: 'Id', value: '0 (not yet)' }, { name: 'Total', value: '40' }] }], output: ['SELECT ... FROM Orders WHERE Id = 7'] },
-  { line: 11, badge: 'one transaction', text: '<code>SaveChangesAsync</code> compares, builds the minimal SQL (only the changed column), and runs it <b>in one transaction</b>. The new order gets its database-generated Id.', stack: [{ frame: 'Main', vars: [{ name: 'db', ref: '#ctx' }, { name: 'order', ref: '#7' }] }], heap: [ctx([{ name: 'Order 7', value: 'Unchanged' }, { name: 'Order 12', value: 'Unchanged' }]), { id: '#7', type: 'Order', fields: [{ name: 'Id', value: '7' }, { name: 'Status', value: 'Shipped' }] }, { id: '#new', type: 'Order', fields: [{ name: 'Id', value: '12' }, { name: 'Total', value: '40' }] }], output: ['SELECT ... FROM Orders WHERE Id = 7', 'BEGIN', 'UPDATE Orders SET Status = 2 WHERE Id = 7', 'INSERT INTO Orders (CustomerId, Total) VALUES (3, 40)', 'COMMIT'] }
+  { line: 1, text: '<code>DbContext</code> <b>iş vahididir</b>: verilənlər bazası ilə qısaömürlü sessiyadır və yüklədiyi varlıqları da izləyir.', stack: [{ frame: 'Main', vars: [{ name: 'db', ref: '#ctx' }] }], heap: [ctx([])], output: [] },
+  { line: 5, badge: 'LINQ → SQL', text: 'LINQ sorğusu C#-da <b>icra olunmur</b>. EF ifadəni SQL-ə çevirir və filtrləməni verilənlər bazası edir.', stack: [{ frame: 'Main', vars: [{ name: 'db', ref: '#ctx' }] }], heap: [ctx([])], output: ['SELECT ... FROM Orders WHERE Id = 7'] },
+  { line: 3, badge: 'izlənir: Unchanged', text: 'Sətir <code>Order</code> obyekti kimi qayıdır. Dəyişiklik izləyicisi onun ilkin dəyərlərinin <b>snapshot</b>-ını saxlayır.', stack: [{ frame: 'Main', vars: [{ name: 'db', ref: '#ctx' }, { name: 'order', ref: '#7' }] }], heap: [ctx([{ name: 'Order 7', value: 'Unchanged' }]), { id: '#7', type: 'Order', fields: [{ name: 'Id', value: '7' }, { name: 'Status', value: 'Paid' }] }], output: ['SELECT ... FROM Orders WHERE Id = 7'] },
+  { line: 7, badge: 'izlənir: Modified', text: 'Adi C# obyektinin xassəsini dəyişirik. Verilənlər bazasına hələ heç nə göndərilməyib, amma EF snapshot-dan fərqi görəcək.', stack: [{ frame: 'Main', vars: [{ name: 'db', ref: '#ctx' }, { name: 'order', ref: '#7' }] }], heap: [ctx([{ name: 'Order 7', value: 'Modified (Status)' }]), { id: '#7', type: 'Order', fields: [{ name: 'Id', value: '7' }, { name: 'Status', value: 'Shipped' }] }], output: ['SELECT ... FROM Orders WHERE Id = 7'] },
+  { line: 9, badge: 'izlənir: Added', text: '<code>Add</code> yeni varlığı <b>Added</b> kimi qeyd edir. O, hələ də yalnız yaddaşda yaşayır.', stack: [{ frame: 'Main', vars: [{ name: 'db', ref: '#ctx' }, { name: 'order', ref: '#7' }] }], heap: [ctx([{ name: 'Order 7', value: 'Modified (Status)' }, { name: 'new Order', value: 'Added' }]), { id: '#7', type: 'Order', fields: [{ name: 'Id', value: '7' }, { name: 'Status', value: 'Shipped' }] }, { id: '#new', type: 'Order', fields: [{ name: 'Id', value: '0 (hələ yox)' }, { name: 'Total', value: '40' }] }], output: ['SELECT ... FROM Orders WHERE Id = 7'] },
+  { line: 11, badge: 'bir tranzaksiya', text: '<code>SaveChangesAsync</code> müqayisə edir, minimal SQL qurur (yalnız dəyişən sütun) və onu <b>bir tranzaksiyada</b> işə salır. Yeni sifariş verilənlər bazasının yaratdığı Id-ni alır.', stack: [{ frame: 'Main', vars: [{ name: 'db', ref: '#ctx' }, { name: 'order', ref: '#7' }] }], heap: [ctx([{ name: 'Order 7', value: 'Unchanged' }, { name: 'Order 12', value: 'Unchanged' }]), { id: '#7', type: 'Order', fields: [{ name: 'Id', value: '7' }, { name: 'Status', value: 'Shipped' }] }, { id: '#new', type: 'Order', fields: [{ name: 'Id', value: '12' }, { name: 'Total', value: '40' }] }], output: ['SELECT ... FROM Orders WHERE Id = 7', 'BEGIN', 'UPDATE Orders SET Status = 2 WHERE Id = 7', 'INSERT INTO Orders (CustomerId, Total) VALUES (3, 40)', 'COMMIT'] }
 ]
 
 const quiz = [
-  { q: 'When does <code>db.Orders.Where(o =&gt; o.Total &gt; 100)</code> hit the database?', options: ['Immediately', 'When it is enumerated, e.g. with ToListAsync or foreach', 'At SaveChanges', 'Never'], answer: 1, why: 'Like LINQ in general, EF queries are deferred. They build SQL and run it when you ask for results.' },
-  { q: 'You load 100 orders, then access <code>order.Customer.Name</code> in a loop with lazy loading on. What is the risk?', options: ['None', 'The N+1 problem: 1 query for orders plus 100 more for customers', 'A compile error', 'Data loss'], answer: 1, why: 'Use <code>.Include(o =&gt; o.Customer)</code> or a projection with <code>Select</code> to load everything in one query.' },
-  { q: 'What is <code>AsNoTracking()</code> for?', options: ['Disabling SQL logging', 'Read-only queries: skip change tracking for speed and less memory', 'Preventing deletes', 'Turning off migrations'], answer: 1, why: 'If you won\'t modify the entities, tracking is wasted work.' },
-  { q: 'How should a database schema change reach production?', options: ['Edit tables by hand', 'Through a migration generated from the model and reviewed like code', 'Delete and recreate the database', 'EF does it silently on every run'], answer: 1, why: '<code>dotnet ef migrations add</code> creates a versioned, reviewable script. Apply it with a migration bundle or a generated SQL script.' }
+  { q: '<code>db.Orders.Where(o =&gt; o.Total &gt; 100)</code> verilənlər bazasına nə vaxt müraciət edir?', options: ['Dərhal', 'Gəzildikdə, məsələn, ToListAsync və ya foreach ilə', 'SaveChanges zamanı', 'Heç vaxt'], answer: 1, why: 'Ümumiyyətlə LINQ kimi EF sorğuları da təxirə salınır. Onlar SQL qurur və nəticə istəyəndə onu işə salır.' },
+  { q: '100 sifariş yükləyirsiniz, sonra lazy loading açıq halda döngüdə <code>order.Customer.Name</code>-ə müraciət edirsiniz. Risk nədir?', options: ['Heç biri', 'N+1 problemi: sifarişlər üçün 1 sorğu, üstəlik müştərilər üçün daha 100', 'Kompilyasiya xətası', 'Məlumat itkisi'], answer: 1, why: 'Hər şeyi bir sorğuda yükləmək üçün <code>.Include(o =&gt; o.Customer)</code> və ya <code>Select</code> ilə proyeksiya istifadə edin.' },
+  { q: '<code>AsNoTracking()</code> nə üçündür?', options: ['SQL loqunu söndürmək', 'Yalnız oxunan sorğular: sürət və az yaddaş üçün dəyişiklik izləməsini buraxmaq', 'Silmənin qarşısını almaq', 'Miqrasiyaları söndürmək'], answer: 1, why: 'Varlıqları dəyişməyəcəksinizsə, izləmə boş yerə görülən işdir.' },
+  { q: 'Verilənlər bazası sxemindəki dəyişiklik istehsala necə çatmalıdır?', options: ['Cədvəlləri əl ilə redaktə etmək', 'Modeldən yaradılmış və kod kimi nəzərdən keçirilmiş miqrasiya vasitəsilə', 'Verilənlər bazasını silib yenidən yaratmaq', 'EF bunu hər işə salmada səssizcə edir'], answer: 1, why: '<code>dotnet ef migrations add</code> versiyalanmış, nəzərdən keçirilə bilən skript yaradır. Onu miqrasiya paketi və ya yaradılmış SQL skripti ilə tətbiq edin.' }
 ]
 </script>
 
-<Stepper title="The change tracker at work" :code="code" :steps="steps" />
+<Stepper title="Dəyişiklik izləyicisi işdə" :code="code" :steps="steps" />
 
-## Deep dive
+## Dərinə
 
-### The model and the context
+### Model və kontekst
 
 ```csharp
 public class Order
 {
-    public int Id { get; set; }                       // primary key by convention
-    public int CustomerId { get; set; }               // foreign key
-    public Customer Customer { get; set; } = null!;   // navigation property
+    public int Id { get; set; }                       // qaydaya görə əsas açar
+    public int CustomerId { get; set; }               // xarici açar
+    public Customer Customer { get; set; } = null!;   // naviqasiya xassəsi
     public decimal Total { get; set; }
     public OrderStatus Status { get; set; }
     public List<OrderLine> Lines { get; set; } = [];
@@ -83,12 +83,12 @@ builder.Services.AddDbContext<ShopContext>(o =>
     o.UseSqlServer(builder.Configuration.GetConnectionString("Shop")));
 ```
 
-`AddDbContext` registers the context as **scoped**: one per request.
+`AddDbContext` konteksti **scoped** kimi qeydiyyatdan keçirir: hər sorğuya bir.
 
-### Querying well
+### Yaxşı sorğu yazmaq
 
 ```csharp
-// Load related data in the same query
+// Əlaqəli məlumatı eyni sorğuda yüklə
 var orders = await db.Orders
     .Include(o => o.Customer)
     .Where(o => o.Status == OrderStatus.Paid)
@@ -97,29 +97,29 @@ var orders = await db.Orders
     .AsNoTracking()
     .ToListAsync(ct);
 
-// Better: project only what you need (no tracking, smaller SQL)
+// Daha yaxşı: yalnız lazım olanı proyeksiya et (izləmə yoxdur, SQL kiçikdir)
 var summaries = await db.Orders
     .Where(o => o.Total > 100)
     .Select(o => new OrderSummary(o.Id, o.Customer.Name, o.Total))
     .ToListAsync(ct);
 ```
 
-Everything before `ToListAsync` becomes SQL. If EF can't translate something (a call to your own C# method, for example), it throws instead of silently loading the whole table.
+`ToListAsync`-dən əvvəlki hər şey SQL-ə çevrilir. EF nəyisə çevirə bilmirsə (məsələn, öz C# metodunuzun çağırışı), bütün cədvəli səssizcə yükləmək əvəzinə istisna atır.
 
-### Migrations
+### Miqrasiyalar
 
 ```bash
 dotnet tool install --global dotnet-ef
-dotnet ef migrations add AddOrderStatus      # generates C# describing the schema change
-dotnet ef database update                    # applies pending migrations (dev)
-dotnet ef migrations script --idempotent     # SQL script for production review
+dotnet ef migrations add AddOrderStatus      # sxem dəyişikliyini təsvir edən C# yaradır
+dotnet ef database update                    # gözləyən miqrasiyaları tətbiq edir (dev)
+dotnet ef migrations script --idempotent     # istehsalda nəzərdən keçirmək üçün SQL skripti
 ```
 
-Migrations are code: commit them, review them, and never edit one that has already run in production.
+Miqrasiyalar koddur: onları commit edin, nəzərdən keçirin və istehsalda artıq işləmiş miqrasiyanı heç vaxt redaktə etməyin.
 
-### Bulk operations
+### Toplu əməliyyatlar
 
-For large updates, skip loading entities entirely:
+Böyük yeniləmələr üçün varlıqları yükləməyi tamamilə buraxın:
 
 ```csharp
 await db.Orders
@@ -131,7 +131,7 @@ await db.Products
     .ExecuteUpdateAsync(s => s.SetProperty(p => p.Price, p => p.Price * 0.9m), ct);
 ```
 
-### Raw SQL, safely
+### Təhlükəsiz xam SQL
 
 ```csharp
 var list = await db.Orders
@@ -139,16 +139,16 @@ var list = await db.Orders
     .ToListAsync();
 ```
 
-`FromSql` with an interpolated string turns `{customerId}` into a **SQL parameter**, so it's safe from SQL injection. Never build SQL by concatenating strings.
+İnterpolyasiya olunmuş sətirlə `FromSql` `{customerId}`-ni **SQL parametrinə** çevirir, ona görə SQL inyeksiyasından qorunur. SQL-i heç vaxt sətirləri birləşdirərək qurmayın.
 
-## Common mistakes
+## Tipik səhvlər
 
-- **N+1 queries.** Watch the logged SQL. Use `Include` or `Select` projections.
-- **Long-lived or shared `DbContext`.** It isn't thread-safe and its tracker grows forever. Use one per unit of work.
-- **Loading whole entities to show three columns.** Project with `Select`.
-- **Calling `ToList()` too early.** `db.Orders.ToList().Where(...)` downloads the whole table and filters in memory.
-- **Forgetting `await` / `CancellationToken`**, or using sync methods (`ToList`, `SaveChanges`) in web apps.
+- **N+1 sorğuları.** Loqa yazılan SQL-ə baxın. `Include` və ya `Select` proyeksiyalarından istifadə edin.
+- **Uzunömürlü və ya paylaşılan `DbContext`.** O, axın üçün təhlükəsiz deyil və izləyicisi daim böyüyür. Hər iş vahidi üçün bir dənə istifadə edin.
+- **Üç sütun göstərmək üçün bütöv varlıqları yükləmək.** `Select` ilə proyeksiya edin.
+- **`ToList()`-i çox tez çağırmaq.** `db.Orders.ToList().Where(...)` bütün cədvəli yükləyir və yaddaşda filtrləyir.
+- **`await` / `CancellationToken`-i unutmaq** və ya veb tətbiqlərdə sinxron metodlardan (`ToList`, `SaveChanges`) istifadə etmək.
 
 <Quiz :questions="quiz" />
 
-**Next:** [Unit testing with xUnit →](/testing/unit-testing)
+**Növbəti:** [Modul testi: .NET platforması →](/quiz/platform)

@@ -1,63 +1,63 @@
-# Debugging & diagnostics
+# Sazlama və diaqnostika
 
 <div class="tldr">
-<b>In one sentence</b> Debugging is a <b>method, not luck</b>: reproduce the problem, read the evidence (stack traces, logs, the debugger), form a hypothesis, test it, and only then change the code. In production, metrics, traces and dumps take the debugger's place.
+<b>Bir cümlədə</b> Sazlama (debugging) <b>şans yox, metoddur</b>: problemi təkrarlayın, sübutları oxuyun (stek izləri, loqlar, debugger), fərziyyə qurun, onu yoxlayın və yalnız bundan sonra kodu dəyişin. İstehsalda debugger-in yerini metrikalar, izlər (traces) və dump-lar tutur.
 </div>
 
-Every developer spends a large part of their time finding out why something doesn't work. The fastest debuggers aren't the ones who guess best. They have a **process** and know their tools: breakpoints, the call stack window, stack traces, and the `dotnet` diagnostic tools for problems that only happen in production.
+Hər proqramçı vaxtının böyük hissəsini nəyinsə niyə işləmədiyini tapmağa sərf edir. Ən sürətli sazlayanlar ən yaxşı təxmin edənlər deyil. Onların **prosesi** var və alətlərini tanıyırlar: breakpoint-lər, çağırış steki pəncərəsi, stek izləri və yalnız istehsalda baş verən problemlər üçün `dotnet` diaqnostika alətləri.
 
-## Real-life analogy
+## Həyatdan bənzətmə
 
 <div class="analogy">
 
-Debugging is **detective work**. A good detective doesn't arrest the first suspect who looks guilty. They **secure the scene** (reproduce the bug), **collect evidence** (logs, the stack trace, variable values), form a **theory**, and look for proof that confirms or rules it out. The debugger is the detective's ability to **freeze time** and walk around the crime scene.
+Sazlama **detektiv işidir**. Yaxşı detektiv günahkar görünən ilk şübhəlini həbs etmir. O, **hadisə yerini qoruyur** (səhvi təkrarlayır), **sübut toplayır** (loqlar, stek izi, dəyişən dəyərləri), **nəzəriyyə** qurur və onu təsdiqləyən və ya rədd edən sübut axtarır. Debugger detektivin **zamanı dondurmaq** və hadisə yerində gəzmək bacarığıdır.
 
 </div>
 
-## Watch it: the debugging loop
+## İzlə: sazlama dövrəsi
 
 <script setup>
 const stages = [
-  { title: 'Reproduce', text: 'Find reliable steps that trigger the bug. If you can\'t reproduce it, you can\'t prove you fixed it. Turn the steps into a <b>failing test</b> if you can.', sample: 'POST /orders with an empty cart → 500\n(happens every time)' },
-  { title: 'Read the evidence', text: 'Read the <b>whole</b> exception: type, message, and the stack trace from the top. The top frame in <b>your</b> code is usually where to look.', sample: 'System.InvalidOperationException: Sequence contains no elements\n   at System.Linq.Enumerable.First[T](...)\n   at Shop.Orders.OrderService.CalculateTotal(Cart cart) in OrderService.cs:line 42' },
-  { title: 'Hypothesis', text: 'Make a specific, testable guess. "Line 42 calls <code>First()</code> on an empty list of items."', sample: 'var cheapest = cart.Items.OrderBy(i => i.Price).First();' },
-  { title: 'Test it', text: 'Set a breakpoint on line 42, reproduce, and inspect <code>cart.Items</code> in the debugger. Count = 0. Hypothesis confirmed.', sample: 'cart.Items   Count = 0' },
-  { title: 'Fix and prove', text: 'Fix the cause, not the symptom, then run the failing test (now green) and the whole suite.', sample: 'if (cart.Items.Count == 0)\n    return Results.BadRequest("Cart is empty");' }
+  { title: 'Təkrarla', text: 'Səhvi işə salan etibarlı addımlar tapın. Onu təkrarlaya bilmirsinizsə, düzəltdiyinizi sübut edə bilməzsiniz. Mümkünsə, addımları <b>uğursuz testə</b> çevirin.', sample: 'Boş səbətlə POST /orders → 500\n(hər dəfə baş verir)' },
+  { title: 'Sübutu oxu', text: 'İstisnanı <b>tam</b> oxuyun: tip, mesaj və yuxarıdan başlayaraq stek izi. <b>Sizin</b> kodunuzdakı ən yuxarı çərçivə adətən baxılmalı yerdir.', sample: 'System.InvalidOperationException: Sequence contains no elements\n   at System.Linq.Enumerable.First[T](...)\n   at Shop.Orders.OrderService.CalculateTotal(Cart cart) in OrderService.cs:line 42' },
+  { title: 'Fərziyyə', text: 'Konkret, yoxlana bilən təxmin edin. "42-ci sətir boş elementlər siyahısında <code>First()</code> çağırır."', sample: 'var cheapest = cart.Items.OrderBy(i => i.Price).First();' },
+  { title: 'Yoxla', text: '42-ci sətirdə breakpoint qoyun, səhvi təkrarlayın və debugger-də <code>cart.Items</code>-ə baxın. Count = 0. Fərziyyə təsdiqləndi.', sample: 'cart.Items   Count = 0' },
+  { title: 'Düzəlt və sübut et', text: 'Simptomu yox, səbəbi düzəldin, sonra uğursuz testi (indi yaşıl) və bütün test dəstini işə salın.', sample: 'if (cart.Items.Count == 0)\n    return Results.BadRequest("Cart is empty");' }
 ]
 
 const quiz = [
-  { q: 'In a stack trace, which line usually points to the problem first?', options: ['The last line', 'The top-most line that is in your own code', 'Any line from System.Linq', 'The line count'], answer: 1, why: 'The top shows where the exception was thrown. Framework frames above your code tell you which call failed, and your frame tells you why it was called that way.' },
-  { q: 'What does a <b>conditional breakpoint</b> do?', options: ['Breaks only when an expression is true, e.g. <code>order.Id == 42</code>', 'Breaks on every line', 'Breaks only in Release builds', 'Deletes itself'], answer: 0, why: 'Ideal for loops with thousands of iterations where only one item misbehaves.' },
-  { q: 'An app in production slowly uses more and more memory. Which tool helps most?', options: ['A breakpoint', '<code>dotnet-counters</code> to watch the heap, then <code>dotnet-gcdump</code> to see what is holding memory', 'Console.WriteLine', 'Restarting it daily'], answer: 1, why: 'Counters confirm the trend; a GC dump shows which types and references keep objects alive.' },
-  { q: 'Step Over (F10) vs Step Into (F11)?', options: ['Same thing', 'Over runs the whole call on the line; Into enters the called method', 'Into skips the line', 'Over restarts the program'], answer: 1, why: 'Step Into when you suspect the called method, Step Over when you trust it.' }
+  { q: 'Stek izində adətən problemə ilk hansı sətir işarə edir?', options: ['Sonuncu sətir', 'Sizin öz kodunuzda olan ən yuxarı sətir', 'System.Linq-dən istənilən sətir', 'Sətirlərin sayı'], answer: 1, why: 'Yuxarı hissə istisnanın harada atıldığını göstərir. Kodunuzdan yuxarıdakı framework çərçivələri hansı çağırışın uğursuz olduğunu, sizin çərçivəniz isə onun niyə belə çağırıldığını deyir.' },
+  { q: '<b>Şərtli breakpoint</b> nə edir?', options: ['Yalnız ifadə doğru olanda dayanır, məsələn, <code>order.Id == 42</code>', 'Hər sətirdə dayanır', 'Yalnız Release qurulmasında dayanır', 'Özünü silir'], answer: 0, why: 'Yalnız bir elementin səhv davrandığı minlərlə dövrəli döngülər üçün idealdır.' },
+  { q: 'İstehsaldakı tətbiq getdikcə daha çox yaddaş istifadə edir. Ən çox hansı alət kömək edir?', options: ['Breakpoint', 'Heap-ə baxmaq üçün <code>dotnet-counters</code>, sonra yaddaşı nəyin saxladığını görmək üçün <code>dotnet-gcdump</code>', 'Console.WriteLine', 'Onu hər gün yenidən başlatmaq'], answer: 1, why: 'Sayğaclar tendensiyanı təsdiqləyir; GC dump isə obyektləri hansı tiplərin və istinadların yaşatdığını göstərir.' },
+  { q: 'Step Over (F10) və Step Into (F11)?', options: ['Eyni şeydir', 'Over sətirdəki bütün çağırışı icra edir; Into çağırılan metoda daxil olur', 'Into sətri buraxır', 'Over proqramı yenidən başladır'], answer: 1, why: 'Çağırılan metoddan şübhələnəndə Step Into, ona etibar edəndə Step Over edin.' }
 ]
 </script>
 
-<FlowAnim title="Debugging is a loop, not a guess" :stages="stages" />
+<FlowAnim title="Sazlama təxmin yox, dövrədir" :stages="stages" />
 
-## Deep dive
+## Dərinə
 
-### Debugger essentials
+### Debugger-in əsasları
 
-| Action | VS / Rider / VS Code | Use it to |
+| Əməliyyat | VS / Rider / VS Code | Nə üçün |
 |---|---|---|
-| Breakpoint | F9 | pause at a line |
-| Continue | F5 | run to the next breakpoint |
-| Step Over | F10 | run the current line |
-| Step Into | F11 | go into the method being called |
-| Step Out | Shift+F11 | finish the current method and return |
-| Locals / Watch | window | see and evaluate variables |
-| Call Stack | window | see **how** you got here; click a frame to inspect it |
-| Immediate | window | run expressions while paused |
+| Breakpoint | F9 | sətirdə dayanmaq |
+| Continue | F5 | növbəti breakpoint-ə qədər işə salmaq |
+| Step Over | F10 | cari sətri icra etmək |
+| Step Into | F11 | çağırılan metoda daxil olmaq |
+| Step Out | Shift+F11 | cari metodu bitirib qayıtmaq |
+| Locals / Watch | pəncərə | dəyişənlərə baxmaq və hesablamaq |
+| Call Stack | pəncərə | bura **necə** gəldiyinizi görmək; çərçivəyə klikləyib baxmaq |
+| Immediate | pəncərə | dayanmış halda ifadələri işə salmaq |
 
-More powerful breakpoints:
+Daha güclü breakpoint-lər:
 
-- **Conditional:** `order.Total < 0`
-- **Hit count:** break on the 500th time
-- **Tracepoint / logpoint:** print a message without stopping, like a `Console.WriteLine` you don't have to remove
-- **Exception settings:** break when an exception is **thrown**, before any `catch` swallows it
+- **Şərtli:** `order.Total < 0`
+- **Keçid sayı:** 500-cü dəfə dayan
+- **Tracepoint / logpoint:** dayanmadan mesaj çap et, silməli olmadığınız `Console.WriteLine` kimi
+- **İstisna parametrləri:** istisna **atılanda**, hər hansı `catch` onu udmazdan əvvəl dayan
 
-### Reading an exception properly
+### İstisnanı düzgün oxumaq
 
 ```text
 System.NullReferenceException: Object reference not set to an instance of an object.
@@ -66,55 +66,55 @@ System.NullReferenceException: Object reference not set to an instance of an obj
    at Shop.Api.InvoiceEndpoints.<>c.<Map>b__0_0(...) in InvoiceEndpoints.cs:line 14
 ```
 
-1. **Type:** a null was dereferenced.
-2. **Top frame:** `InvoiceBuilder.cs`, line 18.
-3. **Read upward to find the path:** endpoint → `Build` → `AddCustomer`.
-4. Check `InnerException` too. The real cause is often wrapped one level down.
+1. **Tip:** null-a müraciət olunub.
+2. **Ən yuxarı çərçivə:** `InvoiceBuilder.cs`, 18-ci sətir.
+3. **Yolu tapmaq üçün aşağıdan yuxarı oxuyun:** endpoint → `Build` → `AddCustomer`.
+4. `InnerException`-a da baxın. Əsl səbəb çox vaxt bir səviyyə aşağıda bükülüb.
 
-### Diagnostics without a debugger
+### Debugger-siz diaqnostika
 
-In production you can't pause the process. Use the `dotnet` diagnostic tools instead:
+İstehsalda prosesi dayandıra bilməzsiniz. Bunun əvəzinə `dotnet` diaqnostika alətlərindən istifadə edin:
 
 ```bash
 dotnet tool install -g dotnet-counters dotnet-trace dotnet-dump dotnet-gcdump
 
-dotnet-counters monitor -n Shop.Api      # live CPU, GC, heap size, exceptions/sec, thread pool
-dotnet-trace collect -n Shop.Api         # CPU profile: where is the time going?
-dotnet-gcdump collect -n Shop.Api        # what is on the heap (memory leaks)
-dotnet-dump collect -n Shop.Api          # full snapshot to analyse later (hangs, deadlocks)
-dotnet-dump analyze core_123             # then: clrstack, dumpheap -stat, gcroot
+dotnet-counters monitor -n Shop.Api      # canlı CPU, GC, heap ölçüsü, istisnalar/san, axın hovuzu
+dotnet-trace collect -n Shop.Api         # CPU profili: vaxt hara gedir?
+dotnet-gcdump collect -n Shop.Api        # heap-də nə var (yaddaş sızmaları)
+dotnet-dump collect -n Shop.Api          # sonra təhlil etmək üçün tam snapshot (donmalar, deadlock-lar)
+dotnet-dump analyze core_123             # sonra: clrstack, dumpheap -stat, gcroot
 ```
 
-| Symptom | Start with |
+| Simptom | Nədən başlamalı |
 |---|---|
-| High CPU | `dotnet-trace`, then a flame graph |
-| Memory keeps growing | `dotnet-counters`, then `dotnet-gcdump` |
-| App hangs / requests stuck | `dotnet-dump` and `clrstack -all` (look for `.Result` and `lock`) |
-| Slow requests | distributed tracing (OpenTelemetry) |
+| Yüksək CPU | `dotnet-trace`, sonra flame graph |
+| Yaddaş artmağa davam edir | `dotnet-counters`, sonra `dotnet-gcdump` |
+| Tətbiq donur / sorğular ilişib | `dotnet-dump` və `clrstack -all` (`.Result` və `lock` axtarın) |
+| Yavaş sorğular | paylanmış izləmə (OpenTelemetry) |
 
-### Observability: logs, metrics, traces
+### Müşahidə oluna bilənlik: loqlar, metrikalar, izlər
 
-- **Logs:** what happened (see [Configuration, logging & options](/platform/configuration-and-logging)).
-- **Metrics:** numbers over time: requests/sec, error rate, latency, GC pauses.
-- **Traces:** one request's journey across services, with timings for each step.
+- **Loqlar:** nə baş verdi (bax: [Konfiqurasiya, loq və seçimlər](/platform/configuration-and-logging)).
+- **Metrikalar:** zamanla dəyişən ədədlər: sorğu/san, xəta faizi, gecikmə, GC fasilələri.
+- **İzlər:** bir sorğunun hər addımın vaxtı ilə servislər arasında səyahəti.
 
-**OpenTelemetry** collects all three in a standard format, and you can view them in dashboards such as Grafana, Jaeger, Application Insights or the .NET Aspire dashboard.
+**OpenTelemetry** üçünü də standart formatda toplayır və onlara Grafana, Jaeger, Application Insights və ya .NET Aspire paneli kimi dashboard-larda baxa bilərsiniz.
 
-### Habits that prevent debugging
+### Sazlamanın qarşısını alan vərdişlər
 
-- Turn on **nullable reference types** and treat warnings as errors.
-- **Validate inputs** at boundaries and fail fast with clear messages.
-- Log with **context** (IDs, not just "error").
-- Write a **regression test** for every bug you fix, so it can never come back unnoticed.
+- **Null ola bilən istinad tiplərini** açın və xəbərdarlıqlara xəta kimi yanaşın.
+- Sərhədlərdə **girişləri yoxlayın** və aydın mesajlarla tez uğursuz olun.
+- **Kontekstlə** loq yazın (sadəcə "error" yox, ID-lər).
+- Düzəltdiyiniz hər səhv üçün **reqressiya testi** yazın ki, o, heç vaxt xəbərsiz geri qayıtmasın.
 
-## Common mistakes
+## Tipik səhvlər
 
-- **Changing code at random until it works.** You might hide the bug instead of fixing it.
-- **Reading only the exception message**, not the stack trace and inner exception.
-- **Debugging Release builds** without knowing that the optimiser has removed or reordered variables.
-- **Leaving debug `Console.WriteLine`s** in committed code. Use logging or tracepoints.
-- **"It works on my machine."** Compare configuration, data and versions between environments first.
+- **İşləyənə qədər kodu təsadüfi dəyişmək.** Səhvi düzəltmək əvəzinə gizlədə bilərsiniz.
+- Stek izini və daxili istisnanı yox, **yalnız istisna mesajını oxumaq**.
+- Optimallaşdırıcının dəyişənləri sildiyini və ya yerini dəyişdiyini bilmədən **Release qurulmalarını sazlamaq**.
+- Commit olunan kodda **sazlama üçün `Console.WriteLine`-lar qoymaq**. Loq və ya tracepoint-lərdən istifadə edin.
+- **"Mənim kompüterimdə işləyir."** Əvvəlcə mühitlər arasında konfiqurasiyanı, məlumatı və versiyaları müqayisə edin.
 
 <Quiz :questions="quiz" />
 
-**Next:** [Boxing & allocations →](/memory/boxing)
+**Növbəti:** [Modul testi: Test və keyfiyyət →](/quiz/testing)

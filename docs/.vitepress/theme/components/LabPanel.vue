@@ -4,7 +4,7 @@ import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue'
 import { withBase } from 'vitepress'
 import { t, useLang } from '../i18n'
 
-const { lang } = useLang()
+const { lang, href } = useLang()
 
 const scenes = {
   memory: {
@@ -103,7 +103,7 @@ const shown = (x) => phase.value >= x.at && (x.until === undefined || phase.valu
         <button v-for="k in keys" :key="k" role="tab" :aria-selected="current === k" :class="{ on: current === k }" @click="current = k">{{ scenes[k].tab[lang] }}</button>
       </div>
       <Transition name="fade" mode="out-in"><p class="blurb" :key="current">{{ scene.blurb[lang] }}</p></Transition>
-      <a class="k-link" :href="withBase(scene.link)">{{ t[lang].lab.open }} <span aria-hidden="true">→</span></a>
+      <a class="k-link" :href="href(scene.link)">{{ t[lang].lab.open }} <span aria-hidden="true">→</span></a>
     </div>
 
     <div class="k-panel lab-panel">

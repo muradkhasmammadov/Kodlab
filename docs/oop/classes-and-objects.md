@@ -1,22 +1,22 @@
-# Classes & objects
+# Siniflər və obyektlər
 
 <div class="tldr">
-<b>In one sentence</b> A <b>class</b> is a blueprint that describes what data a thing has and what it can do; an <b>object</b> is one real thing built from that blueprint with <code>new</code>, living on the heap.
+<b>Bir cümlədə</b> <b>Sinif</b> bir şeyin hansı məlumata malik olduğunu və nə edə bildiyini təsvir edən layihədir; <b>obyekt</b> isə həmin layihədən <code>new</code> ilə qurulmuş, heap-də yaşayan konkret bir şeydir.
 </div>
 
-So far our programs have used built-in types like `int` and `string`. Real programs talk about **customers, orders, invoices, players**. Classes let you create your own types that bundle **data** (fields and properties) with **behavior** (methods).
+İndiyə qədər proqramlarımız `int` və `string` kimi daxili tiplərdən istifadə edirdi. Real proqramlar isə **müştərilər, sifarişlər, hesab-fakturalar, oyunçular** haqqında danışır. Siniflər **məlumatı** (sahələr və xassələr) **davranışla** (metodlar) birləşdirən öz tiplərinizi yaratmağa imkan verir.
 
-## Real-life analogy
+## Həyatdan bənzətmə
 
 <div class="analogy">
 
-A class is the **architect's plan** for a house: it says there are 3 rooms, a door and a colour. You can't live in a plan. An object is an **actual house** built from it. One plan can produce a whole street of houses, each with its own colour and its own furniture, but all with the same layout.
+Sinif evin **memarlıq planıdır**: orada 3 otaq, bir qapı və bir rəng olduğu yazılıb. Planın içində yaşamaq olmur. Obyekt isə plana əsasən tikilmiş **real evdir**. Bir plandan bütöv bir küçə ev tikmək olar: hər birinin öz rəngi, öz mebeli var, amma planlaşdırma eynidir.
 
-`new` is the **construction crew**, and the **constructor** is the checklist they follow on the first day.
+`new` **tikinti briqadasıdır**, **konstruktor** isə onların ilk gün əməl etdiyi yoxlama siyahısıdır.
 
 </div>
 
-## Watch it: building two objects
+## İzlə: iki obyekt qurmaq
 
 <script setup>
 const code = `class Dog
@@ -41,59 +41,59 @@ Console.WriteLine($"{rex.Name} {rex.Age}, {luna.Name} {luna.Age}");`
 const rex = (age) => ({ id: '#1', type: 'Dog', fields: [{ name: 'Name', value: '"Rex"' }, { name: 'Age', value: age }] })
 const luna = { id: '#2', type: 'Dog', fields: [{ name: 'Name', value: '"Luna"' }, { name: 'Age', value: '1' }] }
 const steps = [
-  { line: 1, text: 'The <code>class</code> is just a <b>description</b>. Nothing exists in memory yet: no Dog has been built.', stack: [{ frame: 'Main', vars: [] }], heap: [], output: [] },
-  { line: 15, badge: 'new', text: '<code>new Dog("Rex", 3)</code> reserves room on the <b>heap</b> for one Dog (fields start at their defaults: <code>null</code> and <code>0</code>), then runs the <b>constructor</b>.', stack: [{ frame: 'Main', vars: [] }, { frame: 'Dog', vars: [{ name: 'this', ref: '#1' }, { name: 'name', value: '"Rex"' }, { name: 'age', value: '3' }] }], heap: [{ id: '#1', type: 'Dog', fields: [{ name: 'Name', value: 'null' }, { name: 'Age', value: '0' }] }], output: [] },
-  { line: 9, text: 'The constructor copies its parameters into the object\'s fields. <code>this</code> is the hidden parameter meaning "the object being built".', stack: [{ frame: 'Main', vars: [] }, { frame: 'Dog', vars: [{ name: 'this', ref: '#1' }, { name: 'name', value: '"Rex"' }, { name: 'age', value: '3' }] }], heap: [rex('3')], output: [] },
-  { line: 15, text: 'The constructor returns and <code>rex</code> receives a <b>reference</b> to the finished object.', stack: [{ frame: 'Main', vars: [{ name: 'rex', type: 'Dog', ref: '#1' }] }], heap: [rex('3')], output: [] },
-  { line: 16, text: 'Same blueprint, <b>second object</b>. Luna has her <b>own</b> Name and Age fields.', stack: [{ frame: 'Main', vars: [{ name: 'rex', type: 'Dog', ref: '#1' }, { name: 'luna', type: 'Dog', ref: '#2' }] }], heap: [rex('3'), luna], output: [] },
-  { line: 12, badge: 'method', text: '<code>rex.Birthday()</code> runs the method <b>on Rex</b>: inside it, <code>this</code> is #1, so only Rex\'s Age changes.', stack: [{ frame: 'Main', vars: [{ name: 'rex', type: 'Dog', ref: '#1' }, { name: 'luna', type: 'Dog', ref: '#2' }] }, { frame: 'Birthday', vars: [{ name: 'this', ref: '#1' }] }], heap: [rex('4'), luna], output: [] },
-  { line: 18, text: 'Rex is 4, Luna is still 1. Each object keeps its own state.', stack: [{ frame: 'Main', vars: [{ name: 'rex', type: 'Dog', ref: '#1' }, { name: 'luna', type: 'Dog', ref: '#2' }] }], heap: [rex('4'), luna], output: ['Rex 4, Luna 1'] }
+  { line: 1, text: '<code>class</code> sadəcə <b>təsvirdir</b>. Yaddaşda hələ heç nə yoxdur: heç bir Dog qurulmayıb.', stack: [{ frame: 'Main', vars: [] }], heap: [], output: [] },
+  { line: 15, badge: 'new', text: '<code>new Dog("Rex", 3)</code> <b>heap</b>-də bir Dog üçün yer ayırır (sahələr standart dəyərlərlə başlayır: <code>null</code> və <code>0</code>), sonra <b>konstruktoru</b> işə salır.', stack: [{ frame: 'Main', vars: [] }, { frame: 'Dog', vars: [{ name: 'this', ref: '#1' }, { name: 'name', value: '"Rex"' }, { name: 'age', value: '3' }] }], heap: [{ id: '#1', type: 'Dog', fields: [{ name: 'Name', value: 'null' }, { name: 'Age', value: '0' }] }], output: [] },
+  { line: 9, text: 'Konstruktor parametrlərini obyektin sahələrinə kopyalayır. <code>this</code> "qurulan obyekt" mənasını verən gizli parametrdir.', stack: [{ frame: 'Main', vars: [] }, { frame: 'Dog', vars: [{ name: 'this', ref: '#1' }, { name: 'name', value: '"Rex"' }, { name: 'age', value: '3' }] }], heap: [rex('3')], output: [] },
+  { line: 15, text: 'Konstruktor qayıdır və <code>rex</code> hazır obyektə <b>istinad</b> alır.', stack: [{ frame: 'Main', vars: [{ name: 'rex', type: 'Dog', ref: '#1' }] }], heap: [rex('3')], output: [] },
+  { line: 16, text: 'Eyni layihə, <b>ikinci obyekt</b>. Luna-nın <b>öz</b> Name və Age sahələri var.', stack: [{ frame: 'Main', vars: [{ name: 'rex', type: 'Dog', ref: '#1' }, { name: 'luna', type: 'Dog', ref: '#2' }] }], heap: [rex('3'), luna], output: [] },
+  { line: 12, badge: 'metod', text: '<code>rex.Birthday()</code> metodu <b>Rex üzərində</b> işə salır: içəridə <code>this</code> #1-dir, ona görə yalnız Rex-in Age-i dəyişir.', stack: [{ frame: 'Main', vars: [{ name: 'rex', type: 'Dog', ref: '#1' }, { name: 'luna', type: 'Dog', ref: '#2' }] }, { frame: 'Birthday', vars: [{ name: 'this', ref: '#1' }] }], heap: [rex('4'), luna], output: [] },
+  { line: 18, text: 'Rex 4, Luna isə hələ 1 yaşındadır. Hər obyekt öz vəziyyətini saxlayır.', stack: [{ frame: 'Main', vars: [{ name: 'rex', type: 'Dog', ref: '#1' }, { name: 'luna', type: 'Dog', ref: '#2' }] }], heap: [rex('4'), luna], output: ['Rex 4, Luna 1'] }
 ]
 
 const quiz = [
-  { q: 'What does <code>new</code> do?', options: ['Declares a class', 'Allocates an object and runs its constructor', 'Copies an existing object', 'Creates a variable on the stack'], answer: 1, why: '<code>new</code> reserves memory for the object on the heap, runs the constructor, and gives you a reference to it.' },
-  { q: 'Inside an instance method, what is <code>this</code>?', options: ['The class', 'The object the method was called on', 'The previous object created', 'The calling method'], answer: 1, why: '<code>rex.Birthday()</code> passes rex as <code>this</code>, so the method works on that particular object.' },
-  { q: 'You write a constructor <code>Dog(string name)</code>. Can you still call <code>new Dog()</code>?', options: ['Yes, always', 'No: the default constructor disappears once you write any constructor', 'Only with <code>static</code>', 'Only in a struct'], answer: 1, why: 'C# only generates the parameterless constructor when you write none. Add one yourself if you need both.' },
-  { q: '<code>Dog d;</code> (a field, not assigned) then <code>d.Bark();</code> What happens?', options: ['A default Dog barks', 'Compile error', '<code>NullReferenceException</code>', 'Nothing'], answer: 2, why: 'A class-typed field defaults to <code>null</code>, meaning "no object". Calling a method on it throws. (For a local variable the compiler would refuse instead.)' }
+  { q: '<code>new</code> nə edir?', options: ['Sinif elan edir', 'Obyekt ayırır və konstruktorunu işə salır', 'Mövcud obyekti kopyalayır', 'Stekdə dəyişən yaradır'], answer: 1, why: '<code>new</code> obyekt üçün heap-də yaddaş ayırır, konstruktoru işə salır və sizə ona istinad verir.' },
+  { q: 'Nümunə metodunun içində <code>this</code> nədir?', options: ['Sinif', 'Metodun çağırıldığı obyekt', 'Əvvəlki yaradılmış obyekt', 'Çağıran metod'], answer: 1, why: '<code>rex.Birthday()</code> rex-i <code>this</code> kimi ötürür, ona görə metod məhz həmin obyektlə işləyir.' },
+  { q: '<code>Dog(string name)</code> konstruktoru yazırsınız. Hələ də <code>new Dog()</code> çağıra bilərsinizmi?', options: ['Bəli, həmişə', 'Xeyr: istənilən konstruktor yazan kimi standart konstruktor yox olur', 'Yalnız <code>static</code> ilə', 'Yalnız struct-da'], answer: 1, why: 'C# parametrsiz konstruktoru yalnız siz heç bir konstruktor yazmayanda yaradır. Hər ikisi lazımdırsa, onu özünüz əlavə edin.' },
+  { q: '<code>Dog d;</code> (sahə, təyin olunmayıb), sonra <code>d.Bark();</code> Nə baş verir?', options: ['Standart Dog hürür', 'Kompilyasiya xətası', '<code>NullReferenceException</code>', 'Heç nə'], answer: 2, why: 'Sinif tipli sahə standart olaraq <code>null</code>-dur, yəni "obyekt yoxdur". Onun üzərində metod çağırmaq istisna atır. (Lokal dəyişən olsaydı, kompilyator buna yol verməzdi.)' }
 ]
 </script>
 
-<Stepper title="One class, two objects" :code="code" :steps="steps" />
+<Stepper title="Bir sinif, iki obyekt" :code="code" :steps="steps" />
 
-## Deep dive
+## Dərinə
 
-### The members of a class
+### Sinfin üzvləri
 
 ```csharp
 public class BankAccount
 {
-    // field: raw data, usually private
+    // sahə: xam məlumat, adətən private
     private decimal _balance;
 
-    // property: controlled access to data
+    // xassə: məlumata nəzarətli giriş
     public string Owner { get; }
 
-    // constructor: runs once, when the object is created
+    // konstruktor: obyekt yaradılanda bir dəfə işləyir
     public BankAccount(string owner) => Owner = owner;
 
-    // method: behavior
+    // metod: davranış
     public void Deposit(decimal amount) => _balance += amount;
 
-    // static member: belongs to the class itself, not to any one object
+    // statik üzv: hər hansı obyektə yox, sinfin özünə aiddir
     public static int Created;
 }
 ```
 
-### Constructors
+### Konstruktorlar
 
-- A constructor has the **same name as the class** and **no return type**.
-- You can have several (overloading), and one can call another with `: this(...)`:
+- Konstruktorun adı **sinfin adı ilə eynidir** və onun **qaytarılan tipi yoxdur**.
+- Bir neçəsi ola bilər (yükləmə), biri digərini `: this(...)` ilə çağıra bilər:
 
 ```csharp
-public Dog(string name) : this(name, 0) { }   // reuse the main constructor
+public Dog(string name) : this(name, 0) { }   // əsas konstruktoru təkrar istifadə et
 ```
 
-- **Primary constructors** (C# 12) put the parameters right on the class:
+- **Əsas konstruktorlar** (C# 12) parametrləri birbaşa sinfin üzərinə yazır:
 
 ```csharp
 public class Dog(string name, int age)
@@ -103,39 +103,39 @@ public class Dog(string name, int age)
 }
 ```
 
-### Object initializers
+### Obyekt inisializatorları
 
-When a type has settable properties, you can set them right after construction:
+Tipin təyin oluna bilən xassələri varsa, onları qurulmadan dərhal sonra təyin edə bilərsiniz:
 
 ```csharp
 var p = new Person { Name = "Ada", Age = 36 };
-var q = new Person();        // target-typed: Person q = new();
+var q = new Person();        // hədəf tipli: Person q = new();
 ```
 
-### Identity vs equality
+### Kimlik və bərabərlik
 
-Two objects with identical data are still **two different objects**:
+Eyni məlumatlı iki obyekt yenə də **iki ayrı obyektdir**:
 
 ```csharp
 var a = new Dog("Rex", 3);
 var b = new Dog("Rex", 3);
-Console.WriteLine(a == b);   // False: two separate houses on the same plan
+Console.WriteLine(a == b);   // False: eyni plan üzrə iki ayrı ev
 ```
 
-For classes, `==` compares **references** unless the class overrides it. If you want "equal when the data is equal", use a `record` (see [Records, structs & enums](/oop/records-structs-enums)).
+Siniflərdə `==` sinif onu yenidən təyin etməyibsə, **istinadları** müqayisə edir. "Məlumat bərabərdirsə, bərabərdir" istəyirsinizsə, `record` istifadə edin (bax: [Record-lar, struct-lar və enum-lar](/oop/records-structs-enums)).
 
-### Naming conventions
+### Adlandırma qaydaları
 
-`PascalCase` for classes, methods and properties; `camelCase` for parameters and locals; `_camelCase` for private fields. One public class per file, with the file named after it.
+Siniflər, metodlar və xassələr üçün `PascalCase`; parametrlər və lokal dəyişənlər üçün `camelCase`; private sahələr üçün `_camelCase`. Hər faylda bir public sinif və fayl onun adını daşıyır.
 
-## Common mistakes
+## Tipik səhvlər
 
-- **Using an object before creating it.** `Dog d = null; d.Name = "x";` throws `NullReferenceException`. Make sure `new` ran.
-- **Public fields everywhere.** Anyone can set `Age = -5`. Use properties and validate (next lesson).
-- **Giant "god" classes.** If a class does ten unrelated things, split it. A class should have one clear job.
-- **Confusing the class with an object.** `Dog.Name` doesn't make sense unless `Name` is `static`. You need a specific dog: `rex.Name`.
-- **Expecting `==` to compare contents** for ordinary classes.
+- **Obyekti yaratmadan istifadə etmək.** `Dog d = null; d.Name = "x";` `NullReferenceException` atır. `new`-un işlədiyinə əmin olun.
+- **Hər yerdə public sahələr.** Hər kəs `Age = -5` təyin edə bilər. Xassələrdən istifadə edin və yoxlayın (növbəti dərs).
+- **Nəhəng "hər şeyi bilən" siniflər.** Sinif on bir-biri ilə əlaqəsiz iş görürsə, onu bölün. Sinfin bir aydın vəzifəsi olmalıdır.
+- **Sinfi obyektlə qarışdırmaq.** `Name` `static` deyilsə, `Dog.Name` mənasızdır. Konkret it lazımdır: `rex.Name`.
+- **Adi siniflərdə `==`-dən məzmunu müqayisə etməsini gözləmək.**
 
 <Quiz :questions="quiz" />
 
-**Next:** [Encapsulation & properties →](/oop/encapsulation)
+**Növbəti:** [İnkapsulyasiya və xassələr →](/oop/encapsulation)

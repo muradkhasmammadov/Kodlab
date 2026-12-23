@@ -1,20 +1,20 @@
-# Encapsulation & properties
+# İnkapsulyasiya və xassələr
 
 <div class="tldr">
-<b>In one sentence</b> Encapsulation means an object <b>hides its data</b> and only lets the outside world change it through <b>members it controls</b>, so it can never end up in an invalid state.
+<b>Bir cümlədə</b> İnkapsulyasiya o deməkdir ki, obyekt <b>məlumatını gizlədir</b> və xarici dünyaya onu yalnız <b>özünün nəzarət etdiyi üzvlər</b> vasitəsilə dəyişməyə icazə verir, ona görə heç vaxt yanlış vəziyyətə düşmür.
 </div>
 
-If every field is public, any code anywhere can set a bank balance to `-1,000,000` or an age to `-5`. Encapsulation puts the object in charge of its own rules. In C# the main tool for that is the **property**.
+Hər sahə public olsa, istənilən yerdəki istənilən kod bank balansını `-1 000 000`, yaşı isə `-5` edə bilər. İnkapsulyasiya obyekti öz qaydalarının sahibi edir. C#-da bunun əsas aləti **xassədir** (property).
 
-## Real-life analogy
+## Həyatdan bənzətmə
 
 <div class="analogy">
 
-Think of an **ATM**. You can't open the machine and grab money from the vault. You use the **buttons and the screen** (the public members), and the machine checks every request: is the PIN correct, is there enough money, is the amount a multiple of 10? The vault (the private fields) is hidden, and the only way in is through rules the bank wrote.
+**Bankomatı** düşünün. Maşını açıb seyfdən pul götürə bilməzsiniz. **Düymələrdən və ekrandan** (public üzvlər) istifadə edirsiniz və maşın hər sorğunu yoxlayır: PIN düzdürmü, kifayət qədər pul varmı, məbləğ 10-a bölünürmü? Seyf (private sahələr) gizlidir və ora yeganə yol bankın yazdığı qaydalardan keçir.
 
 </div>
 
-## Watch it: a property guarding its field
+## İzlə: sahəni qoruyan xassə
 
 <script setup>
 const code = `class Account
@@ -41,40 +41,40 @@ acc.Withdraw(500);`
 const A = (b) => [{ id: '#1', type: 'Account', fields: [{ name: '_balance (private)', value: b }] }]
 const m = (extra) => [{ frame: 'Main', vars: [{ name: 'acc', type: 'Account', ref: '#1' }] }, ...(extra ? [extra] : [])]
 const steps = [
-  { line: 17, text: 'A new Account. Its <code>_balance</code> field is <b>private</b>: code outside the class can\'t even see it.', stack: m(), heap: A('0'), output: [] },
-  { line: 18, text: 'The only way to add money is <code>Deposit</code>. The balance becomes 100.', stack: m(), heap: A('100'), output: [] },
-  { line: 9, badge: '30 <= 100 → ok', text: '<code>Withdraw(30)</code> first <b>checks the rule</b>: positive, and not more than the balance. It passes.', stack: m({ frame: 'Withdraw', vars: [{ name: 'this', ref: '#1' }, { name: 'amount', value: '30' }] }), heap: A('100'), output: [] },
-  { line: 11, text: 'Only after the check does the field change: 100 → <b>70</b>.', stack: m({ frame: 'Withdraw', vars: [{ name: 'this', ref: '#1' }, { name: 'amount', value: '30' }] }), heap: A('70'), output: [] },
-  { line: 9, badge: '500 > 70 → refused', text: '<code>Withdraw(500)</code> breaks the rule, so the method <b>throws</b> before touching the field.', stack: m({ frame: 'Withdraw', vars: [{ name: 'this', ref: '#1' }, { name: 'amount', value: '500' }] }), heap: A('70'), output: [] },
-  { line: 10, text: 'The balance is still <b>70</b>. The object protected itself: there is no line of code outside the class that could make it negative.', stack: m(), heap: A('70'), output: ['Unhandled exception: Not allowed'] }
+  { line: 17, text: 'Yeni Account. Onun <code>_balance</code> sahəsi <b>private</b>-dir: sinifdən kənardakı kod onu heç görə də bilmir.', stack: m(), heap: A('0'), output: [] },
+  { line: 18, text: 'Pul əlavə etməyin yeganə yolu <code>Deposit</code>-dir. Balans 100 olur.', stack: m(), heap: A('100'), output: [] },
+  { line: 9, badge: '30 <= 100 → ok', text: '<code>Withdraw(30)</code> əvvəlcə <b>qaydanı yoxlayır</b>: məbləğ müsbətdir və balansdan çox deyil. Yoxlama keçir.', stack: m({ frame: 'Withdraw', vars: [{ name: 'this', ref: '#1' }, { name: 'amount', value: '30' }] }), heap: A('100'), output: [] },
+  { line: 11, text: 'Sahə yalnız yoxlamadan sonra dəyişir: 100 → <b>70</b>.', stack: m({ frame: 'Withdraw', vars: [{ name: 'this', ref: '#1' }, { name: 'amount', value: '30' }] }), heap: A('70'), output: [] },
+  { line: 9, badge: '500 > 70 → rədd', text: '<code>Withdraw(500)</code> qaydanı pozur, ona görə metod sahəyə toxunmazdan əvvəl <b>istisna atır</b>.', stack: m({ frame: 'Withdraw', vars: [{ name: 'this', ref: '#1' }, { name: 'amount', value: '500' }] }), heap: A('70'), output: [] },
+  { line: 10, text: 'Balans hələ də <b>70</b>-dir. Obyekt özünü qorudu: sinifdən kənarda onu mənfi edə biləcək bir sətir kod belə yoxdur.', stack: m(), heap: A('70'), output: ['Unhandled exception: Not allowed'] }
 ]
 
 const quiz = [
-  { q: 'What does <code>public string Name { get; private set; }</code> mean?', options: ['Anyone can read and write Name', 'Anyone can read Name, only the class can change it', 'Only the class can read Name', 'Name can never change'], answer: 1, why: 'The <code>get</code> is public, the <code>set</code> is private to the class.' },
-  { q: 'What is the difference between <code>init</code> and <code>set</code>?', options: ['None', '<code>init</code> can only be used during object creation', '<code>init</code> is faster', '<code>init</code> is for static properties'], answer: 1, why: '<code>init</code> allows assignment in the constructor or an object initializer, and never after.' },
-  { q: 'Why expose a property instead of a public field?', options: ['Properties use less memory', 'You can add validation or logic later without breaking callers', 'Fields can\'t be strings', 'Properties are required by the compiler'], answer: 1, why: 'A property is a pair of methods behind field-like syntax, so the class keeps control and can change the implementation freely.' },
-  { q: 'A class exposes <code>public List&lt;Item&gt; Items { get; }</code>. Is the list protected?', options: ['Yes, there is no setter', 'No: callers can still call <code>Items.Add</code> or <code>Items.Clear()</code>', 'Yes, lists are immutable', 'Only in Release builds'], answer: 1, why: 'No setter only stops replacing the list. The list object itself is still mutable. Expose <code>IReadOnlyList&lt;Item&gt;</code> instead.' }
+  { q: '<code>public string Name { get; private set; }</code> nə deməkdir?', options: ['Hər kəs Name-i oxuya və yaza bilər', 'Hər kəs Name-i oxuya bilər, yalnız sinif onu dəyişə bilər', 'Yalnız sinif Name-i oxuya bilər', 'Name heç vaxt dəyişə bilməz'], answer: 1, why: '<code>get</code> public-dir, <code>set</code> isə sinif üçün private-dir.' },
+  { q: '<code>init</code> ilə <code>set</code> arasında fərq nədir?', options: ['Fərq yoxdur', '<code>init</code> yalnız obyekt yaradılarkən istifadə oluna bilər', '<code>init</code> daha sürətlidir', '<code>init</code> statik xassələr üçündür'], answer: 1, why: '<code>init</code> təyini konstruktorda və ya obyekt inisializatorunda icazə verir, sonra isə heç vaxt.' },
+  { q: 'Niyə public sahə əvəzinə xassə açmalı?', options: ['Xassələr az yaddaş istifadə edir', 'Sonradan çağıranları sındırmadan yoxlama və ya məntiq əlavə edə bilərsiniz', 'Sahələr sətir ola bilməz', 'Kompilyator xassə tələb edir'], answer: 1, why: 'Xassə sahəyə bənzəyən sintaksisin arxasındakı bir cüt metoddur, ona görə nəzarət sinifdə qalır və reallaşdırmanı istədiyiniz kimi dəyişə bilərsiniz.' },
+  { q: 'Sinif <code>public List&lt;Item&gt; Items { get; }</code> açır. Siyahı qorunurmu?', options: ['Bəli, setter yoxdur', 'Xeyr: çağıranlar yenə də <code>Items.Add</code> və ya <code>Items.Clear()</code> çağıra bilər', 'Bəli, siyahılar dəyişməzdir', 'Yalnız Release qurulmasında'], answer: 1, why: 'Setter olmaması yalnız siyahının əvəzlənməsini dayandırır. Siyahı obyektinin özü dəyişkən qalır. Bunun əvəzinə <code>IReadOnlyList&lt;Item&gt;</code> açın.' }
 ]
 </script>
 
-<Stepper title="The object enforces its own rules" :code="code" :steps="steps" />
+<Stepper title="Obyekt öz qaydalarını tətbiq edir" :code="code" :steps="steps" />
 
-## Deep dive
+## Dərinə
 
-### Access modifiers
+### Giriş modifikatorları
 
-| Modifier | Who can use it |
+| Modifikator | Kim istifadə edə bilər |
 |---|---|
-| `public` | everyone |
-| `private` | only code inside the same class (the default for members) |
-| `protected` | the class and classes that inherit from it |
-| `internal` | any code in the same project (assembly). The default for classes |
-| `protected internal` | same project **or** derived classes |
-| `private protected` | derived classes **in the same project** |
+| `public` | hər kəs |
+| `private` | yalnız eyni sinifdəki kod (üzvlər üçün standart) |
+| `protected` | sinif və ondan törəyən siniflər |
+| `internal` | eyni layihədəki (assembly) istənilən kod. Siniflər üçün standartdır |
+| `protected internal` | eyni layihə **və ya** törəmə siniflər |
+| `private protected` | **eyni layihədəki** törəmə siniflər |
 
-Rule of thumb: start with `private` and only open up what callers really need.
+Əsas qayda: `private` ilə başlayın və yalnız çağıranlara həqiqətən lazım olanı açın.
 
-### Properties are methods in disguise
+### Xassələr əslində maskalanmış metodlardır
 
 ```csharp
 private int _age;
@@ -84,56 +84,56 @@ public int Age
     set
     {
         if (value < 0) throw new ArgumentOutOfRangeException(nameof(value));
-        _age = value;         // 'value' is what the caller assigned
+        _age = value;         // 'value' çağıranın təyin etdiyi dəyərdir
     }
 }
 ```
 
-`person.Age = 5` really calls `set_Age(5)`. That is why you can add validation later without changing a single caller.
+`person.Age = 5` əslində `set_Age(5)` çağırır. Elə buna görə sonradan bir dənə də çağıranı dəyişmədən yoxlama əlavə edə bilərsiniz.
 
-### The short forms
+### Qısa formalar
 
 ```csharp
-public string Name { get; set; }             // auto-property: compiler makes the field
-public string Id { get; } = Guid.NewGuid().ToString();  // read-only after construction
-public string Email { get; init; }           // settable only while creating the object
-public required string Title { get; init; }  // must be set by the creator (C# 11)
-public int Count { get; private set; }       // public read, private write
-public string Display => $"{Name} ({Age})";  // computed, no field at all
+public string Name { get; set; }             // avto-xassə: sahəni kompilyator yaradır
+public string Id { get; } = Guid.NewGuid().ToString();  // qurulmadan sonra yalnız oxunur
+public string Email { get; init; }           // yalnız obyekt yaradılarkən təyin olunur
+public required string Title { get; init; }  // yaradan mütləq təyin etməlidir (C# 11)
+public int Count { get; private set; }       // public oxu, private yazı
+public string Display => $"{Name} ({Age})";  // hesablanan, ümumiyyətlə sahəsi yoxdur
 ```
 
-C# 13/14 adds the `field` keyword, so you can add logic without declaring the field yourself:
+C# 13/14 `field` açar sözünü əlavə edir, beləliklə, sahəni özünüz elan etmədən məntiq əlavə edə bilərsiniz:
 
 ```csharp
 public string Name { get; set => field = value.Trim(); }
 ```
 
-### Invariants
+### İnvariantlar
 
-An **invariant** is a rule that must always be true for an object: "balance is never negative", "an order has at least one line". Encapsulation exists to guarantee invariants. Check them in the constructor and in every method that changes state, and the rest of the program never has to worry about them.
+**İnvariant** obyekt üçün həmişə doğru olmalı qaydadır: "balans heç vaxt mənfi deyil", "sifarişdə ən azı bir sətir var". İnkapsulyasiya invariantları təmin etmək üçün mövcuddur. Onları konstruktorda və vəziyyəti dəyişən hər metodda yoxlayın, proqramın qalan hissəsi isə onlar barədə heç düşünməli olmayacaq.
 
-### Tell, don't ask
+### Soruşma, de
 
-Instead of pulling data out, deciding outside, and pushing it back:
-
-```csharp
-if (account.Balance >= price) account.Balance -= price;   // logic leaks out
-```
-
-ask the object to do the work:
+Məlumatı çıxarıb, kənarda qərar verib və geri qoymaq əvəzinə:
 
 ```csharp
-account.Withdraw(price);                                  // the rule lives in one place
+if (account.Balance >= price) account.Balance -= price;   // məntiq kənara sızır
 ```
 
-## Common mistakes
+işi obyektin özündən istəyin:
 
-- **Public setters on everything.** `{ get; set; }` by default throws away encapsulation. Ask whether callers should really be able to change it.
-- **Leaking mutable collections.** Return `IReadOnlyList<T>` or a copy, not your private `List<T>`.
-- **Validation in the wrong place.** Validate in the setter or constructor, not in every caller.
-- **Properties with surprising side effects.** A getter should be cheap and not change state. Slow work or changes belong in a method.
-- **A property that calls itself:** `public int Age { get => Age; }` recurses until a `StackOverflowException`. Use the backing field.
+```csharp
+account.Withdraw(price);                                  // qayda bir yerdə yaşayır
+```
+
+## Tipik səhvlər
+
+- **Hər şeydə public setter.** Standart olaraq `{ get; set; }` yazmaq inkapsulyasiyanı atmaq deməkdir. Özünüzdən soruşun: çağıranlar bunu həqiqətən dəyişə bilməlidirmi?
+- **Dəyişkən kolleksiyaları sızdırmaq.** Private `List<T>`-ni yox, `IReadOnlyList<T>` və ya surət qaytarın.
+- **Yoxlamanın səhv yerdə olması.** Hər çağıranda yox, setter-də və ya konstruktorda yoxlayın.
+- **Gözlənilməz yan təsirləri olan xassələr.** Getter ucuz olmalı və vəziyyəti dəyişməməlidir. Yavaş iş və ya dəyişikliklər metoda aiddir.
+- **Özünü çağıran xassə:** `public int Age { get => Age; }` `StackOverflowException`-a qədər rekursiya edir. Arxa sahədən istifadə edin.
 
 <Quiz :questions="quiz" />
 
-**Next:** [Inheritance & polymorphism →](/oop/inheritance-polymorphism)
+**Növbəti:** [Varislik və polimorfizm →](/oop/inheritance-polymorphism)

@@ -4,8 +4,11 @@
  * questions: [{ q, options: [string], answer: index, why }]
  */
 import { ref, computed } from 'vue'
+import { t, useLang } from '../i18n'
+const { lang } = useLang()
+const u = computed(() => t[lang.value].ui.quiz)
 
-const props = defineProps({ questions: { type: Array, required: true } })
+const props = defineProps({ questions: { type: Array, required: true }, title: { type: String, default: '' } })
 const picked = ref(props.questions.map(() => null))
 const score = computed(() => picked.value.filter((p, n) => p === props.questions[n].answer).length)
 const done = computed(() => picked.value.every((p) => p !== null))
@@ -15,7 +18,7 @@ const reset = () => { picked.value = props.questions.map(() => null) }
 
 <template>
   <div class="quiz">
-    <div class="q-title">Check yourself</div>
+    <div class="q-title">{{ title || u.title }}</div>
     <div v-for="(q, qi) in questions" :key="qi" class="q">
       <div class="q-text"><b>{{ qi + 1 }}.</b> <span v-html="q.q"></span></div>
       <div class="opts">
@@ -32,14 +35,14 @@ const reset = () => { picked.value = props.questions.map(() => null) }
       </div>
       <Transition name="fade">
         <div v-if="picked[qi] !== null" class="why">
-          {{ picked[qi] === q.answer ? 'Correct!' : 'Not quite.' }} <span v-html="q.why"></span>
+          {{ picked[qi] === q.answer ? u.correct : u.wrong }} <span v-html="q.why"></span>
         </div>
       </Transition>
     </div>
     <div v-if="done" class="result">
-      Score: <b>{{ score }} / {{ questions.length }}</b>
-      <span v-if="score === questions.length"> Perfect!</span>
-      <button @click="reset">Try again</button>
+      {{ u.score }}: <b>{{ score }} / {{ questions.length }}</b>
+      <span v-if="score === questions.length"> {{ u.perfect }}</span>
+      <button @click="reset">{{ u.again }}</button>
     </div>
   </div>
 </template>

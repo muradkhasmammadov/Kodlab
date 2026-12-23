@@ -7,6 +7,7 @@ import Stepper from './components/Stepper.vue'
 import FlowAnim from './components/FlowAnim.vue'
 import GcAnim from './components/GcAnim.vue'
 import Quiz from './components/Quiz.vue'
+import ModuleQuiz from './components/ModuleQuiz.vue'
 import './custom.css'
 
 export default {
@@ -20,5 +21,6 @@ export default {
     app.component('FlowAnim', FlowAnim)
     app.component('GcAnim', GcAnim)
     app.component('Quiz', Quiz)
+    app.component('ModuleQuiz', ModuleQuiz)
   }
 } satisfies Theme

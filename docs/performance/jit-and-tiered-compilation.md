@@ -1,96 +1,96 @@
-# The JIT & tiered compilation
+# JIT və pilləli kompilyasiya
 
 <div class="tldr">
-<b>In one sentence</b> .NET ships your code as <b>IL</b>, and the <b>JIT</b> compiler turns each method into machine code the first time it runs: quickly at first (<b>tier 0</b>), then again with full optimisations (<b>tier 1</b>) once the method proves to be hot.
+<b>Bir cümlədə</b> .NET kodunuzu <b>IL</b> kimi göndərir, <b>JIT</b> kompilyatoru isə hər metodu ilk dəfə işləyəndə maşın koduna çevirir: əvvəlcə tez (<b>tier 0</b>), metod qaynar olduğunu sübut edəndən sonra isə yenidən, tam optimallaşdırma ilə (<b>tier 1</b>).
 </div>
 
-C# doesn't compile straight to machine code. That extra step is why the same DLL runs on Windows, Linux and macOS, on Intel and ARM, and why .NET can optimise for the **exact CPU** and the **actual behavior** of your running program. Understanding it explains warm-up times, why benchmarks need warming up, and what Native AOT trades away.
+C# birbaşa maşın koduna kompilyasiya olunmur. Elə bu əlavə addım sayəsində eyni DLL Windows, Linux və macOS-da, Intel və ARM-da işləyir və .NET kodu **dəqiq prosessor** və işləyən proqramınızın **real davranışı** üçün optimallaşdıra bilir. Bunu başa düşmək qızışma (warm-up) vaxtlarını, benchmark-ların niyə qızışma tələb etdiyini və Native AOT-un nədən imtina etdiyini izah edir.
 
-## Real-life analogy
+## Həyatdan bənzətmə
 
 <div class="analogy">
 
-Imagine a **translator at an international conference**. The speech (your IL) is written in a neutral language. The first time a phrase comes up, the translator gives a **quick, rough translation** so nobody waits. Phrases that keep coming up get a **polished, carefully worded translation** that's reused from then on. Phrases that are only said once never get the polished treatment, because that would be wasted effort.
+**Beynəlxalq konfransda tərcüməçini** təsəvvür edin. Çıxış (sizin IL-iniz) neytral dildə yazılıb. İfadə ilk dəfə səslənəndə tərcüməçi heç kim gözləməsin deyə **tez, kobud tərcümə** verir. Təkrar-təkrar səslənən ifadələr **cilalanmış, diqqətlə seçilmiş tərcümə** alır və sonra ondan istifadə olunur. Yalnız bir dəfə deyilən ifadələr isə heç vaxt cilalanmır, çünki bu, boşa gedən əmək olardı.
 
-**Native AOT** is translating the entire speech **in advance**: no delay at the start, but no chance to adapt to the audience either.
+**Native AOT** bütün çıxışı **əvvəlcədən** tərcümə etməkdir: başlanğıcda gecikmə yoxdur, amma auditoriyaya uyğunlaşmaq imkanı da yoxdur.
 
 </div>
 
-## Watch it: the life of a method
+## İzlə: metodun həyatı
 
 <script setup>
 const stages = [
-  { title: 'C# → IL', text: 'At build time, Roslyn compiles C# to <b>IL</b> (intermediate language), which is CPU-independent bytecode stored in your DLL.', sample: 'static int Add(int a, int b) => a + b;\n\n// IL\nldarg.0\nldarg.1\nadd\nret' },
-  { title: 'First call: tier 0', text: 'The first call hits a stub that invokes the JIT. It compiles the method <b>fast, with few optimisations</b>, so startup is quick. (If the method is in a ReadyToRun image, precompiled code is used instead.)', sample: 'Add → JIT (tier 0) → machine code (~fast to produce)' },
-  { title: 'Counting calls', text: 'The runtime counts calls (and loop iterations). After about <b>30 calls</b> the method is considered hot.', sample: 'Add called 30× → queue for tier 1' },
-  { title: 'Tier 1 (with PGO)', text: 'A background thread recompiles the hot method with <b>full optimisations</b>, using profile data gathered while it ran (Dynamic PGO): inlining, devirtualising the common case, and laying out hot paths first.', sample: 'Add → JIT (tier 1, optimised) → inlined into callers' },
-  { title: 'Patch and run', text: 'The method\'s entry point is swapped to the new code. Future calls run the optimised version, with no restart needed.', sample: 'calls now jump to the tier 1 code' }
+  { title: 'C# → IL', text: 'Qurulma zamanı Roslyn C#-ı <b>IL</b>-ə (aralıq dil) kompilyasiya edir. Bu, DLL-də saxlanılan prosessordan asılı olmayan bayt-koddur.', sample: 'static int Add(int a, int b) => a + b;\n\n// IL\nldarg.0\nldarg.1\nadd\nret' },
+  { title: 'İlk çağırış: tier 0', text: 'İlk çağırış JIT-i işə salan stub-a düşür. JIT metodu başlanğıc tez olsun deyə <b>sürətlə, az optimallaşdırma ilə</b> kompilyasiya edir. (Metod ReadyToRun şəklindədirsə, əvəzinə əvvəlcədən kompilyasiya olunmuş kod istifadə olunur.)', sample: 'Add → JIT (tier 0) → maşın kodu (~tez hazırlanır)' },
+  { title: 'Çağırışları saymaq', text: 'Runtime çağırışları (və döngü dövrələrini) sayır. Təxminən <b>30 çağırışdan</b> sonra metod qaynar sayılır.', sample: 'Add 30 dəfə çağırıldı → tier 1 növbəsinə' },
+  { title: 'Tier 1 (PGO ilə)', text: 'Arxa fon axını qaynar metodu işlədiyi müddətdə toplanan profil məlumatından (Dynamic PGO) istifadə edərək <b>tam optimallaşdırma ilə</b> yenidən kompilyasiya edir: inlining, ümumi halın devirtualizasiyası və qaynar yolların birinci yerləşdirilməsi.', sample: 'Add → JIT (tier 1, optimallaşdırılmış) → çağıranlara inline olunur' },
+  { title: 'Yamaq və icra', text: 'Metodun giriş nöqtəsi yeni koda dəyişdirilir. Gələcək çağırışlar optimallaşdırılmış versiyanı işə salır, yenidən başlatma lazım deyil.', sample: 'çağırışlar indi tier 1 koduna keçir' }
 ]
 
 const quiz = [
-  { q: 'What is inside a compiled .NET DLL?', options: ['Machine code for x64 only', 'IL plus metadata, compiled to machine code at runtime', 'C# source code', 'JavaScript'], answer: 1, why: 'IL is platform-neutral. The JIT (or AOT) produces the CPU-specific code.' },
-  { q: 'Why is the first request to a fresh ASP.NET Core app slower?', options: ['The network warms up', 'Methods are being JIT-compiled for the first time', 'The GC runs first', 'Logging is slow'], answer: 1, why: 'Every method on the path is JIT-compiled on its first call. ReadyToRun or Native AOT reduces this.' },
-  { q: 'What does Dynamic PGO use to optimise tier 1 code?', options: ['Your comments', 'Data observed while the method ran, such as which types and branches are common', 'The source file size', 'Nothing'], answer: 1, why: 'Profile-guided optimisation can, for example, inline the one implementation an interface call usually hits.' },
-  { q: 'What is a main trade-off of Native AOT?', options: ['Slower startup', 'No runtime code generation: reflection-heavy and dynamic code may not work, and there is no tier 1 re-optimisation', 'Bigger memory use always', 'It only runs on Windows'], answer: 1, why: 'AOT gives fast startup and small self-contained apps, but needs trimming-safe code and gives up adaptive JIT optimisations.' }
+  { q: 'Kompilyasiya olunmuş .NET DLL-in içində nə var?', options: ['Yalnız x64 üçün maşın kodu', 'İcra zamanı maşın koduna kompilyasiya olunan IL və metaməlumat', 'C# mənbə kodu', 'JavaScript'], answer: 1, why: 'IL platformadan asılı deyil. Prosessora xas kodu JIT (və ya AOT) yaradır.' },
+  { q: 'Təzə başladılmış ASP.NET Core tətbiqinə ilk sorğu niyə yavaşdır?', options: ['Şəbəkə qızışır', 'Metodlar ilk dəfə JIT ilə kompilyasiya olunur', 'Əvvəlcə GC işləyir', 'Loq yavaşdır'], answer: 1, why: 'Yoldakı hər metod ilk çağırışında JIT ilə kompilyasiya olunur. ReadyToRun və ya Native AOT bunu azaldır.' },
+  { q: 'Dynamic PGO tier 1 kodunu optimallaşdırmaq üçün nədən istifadə edir?', options: ['Şərhlərinizdən', 'Metod işləyərkən müşahidə olunan məlumatdan, məsələn, hansı tiplərin və budaqların daha çox rast gəlindiyindən', 'Mənbə faylının ölçüsündən', 'Heç nədən'], answer: 1, why: 'Profilə əsaslanan optimallaşdırma, məsələn, interfeys çağırışının adətən düşdüyü yeganə reallaşdırmanı inline edə bilər.' },
+  { q: 'Native AOT-un əsas güzəşti nədir?', options: ['Daha yavaş başlanğıc', 'İcra zamanı kod yaradılması yoxdur: refleksiyaya çox söykənən və dinamik kod işləməyə bilər, tier 1 yenidən optimallaşdırması da yoxdur', 'Həmişə daha çox yaddaş', 'Yalnız Windows-da işləyir'], answer: 1, why: 'AOT sürətli başlanğıc və kiçik, özünə kifayət edən tətbiqlər verir, amma trimming-ə uyğun kod tələb edir və adaptiv JIT optimallaşdırmalarından imtina edir.' }
 ]
 </script>
 
-<FlowAnim title="From C# to optimised machine code" :stages="stages" />
+<FlowAnim title="C#-dan optimallaşdırılmış maşın koduna" :stages="stages" />
 
-## Deep dive
+## Dərinə
 
-### What the JIT optimises
+### JIT nəyi optimallaşdırır
 
-| Optimisation | What it means |
+| Optimallaşdırma | Mənası |
 |---|---|
-| **Inlining** | copy a small method's body into its caller, so there is no call overhead and further optimisations become possible |
-| **Devirtualisation** | turn an interface or virtual call into a direct call when the type is known (or usually the same, with PGO) |
-| **Bounds-check elimination** | drop `array[i]` range checks when the loop proves `i` is always valid |
-| **Loop optimisations** | hoist invariant work out of loops, unroll, clone loops |
-| **Vectorisation** | use SIMD instructions (AVX, NEON) for many values at once |
-| **Constant folding** | compute `60 * 60 * 24` at compile time |
-| **Struct promotion** | keep struct fields in CPU registers instead of memory |
+| **Inlining** | kiçik metodun gövdəsini çağırana kopyalamaq: çağırış xərci olmur və əlavə optimallaşdırmalar mümkün olur |
+| **Devirtualizasiya** | tip məlum olanda (və ya PGO ilə adətən eyni olanda) interfeys və ya virtual çağırışı birbaşa çağırışa çevirmək |
+| **Sərhəd yoxlamasının aradan qaldırılması** | döngü `i`-nin həmişə keçərli olduğunu sübut edəndə `array[i]` aralıq yoxlamalarını atmaq |
+| **Döngü optimallaşdırmaları** | dəyişməyən işi döngüdən çıxarmaq, döngünü açmaq, klonlamaq |
+| **Vektorlaşdırma** | çoxlu dəyər üçün eyni anda SIMD təlimatlarından (AVX, NEON) istifadə |
+| **Sabitlərin qatlanması** | `60 * 60 * 24`-ü kompilyasiya zamanı hesablamaq |
+| **Struct-ın yüksəldilməsi** | struct sahələrini yaddaş əvəzinə prosessor registrlərində saxlamaq |
 
-You can help it by writing straightforward code: `sealed` classes, small methods, `for` loops over arrays and spans, and `static readonly` values (tier 1 treats them as constants).
+Sadə kod yazaraq ona kömək edə bilərsiniz: `sealed` siniflər, kiçik metodlar, massivlər və span-lar üzərində `for` döngüləri və `static readonly` dəyərlər (tier 1 onlara sabit kimi yanaşır).
 
-### Tiering and on-stack replacement
+### Pilləlilik və stekdə əvəzləmə
 
-A method with a long-running loop might be called only **once** but run for minutes. **OSR (on-stack replacement)** lets the runtime switch to optimised code **in the middle of the loop**, so it doesn't stay at tier 0 forever.
+Uzun sürən döngüsü olan metod yalnız **bir dəfə** çağırıla, amma dəqiqələrlə işləyə bilər. **OSR (on-stack replacement)** runtime-a **döngünün ortasında** optimallaşdırılmış koda keçməyə imkan verir ki, metod əbədi tier 0-da qalmasın.
 
-### Startup options
+### Başlanğıc seçimləri
 
-| Mode | How | Startup | Peak speed | Notes |
+| Rejim | Necə | Başlanğıc | Pik sürət | Qeyd |
 |---|---|---|---|---|
-| JIT (default) | IL compiled at runtime | ok | best (PGO) | full flexibility |
-| ReadyToRun | `<PublishReadyToRun>true</PublishReadyToRun>` | faster | best (re-JITs hot code) | bigger files |
-| Native AOT | `<PublishAot>true</PublishAot>` | fastest | very good | no runtime codegen; reflection limits; single native binary |
+| JIT (standart) | IL icra zamanı kompilyasiya olunur | normal | ən yaxşı (PGO) | tam çeviklik |
+| ReadyToRun | `<PublishReadyToRun>true</PublishReadyToRun>` | daha sürətli | ən yaxşı (qaynar kodu yenidən JIT edir) | fayllar böyükdür |
+| Native AOT | `<PublishAot>true</PublishAot>` | ən sürətli | çox yaxşı | icra zamanı kod yaradılmır; refleksiya məhdudiyyətləri; tək native fayl |
 
-Native AOT is ideal for CLI tools, serverless functions and containers that scale up from zero. Use the trimming and AOT analysers to find incompatible code.
+Native AOT CLI alətləri, serverless funksiyalar və sıfırdan miqyaslanan konteynerlər üçün idealdır. Uyğun olmayan kodu tapmaq üçün trimming və AOT analizatorlarından istifadə edin.
 
-### Seeing it for yourself
+### Özünüz baxın
 
 ```bash
-# print the machine code the JIT produces for a method
+# JIT-in metod üçün yaratdığı maşın kodunu çap et
 DOTNET_JitDisasm="Add" dotnet run -c Release
 
-# disable tiering to compare
+# müqayisə üçün pilləliliyi söndür
 DOTNET_TieredCompilation=0 dotnet run -c Release
 ```
 
-Sites like sharplab.io show IL and assembly for a snippet right in the browser.
+sharplab.io kimi saytlar kod parçası üçün IL və assembler kodunu birbaşa brauzerdə göstərir.
 
-### What this means for benchmarks
+### Bu, benchmark-lar üçün nə deməkdir
 
-Because the first calls run unoptimised tier 0 code, timing a method with a `Stopwatch` straight away measures the **wrong code**. Benchmarking tools warm up first, until tier 1 kicks in. That's one of many reasons to use BenchmarkDotNet (next lesson).
+İlk çağırışlar optimallaşdırılmamış tier 0 kodunu işə saldığı üçün metodu dərhal `Stopwatch` ilə ölçmək **səhv kodu** ölçmək deməkdir. Benchmark alətləri əvvəlcə tier 1 işə düşənə qədər qızışır. Bu, BenchmarkDotNet istifadə etməyin bir çox səbəbindən biridir (növbəti dərs).
 
-## Common mistakes
+## Tipik səhvlər
 
-- **Measuring Debug builds.** Optimisations are off, so the numbers mean nothing. Always use `-c Release`.
-- **Timing the first call** and blaming the code for JIT cost.
-- **Using Native AOT with heavy reflection** (some serializers, DI scanning) without checking the analyser warnings.
-- **Micro-tuning for the JIT** before profiling. Clear code plus the right algorithm almost always wins.
-- **Huge methods.** They are less likely to be inlined or fully optimised. Split hot paths out.
+- **Debug qurulmalarını ölçmək.** Optimallaşdırmalar söndürülüb, ona görə rəqəmlər heç nə demir. Həmişə `-c Release` istifadə edin.
+- **İlk çağırışı ölçmək** və JIT xərci üçün kodu günahlandırmaq.
+- Analizator xəbərdarlıqlarını yoxlamadan **ağır refleksiya ilə Native AOT istifadə etmək** (bəzi serializatorlar, DI skanlaması).
+- Profil çıxarmadan **JIT üçün mikro-tənzimləmə**. Aydın kod və düzgün alqoritm demək olar ki, həmişə qalib gəlir.
+- **Nəhəng metodlar.** Onların inline olunması və ya tam optimallaşdırılması ehtimalı azdır. Qaynar yolları ayırın.
 
 <Quiz :questions="quiz" />
 
-**Next:** [Benchmarking →](/performance/benchmarking)
+**Növbəti:** [Benchmark →](/performance/benchmarking)

@@ -1,22 +1,22 @@
-# The ASP.NET Core pipeline
+# ASP.NET Core konveyeri
 
 <div class="tldr">
-<b>In one sentence</b> Every HTTP request passes through a <b>chain of middleware</b>, each of which can act on the request, pass it on with <code>next()</code>, and act on the response on its way back, until an <b>endpoint</b> produces the response.
+<b>Bir cümlədə</b> Hər HTTP sorğusu <b>middleware zəncirindən</b> keçir: hər biri sorğu üzərində iş görə, onu <code>next()</code> ilə ötürə və geri qayıdan cavab üzərində iş görə bilər, ta ki <b>endpoint</b> cavabı yaradana qədər.
 </div>
 
-When a request hits an ASP.NET Core app, a lot happens before your code runs: HTTPS redirection, static files, routing, authentication, authorization. Each of those is a **middleware** component, and their **order** decides how your app behaves. Once you see the pipeline, things like "why is my user always anonymous?" become easy to answer.
+Sorğu ASP.NET Core tətbiqinə çatanda sizin kodunuz işləməzdən əvvəl çox şey baş verir: HTTPS-ə yönləndirmə, statik fayllar, marşrutlaşdırma, autentifikasiya, avtorizasiya. Bunların hər biri **middleware** komponentidir və onların **ardıcıllığı** tətbiqinizin necə davranacağını müəyyən edir. Konveyeri görən kimi "niyə istifadəçim həmişə anonimdir?" kimi suallara cavab vermək asanlaşır.
 
-## Real-life analogy
+## Həyatdan bənzətmə
 
 <div class="analogy">
 
-Think of **airport security**. A passenger (the request) goes through a series of checkpoints in a fixed order: ticket check, passport control, security scan, the gate. Any checkpoint can **stop** you (no passport: you're turned back, a short-circuit). If you pass, you're sent to the next one. On the way back (the response), you go through some of them again in **reverse order**: customs, baggage claim.
+**Hava limanında təhlükəsizlik yoxlamasını** düşünün. Sərnişin (sorğu) sabit ardıcıllıqla bir sıra yoxlama məntəqəsindən keçir: bilet yoxlaması, pasport nəzarəti, təhlükəsizlik skaneri, çıxış qapısı. İstənilən məntəqə sizi **dayandıra** bilər (pasport yoxdursa, geri qaytarılırsınız: qısa qapanma). Keçsəniz, növbətisinə göndərilirsiniz. Geri qayıdanda (cavab) bəzilərindən yenidən, **tərs ardıcıllıqla** keçirsiniz: gömrük, baqaj.
 
-Put the gate before passport control and anyone can board. Middleware order matters in exactly the same way.
+Çıxış qapısını pasport nəzarətindən əvvələ qoysanız, hər kəs təyyarəyə minə bilər. Middleware ardıcıllığı da məhz belə vacibdir.
 
 </div>
 
-## Watch it: a request through the pipeline
+## İzlə: konveyerdən keçən sorğu
 
 <script setup>
 const code = `var app = builder.Build();
@@ -24,7 +24,7 @@ const code = `var app = builder.Build();
 app.Use(async (ctx, next) =>
 {
     var sw = Stopwatch.StartNew();
-    await next();                       // pass to the rest of the pipeline
+    await next();                       // konveyerin qalan hissəsinə ötür
     Console.WriteLine($"{ctx.Request.Path} took {sw.ElapsedMilliseconds} ms");
 });
 
@@ -39,57 +39,57 @@ app.Run();`
 
 const P = (...names) => names.map((n) => ({ frame: n, vars: [] }))
 const steps = [
-  { line: 1, text: 'At startup the middleware is assembled into one chain, <b>in the order you call</b> <code>Use...</code>. A request <code>GET /orders/7</code> arrives.', stack: P('Kestrel'), output: [] },
-  { line: 5, badge: '→ timing', text: 'The first middleware starts a stopwatch, then calls <code>next()</code>. Its code is now <b>paused</b>, waiting for everything after it.', stack: P('Kestrel', 'Timing'), output: [] },
-  { line: 10, badge: '→ exception handler', text: 'The exception handler wraps the rest in a try/catch. If anything below throws, it turns the error into a clean 500 response.', stack: P('Kestrel', 'Timing', 'ExceptionHandler'), output: [] },
-  { line: 11, badge: '→ authentication', text: 'Authentication reads the cookie or bearer token and fills <code>HttpContext.User</code>. It answers "<b>who</b> are you?" but doesn\'t block anyone.', stack: P('Kestrel', 'Timing', 'ExceptionHandler', 'Authentication'), output: [] },
-  { line: 12, badge: '→ authorization', text: 'Authorization checks the endpoint\'s policy: "<b>are you allowed?</b>" An anonymous user would be <b>short-circuited</b> here with a 401, and the endpoint would never run.', stack: P('Kestrel', 'Timing', 'ExceptionHandler', 'Authentication', 'Authorization'), output: [] },
-  { line: 14, badge: 'endpoint', text: 'Routing matched <code>/orders/{id}</code>, binding <code>id = 7</code>. The endpoint runs and writes JSON to the response.', stack: P('Kestrel', 'Timing', 'ExceptionHandler', 'Authentication', 'Authorization', 'Endpoint'), output: [] },
-  { line: 7, badge: '← back out', text: 'The response travels back <b>out</b> through the same middleware in reverse order. The timing middleware resumes after <code>await next()</code> and logs the duration.', stack: P('Kestrel', 'Timing'), output: ['/orders/7 took 3 ms'] },
-  { line: 16, text: 'Kestrel sends <code>200 OK</code> with <code>{"id":7,"total":99}</code> to the client.', stack: P('Kestrel'), output: ['/orders/7 took 3 ms', 'HTTP 200 {"id":7,"total":99}'] }
+  { line: 1, text: 'Başlanğıcda middleware-lər <code>Use...</code> çağırdığınız <b>ardıcıllıqla</b> bir zəncirə yığılır. <code>GET /orders/7</code> sorğusu gəlir.', stack: P('Kestrel'), output: [] },
+  { line: 5, badge: '→ vaxt ölçmə', text: 'Birinci middleware saniyəölçəni işə salır, sonra <code>next()</code> çağırır. Onun kodu indi <b>dayanıb</b> və özündən sonrakı hər şeyi gözləyir.', stack: P('Kestrel', 'Timing'), output: [] },
+  { line: 10, badge: '→ istisna idarəedicisi', text: 'İstisna idarəedicisi qalan hissəni try/catch-ə bükür. Aşağıda nəsə istisna atsa, xətanı təmiz 500 cavabına çevirir.', stack: P('Kestrel', 'Timing', 'ExceptionHandler'), output: [] },
+  { line: 11, badge: '→ autentifikasiya', text: 'Autentifikasiya cookie-ni və ya bearer tokeni oxuyur və <code>HttpContext.User</code>-i doldurur. O, "sən <b>kimsən</b>?" sualına cavab verir, amma heç kimi bloklamır.', stack: P('Kestrel', 'Timing', 'ExceptionHandler', 'Authentication'), output: [] },
+  { line: 12, badge: '→ avtorizasiya', text: 'Avtorizasiya endpoint-in siyasətini yoxlayır: "<b>sənə icazə varmı?</b>" Anonim istifadəçi burada 401 ilə <b>qısa qapanardı</b> və endpoint heç işləməzdi.', stack: P('Kestrel', 'Timing', 'ExceptionHandler', 'Authentication', 'Authorization'), output: [] },
+  { line: 14, badge: 'endpoint', text: 'Marşrutlaşdırma <code>/orders/{id}</code>-ni uyğunlaşdırdı və <code>id = 7</code> bağladı. Endpoint işləyir və cavaba JSON yazır.', stack: P('Kestrel', 'Timing', 'ExceptionHandler', 'Authentication', 'Authorization', 'Endpoint'), output: [] },
+  { line: 7, badge: '← geri çıxış', text: 'Cavab eyni middleware-lərdən tərs ardıcıllıqla <b>geri</b> keçir. Vaxt ölçən middleware <code>await next()</code>-dən sonra davam edir və müddəti loqa yazır.', stack: P('Kestrel', 'Timing'), output: ['/orders/7 took 3 ms'] },
+  { line: 16, text: 'Kestrel müştəriyə <code>{"id":7,"total":99}</code> ilə <code>200 OK</code> göndərir.', stack: P('Kestrel'), output: ['/orders/7 took 3 ms', 'HTTP 200 {"id":7,"total":99}'] }
 ]
 
 const quiz = [
-  { q: 'Why must <code>UseAuthentication()</code> come before <code>UseAuthorization()</code>?', options: ['Alphabetical order', 'Authorization needs to know who the user is, and authentication sets that up', 'It doesn\'t matter', 'For performance only'], answer: 1, why: 'If authorization runs first, the user is still anonymous, so every protected endpoint returns 401.' },
-  { q: 'What does it mean when a middleware does not call <code>next()</code>?', options: ['A bug', 'It short-circuits: the rest of the pipeline and the endpoint don\'t run', 'next is called automatically', 'The request is retried'], answer: 1, why: 'That is how static files, CORS preflight responses and authorization failures end a request early.' },
-  { q: 'Where should the exception handler middleware go?', options: ['At the very end', 'Near the start, so it wraps everything after it', 'After the endpoints', 'Anywhere'], answer: 1, why: 'Middleware can only catch exceptions thrown by components that come after it in the pipeline.' },
-  { q: 'Code placed after <code>await next()</code> in a middleware runs...', options: ['Before the endpoint', 'After the rest of the pipeline has produced the response', 'Never', 'On a different request'], answer: 1, why: 'Middleware wraps the rest of the pipeline. Code before next() sees the request, code after it sees the response.' }
+  { q: 'Niyə <code>UseAuthentication()</code> <code>UseAuthorization()</code>-dan əvvəl gəlməlidir?', options: ['Əlifba sırası', 'Avtorizasiyaya istifadəçinin kim olduğunu bilmək lazımdır, bunu isə autentifikasiya hazırlayır', 'Fərqi yoxdur', 'Yalnız performans üçün'], answer: 1, why: 'Avtorizasiya birinci işləsə, istifadəçi hələ anonimdir, ona görə hər qorunan endpoint 401 qaytarır.' },
+  { q: 'Middleware <code>next()</code> çağırmırsa, bu nə deməkdir?', options: ['Səhvdir', 'Qısa qapanır: konveyerin qalan hissəsi və endpoint işləmir', 'next avtomatik çağırılır', 'Sorğu təkrarlanır'], answer: 1, why: 'Statik fayllar, CORS preflight cavabları və avtorizasiya uğursuzluqları sorğunu məhz belə tez bitirir.' },
+  { q: 'İstisna idarəedicisi middleware-i harada olmalıdır?', options: ['Ən sonda', 'Əvvələ yaxın, ondan sonrakı hər şeyi əhatə etsin deyə', 'Endpoint-lərdən sonra', 'İstənilən yerdə'], answer: 1, why: 'Middleware yalnız konveyerdə özündən sonra gələn komponentlərin atdığı istisnaları tuta bilər.' },
+  { q: 'Middleware-də <code>await next()</code>-dən sonra yazılmış kod nə vaxt işləyir?', options: ['Endpoint-dən əvvəl', 'Konveyerin qalan hissəsi cavabı yaratdıqdan sonra', 'Heç vaxt', 'Başqa sorğuda'], answer: 1, why: 'Middleware konveyerin qalan hissəsini əhatə edir. next()-dən əvvəlki kod sorğunu, sonrakı kod isə cavabı görür.' }
 ]
 </script>
 
-<Stepper title="GET /orders/7, in and out" :code="code" :steps="steps" :showHeap="false" />
+<Stepper title="GET /orders/7, içəri və çölə" :code="code" :steps="steps" :showHeap="false" />
 
-## Deep dive
+## Dərinə
 
-### The minimal `Program.cs`
+### Minimal `Program.cs`
 
 ```csharp
 var builder = WebApplication.CreateBuilder(args);
 
-// 1. register services (DI)
+// 1. servisləri qeydiyyatdan keçir (DI)
 builder.Services.AddAuthentication().AddJwtBearer();
 builder.Services.AddAuthorization();
 builder.Services.AddProblemDetails();
 
 var app = builder.Build();
 
-// 2. build the pipeline (order matters!)
+// 2. konveyeri qur (ardıcıllıq vacibdir!)
 app.UseExceptionHandler();
 app.UseHttpsRedirection();
 app.UseStaticFiles();
 app.UseAuthentication();
 app.UseAuthorization();
 
-// 3. map endpoints
+// 3. endpoint-ləri bağla
 app.MapGet("/", () => "Hello");
 app.Run();
 ```
 
-**Services first, then the pipeline, then the endpoints.** That's the shape of almost every ASP.NET Core app.
+**Əvvəl servislər, sonra konveyer, sonra endpoint-lər.** Demək olar ki, hər ASP.NET Core tətbiqinin forması budur.
 
-### Writing your own middleware
+### Öz middleware-inizi yazmaq
 
-Inline, with `app.Use`, as above, or as a class:
+Yuxarıdakı kimi `app.Use` ilə yerindəcə və ya sinif kimi:
 
 ```csharp
 public class CorrelationIdMiddleware(RequestDelegate next)
@@ -105,7 +105,7 @@ public class CorrelationIdMiddleware(RequestDelegate next)
 app.UseMiddleware<CorrelationIdMiddleware>();
 ```
 
-### Endpoints: minimal APIs and controllers
+### Endpoint-lər: minimal API-lər və kontrollerlər
 
 ```csharp
 var orders = app.MapGroup("/orders").RequireAuthorization();
@@ -120,32 +120,32 @@ orders.MapPost("/", async (CreateOrder cmd, OrderService svc) =>
 });
 ```
 
-Parameters are **bound automatically**: route values (`id`), JSON bodies (`CreateOrder`), query strings, headers, and services from DI (`IOrderRepository`). Controllers (`[ApiController]` classes) do the same thing with attributes, and they sit at the end of the same pipeline.
+Parametrlər **avtomatik bağlanır**: marşrut dəyərləri (`id`), JSON gövdələri (`CreateOrder`), sorğu sətirləri, başlıqlar və DI-dən servislər (`IOrderRepository`). Kontrollerlər (`[ApiController]` sinifləri) eyni işi atributlarla görür və eyni konveyerin sonunda yerləşir.
 
-### A typical middleware order
+### Tipik middleware ardıcıllığı
 
-1. Exception handling / HSTS
-2. HTTPS redirection
-3. Static files (short-circuits for `.css`, `.js` and images)
-4. Routing (implicit in minimal APIs)
+1. İstisnaların idarəsi / HSTS
+2. HTTPS-ə yönləndirmə
+3. Statik fayllar (`.css`, `.js` və şəkillər üçün qısa qapanır)
+4. Marşrutlaşdırma (minimal API-lərdə gizli)
 5. CORS
-6. Authentication
-7. Authorization
-8. Rate limiting, output caching
-9. Endpoints
+6. Autentifikasiya
+7. Avtorizasiya
+8. Sürət məhdudiyyəti, çıxış keşi
+9. Endpoint-lər
 
 ### `HttpContext`
 
-Every request gets one `HttpContext`, which holds the `Request` (path, headers, body), the `Response`, the `User`, `RequestServices` (the request's DI scope) and `RequestAborted` (a cancellation token for when the client disconnects). Pass `CancellationToken` into your endpoints and async calls so abandoned requests stop doing work.
+Hər sorğu bir `HttpContext` alır: orada `Request` (yol, başlıqlar, gövdə), `Response`, `User`, `RequestServices` (sorğunun DI scope-u) və `RequestAborted` (müştəri bağlantını kəsəndə istifadə olunan ləğvetmə tokeni) var. Endpoint-lərinizə və async çağırışlara `CancellationToken` ötürün ki, tərk edilmiş sorğular iş görməyi dayandırsın.
 
-## Common mistakes
+## Tipik səhvlər
 
-- **Wrong order:** authorization before authentication, or the exception handler at the end.
-- **Writing to the response after `next()`** when the response has already started sending. It throws "headers are read-only".
-- **Blocking calls in endpoints** (`.Result`, `Thread.Sleep`) starve the thread pool under load. Stay async all the way.
-- **Fat endpoints.** Business logic belongs in services, so the endpoint should just bind, call and return.
-- **Ignoring `CancellationToken`**, so the server keeps working on requests the client has already given up on.
+- **Səhv ardıcıllıq:** autentifikasiyadan əvvəl avtorizasiya və ya ən sonda istisna idarəedicisi.
+- Cavab artıq göndərilməyə başlayanda **`next()`-dən sonra cavaba yazmaq**. Bu, "headers are read-only" istisnasını atır.
+- **Endpoint-lərdə bloklayan çağırışlar** (`.Result`, `Thread.Sleep`) yük altında axın hovuzunu ac qoyur. Sona qədər async qalın.
+- **Kök endpoint-lər.** Biznes məntiqi servislərə aiddir, ona görə endpoint sadəcə bağlamalı, çağırmalı və qaytarmalıdır.
+- **`CancellationToken`-ə məhəl qoymamaq**, nəticədə server müştərinin artıq imtina etdiyi sorğular üzərində işləməyə davam edir.
 
 <Quiz :questions="quiz" />
 
-**Next:** [Entity Framework Core →](/platform/ef-core)
+**Növbəti:** [Entity Framework Core →](/platform/ef-core)

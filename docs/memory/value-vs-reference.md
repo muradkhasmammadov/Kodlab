@@ -1,72 +1,72 @@
-# Value vs reference types
+# Stek, heap və istinadlar
 
 <div class="tldr">
-<b>In one sentence</b> A <b>value type</b> variable holds the <b>data itself</b>; a <b>reference type</b> variable holds only an <b>address (arrow)</b> pointing to an object somewhere else, on the heap.
+<b>Bir cümlədə</b> <b>Dəyər tipli</b> dəyişən <b>məlumatın özünü</b> saxlayır; <b>istinad tipli</b> dəyişən isə yalnız başqa yerdə, heap-də olan obyektə işarə edən <b>ünvanı (oxu)</b> saxlayır.
 </div>
 
-This is one of the **most important ideas in C#**. Once it clicks, a lot of "weird" bugs suddenly make sense.
+Bu, **C#-ın ən vacib ideyalarından biridir**. Bunu başa düşən kimi bir çox "qəribə" səhv birdən mənalı olur.
 
-## Real-life analogy
+## Həyatdan bənzətmə
 
 <div class="compare">
 <div>
 
-### Value type = a photocopy
-You give a friend a **photocopy** of your notes. They scribble on it. **Your notes don't change**, because each of you has your own copy.
+### Dəyər tipi = surət
+Dostunuza qeydlərinizin **surətini** verirsiniz. O, üzərində cızma-qara edir. **Sizin qeydləriniz dəyişmir**, çünki hər birinizin öz surəti var.
 
-`int`, `double`, `bool`, `char`, `DateTime`, every `struct`, every `enum`
+`int`, `double`, `bool`, `char`, `DateTime`, hər `struct`, hər `enum`
 
 </div>
 <div>
 
-### Reference type = a house address
-You give a friend your **home address** on a piece of paper. They go there and paint the door red. **Your door is red now**, because you both had the address of the *same house*.
+### İstinad tipi = ev ünvanı
+Dostunuza kağıza yazılmış **ev ünvanınızı** verirsiniz. O, ora gedir və qapını qırmızıya boyayır. **İndi sizin qapınız qırmızıdır**, çünki hər ikinizdə *eyni evin* ünvanı var idi.
 
-`class`, `string`, arrays, `List<T>`, delegates, `object`
+`class`, `string`, massivlər, `List<T>`, delegatlar, `object`
 
 </div>
 </div>
 
-## Watch it: copying a value type
+## İzlə: dəyər tipini kopyalamaq
 
 <script setup>
 const code1 = `struct Point { public int X; }
 
 var a = new Point { X = 1 };
-var b = a;        // copy!
+var b = a;        // surət!
 b.X = 99;
 Console.WriteLine(a.X);`
 
 const steps1 = [
-  { line: 1, text: '<code>Point</code> is a <b>struct</b>, so it is a <b>value type</b>.', stack: [{ frame: 'Main', vars: [] }], heap: [], output: [] },
-  { line: 3, text: '<code>a</code> is created. Its data (<code>X = 1</code>) lives <b>right inside the variable</b>, on the stack. There is no arrow, and nothing goes on the heap.', stack: [{ frame: 'Main', vars: [{ name: 'a', type: 'Point', value: '{ X = 1 }' }] }], heap: [], output: [] },
-  { line: 4, text: '<code>b = a</code> <b>copies all the data</b>. Now there are two completely separate Points. ', stack: [{ frame: 'Main', vars: [{ name: 'a', type: 'Point', value: '{ X = 1 }' }, { name: 'b', type: 'Point', value: '{ X = 1 }' }] }], heap: [], output: [] },
-  { line: 5, text: 'We change <code>b</code>. Only <code>b</code>\'s copy changes.', stack: [{ frame: 'Main', vars: [{ name: 'a', type: 'Point', value: '{ X = 1 }' }, { name: 'b', type: 'Point', value: '{ X = 99 }' }] }], heap: [], output: [] },
-  { line: 6, text: '<code>a.X</code> is still <b>1</b>. Copies are independent.', stack: [{ frame: 'Main', vars: [{ name: 'a', type: 'Point', value: '{ X = 1 }' }, { name: 'b', type: 'Point', value: '{ X = 99 }' }] }], heap: [], output: ['1'] }
+  { line: 1, text: '<code>Point</code> <b>struct</b>-dır, ona görə <b>dəyər tipidir</b>.', stack: [{ frame: 'Main', vars: [] }], heap: [], output: [] },
+  { line: 3, text: '<code>a</code> yaradılır. Onun məlumatı (<code>X = 1</code>) <b>birbaşa dəyişənin içində</b>, stekdə yaşayır. Ox yoxdur və heap-ə heç nə getmir.', stack: [{ frame: 'Main', vars: [{ name: 'a', type: 'Point', value: '{ X = 1 }' }] }], heap: [], output: [] },
+  { line: 4, text: '<code>b = a</code> <b>bütün məlumatı kopyalayır</b>. İndi iki tamamilə ayrı Point var.', stack: [{ frame: 'Main', vars: [{ name: 'a', type: 'Point', value: '{ X = 1 }' }, { name: 'b', type: 'Point', value: '{ X = 1 }' }] }], heap: [], output: [] },
+  { line: 5, text: '<code>b</code>-ni dəyişirik. Yalnız <code>b</code>-nin surəti dəyişir.', stack: [{ frame: 'Main', vars: [{ name: 'a', type: 'Point', value: '{ X = 1 }' }, { name: 'b', type: 'Point', value: '{ X = 99 }' }] }], heap: [], output: [] },
+  { line: 6, text: '<code>a.X</code> hələ də <b>1</b>-dir. Surətlər bir-birindən asılı deyil.', stack: [{ frame: 'Main', vars: [{ name: 'a', type: 'Point', value: '{ X = 1 }' }, { name: 'b', type: 'Point', value: '{ X = 99 }' }] }], heap: [], output: ['1'] }
 ]
 
 const code2 = `class Person { public string Name; }
 
 var p1 = new Person { Name = "Ann" };
-var p2 = p1;      // copies the ARROW
+var p2 = p1;      // OXU kopyalayır
 p2.Name = "Bob";
 Console.WriteLine(p1.Name);
 p1 = new Person { Name = "Cat" };`
 
 const pv = (a, b) => [{ frame: 'Main', vars: [a, b].filter(Boolean) }]
 const steps2 = [
-  { line: 1, text: '<code>Person</code> is a <b>class</b>, so it is a <b>reference type</b>.', stack: pv(), heap: [], output: [] },
-  { line: 3, text: '<code>new Person</code> creates the object on the <b>heap</b> (#1). The variable <code>p1</code> on the stack only holds an <b>arrow</b> to it (same colour = same object).', stack: pv({ name: 'p1', type: 'Person', ref: '#1' }), heap: [{ id: '#1', type: 'Person', fields: [{ name: 'Name', value: '"Ann"' }] }], output: [] },
-  { line: 4, text: '<code>p2 = p1</code> copies <b>only the arrow</b>, not the object. Both variables now point to the <b>same house</b> .', stack: pv({ name: 'p1', type: 'Person', ref: '#1' }, { name: 'p2', type: 'Person', ref: '#1' }), heap: [{ id: '#1', type: 'Person', fields: [{ name: 'Name', value: '"Ann"' }] }], output: [] },
-  { line: 5, text: 'We follow <code>p2</code>\'s arrow and change the object…', stack: pv({ name: 'p1', type: 'Person', ref: '#1' }, { name: 'p2', type: 'Person', ref: '#1' }), heap: [{ id: '#1', type: 'Person', fields: [{ name: 'Name', value: '"Bob"' }] }], output: [] },
-  { line: 6, text: '…so <code>p1.Name</code> is <b>"Bob"</b> too! There was only ever <b>one</b> Person.', stack: pv({ name: 'p1', type: 'Person', ref: '#1' }, { name: 'p2', type: 'Person', ref: '#1' }), heap: [{ id: '#1', type: 'Person', fields: [{ name: 'Name', value: '"Bob"' }] }], output: ['Bob'] },
-  { line: 7, text: 'Assigning a <b>new</b> object to <code>p1</code> only re-points <code>p1</code>\'s arrow. <code>p2</code> still points to #1, unchanged.', stack: pv({ name: 'p1', type: 'Person', ref: '#2' }, { name: 'p2', type: 'Person', ref: '#1' }), heap: [{ id: '#1', type: 'Person', fields: [{ name: 'Name', value: '"Bob"' }] }, { id: '#2', type: 'Person', fields: [{ name: 'Name', value: '"Cat"' }] }], output: ['Bob'] }
+  { line: 1, text: '<code>Person</code> <b>sinifdir</b>, ona görə <b>istinad tipidir</b>.', stack: pv(), heap: [], output: [] },
+  { line: 3, text: '<code>new Person</code> obyekti <b>heap</b>-də yaradır (#1). Stekdəki <code>p1</code> dəyişəni ona yalnız <b>ox</b> saxlayır (eyni rəng = eyni obyekt).', stack: pv({ name: 'p1', type: 'Person', ref: '#1' }), heap: [{ id: '#1', type: 'Person', fields: [{ name: 'Name', value: '"Ann"' }] }], output: [] },
+  { line: 4, text: '<code>p2 = p1</code> obyekti yox, <b>yalnız oxu</b> kopyalayır. Hər iki dəyişən indi <b>eyni evə</b> işarə edir.', stack: pv({ name: 'p1', type: 'Person', ref: '#1' }, { name: 'p2', type: 'Person', ref: '#1' }), heap: [{ id: '#1', type: 'Person', fields: [{ name: 'Name', value: '"Ann"' }] }], output: [] },
+  { line: 5, text: '<code>p2</code>-nin oxunun arxasınca gedib obyekti dəyişirik…', stack: pv({ name: 'p1', type: 'Person', ref: '#1' }, { name: 'p2', type: 'Person', ref: '#1' }), heap: [{ id: '#1', type: 'Person', fields: [{ name: 'Name', value: '"Bob"' }] }], output: [] },
+  { line: 6, text: '…ona görə <code>p1.Name</code> da <b>"Bob"</b>-dur! Həmişə cəmi <b>bir</b> Person var idi.', stack: pv({ name: 'p1', type: 'Person', ref: '#1' }, { name: 'p2', type: 'Person', ref: '#1' }), heap: [{ id: '#1', type: 'Person', fields: [{ name: 'Name', value: '"Bob"' }] }], output: ['Bob'] },
+  { line: 7, text: '<code>p1</code>-ə <b>yeni</b> obyekt təyin etmək yalnız <code>p1</code>-in oxunu başqa yerə yönəldir. <code>p2</code> hələ də dəyişməmiş #1-ə işarə edir.', stack: pv({ name: 'p1', type: 'Person', ref: '#2' }, { name: 'p2', type: 'Person', ref: '#1' }), heap: [{ id: '#1', type: 'Person', fields: [{ name: 'Name', value: '"Bob"' }] }, { id: '#2', type: 'Person', fields: [{ name: 'Name', value: '"Cat"' }] }], output: ['Bob'] }
 ]
 
 const code3 = `void Rename(Person p)
 {
-    p.Name = "Zed";       // changes the object
-    p = new Person();     // only changes local copy of arrow
+    p.Name = "Zed";       // obyekti dəyişir
+    p = new Person();     // yalnız oxun lokal surətini dəyişir
 }
 
 var me = new Person { Name = "Ann" };
@@ -74,80 +74,80 @@ Rename(me);
 Console.WriteLine(me.Name);`
 
 const steps3 = [
-  { line: 7, text: 'We create a Person and point <code>me</code> at it.', stack: [{ frame: 'Main', vars: [{ name: 'me', type: 'Person', ref: '#1' }] }], heap: [{ id: '#1', type: 'Person', fields: [{ name: 'Name', value: '"Ann"' }] }], output: [] },
-  { line: 8, text: 'Calling <code>Rename</code> pushes a <b>new stack frame</b>. The parameter <code>p</code> receives a <b>copy of the arrow</b>. (C# always passes arguments <b>by value</b>; for a reference type, "the value" <i>is</i> the arrow.)', stack: [{ frame: 'Main', vars: [{ name: 'me', type: 'Person', ref: '#1' }] }, { frame: 'Rename', vars: [{ name: 'p', type: 'Person', ref: '#1' }] }], heap: [{ id: '#1', type: 'Person', fields: [{ name: 'Name', value: '"Ann"' }] }], output: [] },
-  { line: 3, text: 'Following the arrow changes the <b>shared object</b>, and the caller will see this.', stack: [{ frame: 'Main', vars: [{ name: 'me', type: 'Person', ref: '#1' }] }, { frame: 'Rename', vars: [{ name: 'p', type: 'Person', ref: '#1' }] }], heap: [{ id: '#1', type: 'Person', fields: [{ name: 'Name', value: '"Zed"' }] }], output: [] },
-  { line: 4, text: 'Re-pointing <code>p</code> only changes the <b>local copy</b> of the arrow. <code>me</code> is not affected.', stack: [{ frame: 'Main', vars: [{ name: 'me', type: 'Person', ref: '#1' }] }, { frame: 'Rename', vars: [{ name: 'p', type: 'Person', ref: '#2' }] }], heap: [{ id: '#1', type: 'Person', fields: [{ name: 'Name', value: '"Zed"' }] }, { id: '#2', type: 'Person', fields: [{ name: 'Name', value: 'null' }] }], output: [] },
-  { line: 5, text: 'The method ends and its <b>stack frame is thrown away</b>. Nobody points to #2 any more, so it is now <b>garbage</b>. The Garbage Collector will clean it up later.', stack: [{ frame: 'Main', vars: [{ name: 'me', type: 'Person', ref: '#1' }] }], heap: [{ id: '#1', type: 'Person', fields: [{ name: 'Name', value: '"Zed"' }] }, { id: '#2', type: 'Person', fields: [{ name: 'Name', value: 'null' }], garbage: true }], output: [] },
-  { line: 9, text: 'Prints <b>"Zed"</b>: the change through the arrow stuck, but the re-pointing did not.', stack: [{ frame: 'Main', vars: [{ name: 'me', type: 'Person', ref: '#1' }] }], heap: [{ id: '#1', type: 'Person', fields: [{ name: 'Name', value: '"Zed"' }] }, { id: '#2', type: 'Person', fields: [{ name: 'Name', value: 'null' }], garbage: true }], output: ['Zed'] }
+  { line: 7, text: 'Person yaradırıq və <code>me</code>-ni ona yönəldirik.', stack: [{ frame: 'Main', vars: [{ name: 'me', type: 'Person', ref: '#1' }] }], heap: [{ id: '#1', type: 'Person', fields: [{ name: 'Name', value: '"Ann"' }] }], output: [] },
+  { line: 8, text: '<code>Rename</code> çağırışı <b>yeni stek çərçivəsi</b> əlavə edir. <code>p</code> parametri <b>oxun surətini</b> alır. (C# arqumentləri həmişə <b>dəyərlə</b> ötürür; istinad tipi üçün "dəyər" elə <i>oxun özüdür</i>.)', stack: [{ frame: 'Main', vars: [{ name: 'me', type: 'Person', ref: '#1' }] }, { frame: 'Rename', vars: [{ name: 'p', type: 'Person', ref: '#1' }] }], heap: [{ id: '#1', type: 'Person', fields: [{ name: 'Name', value: '"Ann"' }] }], output: [] },
+  { line: 3, text: 'Oxun arxasınca getmək <b>ortaq obyekti</b> dəyişir və çağıran bunu görəcək.', stack: [{ frame: 'Main', vars: [{ name: 'me', type: 'Person', ref: '#1' }] }, { frame: 'Rename', vars: [{ name: 'p', type: 'Person', ref: '#1' }] }], heap: [{ id: '#1', type: 'Person', fields: [{ name: 'Name', value: '"Zed"' }] }], output: [] },
+  { line: 4, text: '<code>p</code>-ni başqa yerə yönəltmək yalnız oxun <b>lokal surətini</b> dəyişir. <code>me</code>-yə təsir etmir.', stack: [{ frame: 'Main', vars: [{ name: 'me', type: 'Person', ref: '#1' }] }, { frame: 'Rename', vars: [{ name: 'p', type: 'Person', ref: '#2' }] }], heap: [{ id: '#1', type: 'Person', fields: [{ name: 'Name', value: '"Zed"' }] }, { id: '#2', type: 'Person', fields: [{ name: 'Name', value: 'null' }] }], output: [] },
+  { line: 5, text: 'Metod bitir və onun <b>stek çərçivəsi atılır</b>. Artıq heç kim #2-yə işarə etmir, ona görə o, indi <b>zibildir</b>. Zibil yığıcı onu sonra təmizləyəcək.', stack: [{ frame: 'Main', vars: [{ name: 'me', type: 'Person', ref: '#1' }] }], heap: [{ id: '#1', type: 'Person', fields: [{ name: 'Name', value: '"Zed"' }] }, { id: '#2', type: 'Person', fields: [{ name: 'Name', value: 'null' }], garbage: true }], output: [] },
+  { line: 9, text: '<b>"Zed"</b> çap olunur: ox vasitəsilə edilən dəyişiklik qaldı, başqa yerə yönəltmə isə qalmadı.', stack: [{ frame: 'Main', vars: [{ name: 'me', type: 'Person', ref: '#1' }] }], heap: [{ id: '#1', type: 'Person', fields: [{ name: 'Name', value: '"Zed"' }] }, { id: '#2', type: 'Person', fields: [{ name: 'Name', value: 'null' }], garbage: true }], output: ['Zed'] }
 ]
 
 const quiz = [
-  { q: '<code>int a = 5; int b = a; b = 10;</code>: what is <code>a</code>?', options: ['5', '10', '0', 'Compile error'], answer: 0, why: '<code>int</code> is a value type, so <code>b</code> got its own copy.' },
-  { q: '<code>var l1 = new List&lt;int&gt;(); var l2 = l1; l2.Add(1);</code>: what is <code>l1.Count</code>?', options: ['0', '1', '2', 'It throws'], answer: 1, why: '<code>List</code> is a class. Both variables point to the same list.' },
-  { q: 'Is it true that "value types always live on the stack"?', options: ['Yes, always', 'No: they live wherever their container lives (e.g. inside an object on the heap)', 'No: they always live on the heap', 'Only in Release mode'], answer: 1, why: 'A value-type <b>field</b> of a class lives inside that object on the heap. "Value" means <i>copied by value</i>, not <i>stored on the stack</i>.' },
-  { q: 'Which of these is a reference type?', options: ['<code>DateTime</code>', '<code>int</code>', '<code>string</code>', '<code>bool</code>'], answer: 2, why: '<code>string</code> is a class. It behaves a bit like a value because it is <b>immutable</b>: you can never change a string object, only point to a new one.' }
+  { q: '<code>int a = 5; int b = a; b = 10;</code>: <code>a</code> nədir?', options: ['5', '10', '0', 'Kompilyasiya xətası'], answer: 0, why: '<code>int</code> dəyər tipidir, ona görə <code>b</code> öz surətini aldı.' },
+  { q: '<code>var l1 = new List&lt;int&gt;(); var l2 = l1; l2.Add(1);</code>: <code>l1.Count</code> nədir?', options: ['0', '1', '2', 'İstisna atır'], answer: 1, why: '<code>List</code> sinifdir. Hər iki dəyişən eyni siyahıya işarə edir.' },
+  { q: '"Dəyər tipləri həmişə stekdə yaşayır" doğrudurmu?', options: ['Bəli, həmişə', 'Xeyr: onlar konteynerləri harada yaşayırsa, orada yaşayır (məsələn, heap-dəki obyektin içində)', 'Xeyr: həmişə heap-də yaşayırlar', 'Yalnız Release rejimində'], answer: 1, why: 'Sinfin dəyər tipli <b>sahəsi</b> həmin obyektin içində, heap-də yaşayır. "Dəyər" <i>stekdə saxlanılır</i> yox, <i>dəyərlə kopyalanır</i> deməkdir.' },
+  { q: 'Bunlardan hansı istinad tipidir?', options: ['<code>DateTime</code>', '<code>int</code>', '<code>string</code>', '<code>bool</code>'], answer: 2, why: '<code>string</code> sinifdir. O, <b>dəyişməz</b> olduğu üçün bir az dəyər kimi davranır: sətir obyektini heç vaxt dəyişə bilməzsiniz, yalnız yenisinə işarə edə bilərsiniz.' }
 ]
 </script>
 
-<Stepper title="struct: copying copies the data" :code="code1" :steps="steps1" />
+<Stepper title="struct: kopyalamaq məlumatı kopyalayır" :code="code1" :steps="steps1" />
 
-## Watch it: copying a reference type
+## İzlə: istinad tipini kopyalamaq
 
-<Stepper title="class: copying copies the arrow" :code="code2" :steps="steps2" />
+<Stepper title="class: kopyalamaq oxu kopyalayır" :code="code2" :steps="steps2" />
 
-## Passing to a method
+## Metoda ötürmək
 
-This one surprises many developers:
+Bu, bir çox proqramçını təəccübləndirir:
 
-<Stepper title="Changing the object vs re-pointing the arrow" :code="code3" :steps="steps3" />
+<Stepper title="Obyekti dəyişmək və oxu başqa yerə yönəltmək" :code="code3" :steps="steps3" />
 
-## Deep dive
+## Dərinə
 
-### The stack and the heap
+### Stek və heap
 
-| | **Stack** | **Heap** |
+| | **Stek** | **Heap** |
 |---|---|---|
-| What lives there | Method frames: local variables, parameters, return addresses | Objects created with `new` (for classes), arrays, strings |
-| Speed | Extremely fast: just move a pointer | Fast to allocate, but must be **garbage collected** |
-| Lifetime | Freed automatically when the method returns | Lives until nothing references it, then the GC frees it |
-| Size | Small (≈1 MB per thread) | Large (limited by memory) |
+| Orada nə yaşayır | Metod çərçivələri: lokal dəyişənlər, parametrlər, qayıdış ünvanları | `new` ilə yaradılan obyektlər (siniflər üçün), massivlər, sətirlər |
+| Sürət | Son dərəcə sürətli: sadəcə göstəricini hərəkət etdirmək | Ayırmaq sürətlidir, amma **zibil yığımı** tələb olunur |
+| Ömür | Metod qayıdanda avtomatik azad olunur | Heç nə ona istinad etməyənə qədər yaşayır, sonra GC onu azad edir |
+| Ölçü | Kiçik (hər axın üçün ≈1 MB) | Böyük (yaddaşla məhdudlaşır) |
 
-### "Value types live on the stack" is only half true
+### "Dəyər tipləri stekdə yaşayır" yalnız yarı doğrudur
 
-The rule is: **a value type lives wherever its container lives.**
+Qayda belədir: **dəyər tipi konteyneri harada yaşayırsa, orada yaşayır.**
 
 ```csharp
 class Order
 {
-    public int Quantity;     // int (value type)… but it lives ON THE HEAP,
-}                            // inside the Order object
+    public int Quantity;     // int (dəyər tipi)… amma HEAP-DƏ yaşayır,
+}                            // Order obyektinin içində
 ```
 
-- A local `int` → on the stack (inside the method's frame).
-- An `int` field of a class → inside that object, **on the heap**.
-- An `int` captured by a lambda or used in an `async` method → moved to the heap.
+- Lokal `int` → stekdə (metodun çərçivəsində).
+- Sinfin `int` sahəsi → həmin obyektin içində, **heap-də**.
+- Lambda tərəfindən tutulan və ya `async` metodda istifadə olunan `int` → heap-ə köçürülür.
 
-The real difference is **copy semantics**. Value types are copied **by value**; reference types are copied **by reference (arrow)**.
+Əsl fərq **kopyalama semantikasıdır**. Dəyər tipləri **dəyərlə**, istinad tipləri isə **istinadla (oxla)** kopyalanır.
 
-### What a reference really is
+### İstinad əslində nədir
 
-A reference is basically a **memory address** (8 bytes on 64-bit). Unlike C/C++ pointers, you can't do arithmetic with it. The GC is also allowed to **move objects** and quietly update every reference to them. This is how it compacts memory.
+İstinad əsasən **yaddaş ünvanıdır** (64-bitdə 8 bayt). C/C++ göstəricilərindən fərqli olaraq onunla hesab əməliyyatı etmək olmur. GC-yə həmçinin **obyektləri köçürməyə** və onlara olan hər istinadı səssizcə yeniləməyə icazə verilir. Yaddaşı belə sıxlaşdırır.
 
 ### `null`
 
-A reference variable can hold `null`, which means **"no arrow, I point nowhere."** Following a null arrow (`p.Name` when `p` is null) throws the famous `NullReferenceException`. Plain value types can't be null, but `int?` (`Nullable<int>`) can.
+İstinad dəyişəni `null` saxlaya bilər, bu da **"ox yoxdur, heç yerə işarə etmirəm"** deməkdir. Null oxun arxasınca getmək (`p` null olanda `p.Name`) məşhur `NullReferenceException`-ı atır. Adi dəyər tipləri null ola bilməz, amma `int?` (`Nullable<int>`) ola bilər.
 
-### When to make a `struct`
+### Nə vaxt `struct` yaratmalı
 
-Make a type a `struct` when it is **small** (around 16 bytes or less), **immutable**, and represents **a single value**: `Point`, `Money`, `Color`, `DateTime`. Everything else should be a `class`. Big structs are slow, because every assignment copies every byte.
+Tip **kiçik** (təxminən 16 bayt və ya az), **dəyişməz** olanda və **tək dəyəri** təmsil edəndə onu `struct` edin: `Point`, `Money`, `Color`, `DateTime`. Qalan hər şey `class` olmalıdır. Böyük struct-lar yavaşdır, çünki hər təyinat hər baytı kopyalayır.
 
-## Common mistakes
+## Tipik səhvlər
 
-- Expecting `b = a` to make a copy of a **class** object. It doesn't, so both variables see each other's changes.
-- Making a **mutable struct** and wondering why changes "disappear" (you changed a copy).
-- Saying "structs are on the stack, classes are on the heap". Say "structs are copied, classes are shared" instead.
+- `b = a`-nın **sinif** obyektinin surətini yaratmasını gözləmək. Yaratmır, ona görə hər iki dəyişən bir-birinin dəyişikliklərini görür.
+- **Dəyişkən struct** yaradıb dəyişikliklərin niyə "itdiyinə" təəccüblənmək (siz surəti dəyişdiniz).
+- "Struct-lar stekdə, siniflər heap-dədir" demək. Əvəzinə "struct-lar kopyalanır, siniflər paylaşılır" deyin.
 
 <Quiz :questions="quiz" />
 
-**Next:** [Garbage collection & disposal →](/memory/garbage-collection)
+**Növbəti:** [Zibil yığımı və azad etmə →](/memory/garbage-collection)

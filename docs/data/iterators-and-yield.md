@@ -1,22 +1,22 @@
-# Iterators & yield
+# İteratorlar və yield
 
 <div class="tldr">
-<b>In one sentence</b> A method that uses <code>yield return</code> produces a sequence <b>one item at a time, on demand</b>: it pauses after each item and resumes from the same spot when the caller asks for the next one.
+<b>Bir cümlədə</b> <code>yield return</code> istifadə edən metod ardıcıllığı <b>hər dəfə bir element, tələb olunduqca</b> istehsal edir: hər elementdən sonra dayanır və çağıran növbətisini istəyəndə eyni yerdən davam edir.
 </div>
 
-`foreach` works with anything that implements `IEnumerable<T>`. With `yield return` you can write your own sequences in a few lines: an endless stream of IDs, the lines of a 10 GB file without loading it, or the steps of an algorithm. It's also exactly how LINQ operators are built.
+`foreach` `IEnumerable<T>` reallaşdıran istənilən şeylə işləyir. `yield return` ilə öz ardıcıllıqlarınızı bir neçə sətirdə yaza bilərsiniz: sonsuz ID axını, 10 GB faylın sətirləri (onu yükləmədən) və ya alqoritmin addımları. LINQ operatorları da məhz belə qurulub.
 
-## Real-life analogy
+## Həyatdan bənzətmə
 
 <div class="analogy">
 
-A normal method that returns a `List` is a **bakery that bakes the whole day's bread before opening**: you wait for everything, and it all takes up shelf space.
+`List` qaytaran adi metod **açılmazdan əvvəl bütün günün çörəyini bişirən çörəkxanadır**: hər şeyi gözləyirsiniz və hamısı rəfdə yer tutur.
 
-An iterator is a **baker who bakes each loaf when a customer asks for one**. The first customer gets bread almost immediately, the shelves stay empty, and if the shop closes early no bread is wasted. Between customers the baker simply **waits at the oven**, remembering exactly where they were.
+İterator isə **müştəri istəyəndə hər çörəyi ayrıca bişirən çörəkçidir**. Birinci müştəri çörəyi demək olar ki, dərhal alır, rəflər boş qalır və dükan tez bağlansa, heç bir çörək israf olmur. Müştərilər arasında çörəkçi sadəcə **sobanın yanında gözləyir** və harada qaldığını dəqiq xatırlayır.
 
 </div>
 
-## Watch it: pausing and resuming
+## İzlə: dayanmaq və davam etmək
 
 <script setup>
 const code = `IEnumerable<int> Countdown(int from)
@@ -35,45 +35,45 @@ foreach (var n in seq)
 const it = (state, i) => ({ id: '#1', type: 'Countdown iterator', fields: [{ name: 'state', value: state }, { name: 'from', value: '2' }, { name: 'i', value: i }] })
 const M = (n) => [{ frame: 'Main', vars: [{ name: 'seq', ref: '#1' }, ...(n ? [{ name: 'n', value: n }] : [])] }]
 const steps = [
-  { line: 9, badge: 'nothing runs', text: 'Calling <code>Countdown(2)</code> runs <b>none</b> of its body. The compiler turned the method into a hidden class, and we only get an <b>iterator object</b> back. Notice that "start" is not printed.', stack: M(), heap: [it('before start', '?')], output: [] },
-  { line: 10, text: 'Proof: our own line prints first.', stack: M(), heap: [it('before start', '?')], output: ['got sequence'] },
-  { line: 5, badge: 'MoveNext() #1', text: '<code>foreach</code> asks for the first item (it calls <code>MoveNext()</code>). <b>Now</b> the body starts: it prints "start", enters the loop and reaches <code>yield return 2</code>. Then it <b>pauses</b>, remembering where it was.', stack: [...M(), { frame: 'MoveNext', vars: [{ name: 'this', ref: '#1' }] }], heap: [it('paused at yield', '2')], output: ['got sequence', 'start'] },
-  { line: 12, text: 'The caller gets 2 and prints it. The iterator sits frozen on the heap, with its local <code>i</code> saved as a field.', stack: M('2'), heap: [it('paused at yield', '2')], output: ['got sequence', 'start', '2'] },
-  { line: 5, badge: 'MoveNext() #2', text: 'Next item: execution <b>resumes right after</b> the yield, runs <code>i--</code>, checks 1 &gt; 0 and yields 1.', stack: [...M('2'), { frame: 'MoveNext', vars: [{ name: 'this', ref: '#1' }] }], heap: [it('paused at yield', '1')], output: ['got sequence', 'start', '2'] },
-  { line: 12, text: 'Prints 1.', stack: M('1'), heap: [it('paused at yield', '1')], output: ['got sequence', 'start', '2', '1'] },
-  { line: 6, badge: 'MoveNext() #3 → false', text: 'Resume again: <code>i</code> becomes 0, the loop ends, "liftoff" prints, and the method reaches its end. <code>MoveNext()</code> returns <b>false</b>, so <code>foreach</code> stops.', stack: M(), heap: [it('finished', '0')], output: ['got sequence', 'start', '2', '1', 'liftoff'] }
+  { line: 9, badge: 'heç nə işləmir', text: '<code>Countdown(2)</code> çağırışı onun gövdəsindən <b>heç nəyi</b> işə salmır. Kompilyator metodu gizli sinfə çevirib və biz yalnız <b>iterator obyekti</b> alırıq. Diqqət edin: "start" çap olunmur.', stack: M(), heap: [it('başlamayıb', '?')], output: [] },
+  { line: 10, text: 'Sübut: bizim öz sətrimiz birinci çap olunur.', stack: M(), heap: [it('başlamayıb', '?')], output: ['got sequence'] },
+  { line: 5, badge: 'MoveNext() #1', text: '<code>foreach</code> birinci elementi istəyir (<code>MoveNext()</code> çağırır). <b>İndi</b> gövdə başlayır: "start" çap edir, döngüyə girir və <code>yield return 2</code>-yə çatır. Sonra harada qaldığını yadda saxlayıb <b>dayanır</b>.', stack: [...M(), { frame: 'MoveNext', vars: [{ name: 'this', ref: '#1' }] }], heap: [it('yield-də dayanıb', '2')], output: ['got sequence', 'start'] },
+  { line: 12, text: 'Çağıran 2 alır və çap edir. İterator heap-də donmuş halda durur, lokal <code>i</code> dəyişəni sahə kimi saxlanılıb.', stack: M('2'), heap: [it('yield-də dayanıb', '2')], output: ['got sequence', 'start', '2'] },
+  { line: 5, badge: 'MoveNext() #2', text: 'Növbəti element: icra yield-dən <b>dərhal sonra davam edir</b>, <code>i--</code> işləyir, 1 &gt; 0 yoxlanılır və 1 verilir.', stack: [...M('2'), { frame: 'MoveNext', vars: [{ name: 'this', ref: '#1' }] }], heap: [it('yield-də dayanıb', '1')], output: ['got sequence', 'start', '2'] },
+  { line: 12, text: '1 çap olunur.', stack: M('1'), heap: [it('yield-də dayanıb', '1')], output: ['got sequence', 'start', '2', '1'] },
+  { line: 6, badge: 'MoveNext() #3 → false', text: 'Yenidən davam: <code>i</code> 0 olur, döngü bitir, "liftoff" çap olunur və metod sonuna çatır. <code>MoveNext()</code> <b>false</b> qaytarır, ona görə <code>foreach</code> dayanır.', stack: M(), heap: [it('bitib', '0')], output: ['got sequence', 'start', '2', '1', 'liftoff'] }
 ]
 
 const quiz = [
-  { q: 'When does the code inside an iterator method start running?', options: ['When you call the method', 'When the first item is requested (first MoveNext)', 'When the program starts', 'When the sequence is disposed'], answer: 1, why: 'Iterators are lazy. Calling the method only creates the iterator object.' },
-  { q: 'What does <code>yield break;</code> do?', options: ['Returns null', 'Ends the sequence', 'Skips one item', 'Throws an exception'], answer: 1, why: 'It finishes the iterator, so the next MoveNext returns false.' },
-  { q: 'You enumerate the same iterator-based <code>IEnumerable</code> twice with <code>foreach</code>. What happens?', options: ['The second loop is empty', 'The whole method runs again from the start', 'The results are cached', 'It throws'], answer: 1, why: 'Each foreach gets a fresh enumerator, so side effects and expensive work happen again. Use <code>.ToList()</code> if you need to reuse results.' },
-  { q: 'An iterator method validates its argument with <code>throw</code> at the top. When is the exception thrown?', options: ['Immediately when called', 'Only when someone starts enumerating', 'Never', 'At compile time'], answer: 1, why: 'Even the validation is deferred. Split it into a normal method that validates and a private iterator that yields.' }
+  { q: 'İterator metodunun içindəki kod nə vaxt işləməyə başlayır?', options: ['Metodu çağıranda', 'Birinci element istənəndə (ilk MoveNext)', 'Proqram başlayanda', 'Ardıcıllıq dispose olunanda'], answer: 1, why: 'İteratorlar tənbəldir. Metodu çağırmaq yalnız iterator obyektini yaradır.' },
+  { q: '<code>yield break;</code> nə edir?', options: ['null qaytarır', 'Ardıcıllığı bitirir', 'Bir elementi buraxır', 'İstisna atır'], answer: 1, why: 'İteratoru bitirir, ona görə növbəti MoveNext false qaytarır.' },
+  { q: 'İteratora əsaslanan eyni <code>IEnumerable</code>-i <code>foreach</code> ilə iki dəfə gəzirsiniz. Nə baş verir?', options: ['İkinci döngü boşdur', 'Bütün metod yenidən əvvəldən işləyir', 'Nəticələr keşlənir', 'İstisna atır'], answer: 1, why: 'Hər foreach təzə enumerator alır, ona görə yan təsirlər və bahalı iş yenidən baş verir. Nəticələri təkrar istifadə etmək lazımdırsa, <code>.ToList()</code> istifadə edin.' },
+  { q: 'İterator metodu arqumentini ən başda <code>throw</code> ilə yoxlayır. İstisna nə vaxt atılır?', options: ['Çağırılan kimi dərhal', 'Yalnız kimsə gəzintiyə başlayanda', 'Heç vaxt', 'Kompilyasiya zamanı'], answer: 1, why: 'Hətta yoxlama da təxirə salınır. Onu yoxlayan adi metod və yield edən private iteratora bölün.' }
 ]
 </script>
 
-<Stepper title="yield return pauses the method" :code="code" :steps="steps" />
+<Stepper title="yield return metodu dayandırır" :code="code" :steps="steps" />
 
-## Deep dive
+## Dərinə
 
-### `IEnumerable<T>` and `IEnumerator<T>`
+### `IEnumerable<T>` və `IEnumerator<T>`
 
-`foreach` is just a shortcut for this:
+`foreach` sadəcə bunun qısa yoludur:
 
 ```csharp
 using var e = seq.GetEnumerator();
 while (e.MoveNext())
 {
     var n = e.Current;
-    // loop body
+    // döngünün gövdəsi
 }
 ```
 
-`IEnumerable<T>` means "you can ask me for an enumerator". The `IEnumerator<T>` is the cursor, with `MoveNext()` and `Current`. `yield return` makes the compiler write both for you, as a small **state machine**.
+`IEnumerable<T>` "məndən enumerator istəyə bilərsən" deməkdir. `IEnumerator<T>` isə `MoveNext()` və `Current` ilə kursordur. `yield return` kompilyatoru hər ikisini sizin üçün kiçik **vəziyyət maşını** kimi yazmağa məcbur edir.
 
-### Infinite and huge sequences
+### Sonsuz və nəhəng ardıcıllıqlar
 
-Because items are produced on demand, a sequence can be endless:
+Elementlər tələb olunduqca istehsal olunduğu üçün ardıcıllıq sonsuz ola bilər:
 
 ```csharp
 IEnumerable<long> Fibonacci()
@@ -89,20 +89,20 @@ IEnumerable<long> Fibonacci()
 var firstTen = Fibonacci().Take(10).ToList();
 ```
 
-Or bigger than memory:
+Və ya yaddaşdan böyük:
 
 ```csharp
 IEnumerable<string> ErrorLines(string path)
 {
-    foreach (var line in File.ReadLines(path))   // also lazy
+    foreach (var line in File.ReadLines(path))   // bu da tənbəldir
         if (line.Contains("ERROR"))
             yield return line;
 }
 ```
 
-Only one line is in memory at a time, no matter how large the file is.
+Fayl nə qədər böyük olsa da, yaddaşda eyni anda yalnız bir sətir olur.
 
-### Building your own LINQ operator
+### Öz LINQ operatorunuzu qurmaq
 
 ```csharp
 public static IEnumerable<T> EveryOther<T>(this IEnumerable<T> source)
@@ -116,15 +116,15 @@ public static IEnumerable<T> EveryOther<T>(this IEnumerable<T> source)
 }
 ```
 
-This is essentially how `Where` and `Select` are implemented. See [Collections & LINQ](/linq/deferred-execution) for what that means for deferred execution.
+`Where` və `Select` mahiyyətcə belə reallaşdırılıb. Bunun təxirə salınmış icra üçün nə demək olduğunu [Kolleksiyalar və LINQ](/linq/deferred-execution) dərsində görün.
 
-### `finally` and cleanup
+### `finally` və təmizlik
 
-If the consumer stops early (a `break`, or `.First()`), `foreach` disposes the enumerator, and any `finally` blocks or `using` statements inside the iterator **still run**. That's how `File.ReadLines` closes the file even if you only read the first line.
+İstehlakçı tez dayanarsa (`break` və ya `.First()`), `foreach` enumeratoru dispose edir və iteratorun içindəki istənilən `finally` bloku və ya `using` ifadəsi **yenə də işləyir**. `File.ReadLines` yalnız birinci sətri oxusanız belə faylı məhz belə bağlayır.
 
-### Async streams
+### Async axınlar
 
-When producing each item involves waiting (a database page, an HTTP call), use `IAsyncEnumerable<T>`:
+Hər elementi istehsal etmək gözləmə tələb edəndə (verilənlər bazası səhifəsi, HTTP çağırışı) `IAsyncEnumerable<T>` istifadə edin:
 
 ```csharp
 async IAsyncEnumerable<Order> GetOrdersAsync()
@@ -140,14 +140,14 @@ async IAsyncEnumerable<Order> GetOrdersAsync()
 await foreach (var order in GetOrdersAsync()) { }
 ```
 
-## Common mistakes
+## Tipik səhvlər
 
-- **Enumerating more than once.** Every `foreach`, `Count()` or `Any()` restarts the iterator. Materialise with `.ToList()` when you need the results several times.
-- **Deferred validation.** Argument checks inside an iterator only run on the first `MoveNext`. Validate in a wrapper method.
-- **Side effects inside iterators.** Logging or database writes run every time the sequence is enumerated, and not at all if it never is.
-- **Returning a lazy sequence over a disposed resource.** Returning `db.Orders.Where(...)` from a method that disposes `db` fails later, when someone finally enumerates it.
-- **`yield` inside `try` with `catch`.** You can't `yield return` inside a `try` block that has a `catch`. Restructure the code or collect results first.
+- **Bir dəfədən çox gəzmək.** Hər `foreach`, `Count()` və ya `Any()` iteratoru yenidən başladır. Nəticələr bir neçə dəfə lazımdırsa, `.ToList()` ilə reallaşdırın.
+- **Təxirə salınmış yoxlama.** İteratorun içindəki arqument yoxlamaları yalnız ilk `MoveNext`-də işləyir. Yoxlamanı bükücü metodda edin.
+- **İteratorların içində yan təsirlər.** Loq yazmaq və ya bazaya yazmaq ardıcıllıq hər gəziləndə işləyir, heç gəzilməsə isə heç işləmir.
+- **Dispose olunmuş resurs üzərində tənbəl ardıcıllıq qaytarmaq.** `db`-ni dispose edən metoddan `db.Orders.Where(...)` qaytarmaq sonra, kimsə nəhayət onu gəzəndə uğursuz olur.
+- **`catch`-i olan `try` içində `yield`.** `catch`-i olan `try` blokunun içində `yield return` etmək olmur. Kodu yenidən qurun və ya əvvəlcə nəticələri toplayın.
 
 <Quiz :questions="quiz" />
 
-**Next:** [Stack, heap & references →](/memory/value-vs-reference)
+**Növbəti:** [Modul testi: Məlumat və funksional alətlər →](/quiz/data)

@@ -1,45 +1,45 @@
-# Unit testing with xUnit
+# xUnit ilə unit test
 
 <div class="tldr">
-<b>In one sentence</b> A unit test is a small method that runs one piece of your code with known inputs and <b>asserts</b> the result is what you expect, so a test runner can check hundreds of behaviors in seconds, every time you change something.
+<b>Bir cümlədə</b> Unit test kodunuzun bir parçasını məlum girişlərlə işə salan və nəticənin gözlənildiyi kimi olduğunu <b>təsdiqləyən</b> (assert) kiçik metoddur. Beləcə test icraçısı hər dəfə nəyisə dəyişəndə yüzlərlə davranışı saniyələr ərzində yoxlaya bilir.
 </div>
 
-Without tests, every change is a gamble: did fixing this break that? With tests, you change code confidently, because a red test tells you within seconds. Tests also act as **living documentation**: they show exactly how a class is meant to be used.
+Testlər olmadan hər dəyişiklik qumardır: bunu düzəltmək onu sındırdımı? Testlərlə kodu inamla dəyişirsiniz, çünki qırmızı test bunu saniyələr ərzində sizə deyir. Testlər həm də **canlı sənəddir**: sinfin necə istifadə olunmalı olduğunu dəqiq göstərir.
 
-## Real-life analogy
+## Həyatdan bənzətmə
 
 <div class="analogy">
 
-Unit tests are like the **checklist a pilot runs before every flight**. Each item is small and quick: flaps move, fuel is right, lights work. Nobody skips it because "it worked yesterday". Running it every time catches the one thing that changed.
+Unit testlər **pilotun hər uçuşdan əvvəl keçdiyi yoxlama siyahısına** bənzəyir. Hər bənd kiçik və sürətlidir: qanadçıqlar hərəkət edir, yanacaq düzgündür, işıqlar işləyir. Heç kim "dünən işləyirdi" deyə onu buraxmır. Onu hər dəfə keçmək dəyişən o bir şeyi tutur.
 
-Arrange, Act, Assert is the recipe for each item: **set up** the situation, **do** the thing, **check** what happened.
+Arrange, Act, Assert (Hazırla, İcra et, Yoxla) hər bəndin reseptidir: vəziyyəti **hazırla**, işi **gör**, nə baş verdiyini **yoxla**.
 
 </div>
 
-## Watch it: red, green, refactor
+## İzlə: qırmızı, yaşıl, refaktor
 
 <script setup>
 const stages = [
-  { title: 'Red', text: 'Write a test for behavior that doesn\'t exist yet. Run it, and watch it <b>fail</b>. That proves the test can actually detect a problem.', sample: '[Fact]\npublic void Discount_is_10_percent_over_100()\n{\n    var total = Pricing.ApplyDiscount(200m);\n    Assert.Equal(180m, total);   // fails: method returns 200\n}' },
-  { title: 'Green', text: 'Write the <b>simplest</b> code that makes the test pass. Don\'t gold-plate it yet.', sample: 'public static decimal ApplyDiscount(decimal total)\n    => total > 100 ? total * 0.9m : total;' },
-  { title: 'Refactor', text: 'With the test as a safety net, clean up names and structure. Re-run: still green means you didn\'t break anything.', sample: 'const decimal Threshold = 100m, Rate = 0.10m;\npublic static decimal ApplyDiscount(decimal total)\n    => total > Threshold ? total * (1 - Rate) : total;' },
-  { title: 'Edge cases', text: 'Add tests for the boundaries: exactly 100, zero, negative values. Bugs live at the edges.', sample: '[Theory]\n[InlineData(100, 100)]\n[InlineData(200, 180)]\n[InlineData(0, 0)]' },
-  { title: 'Run always', text: 'Tests run on every build and every pull request in CI. A failing test blocks the merge, so a bug never reaches users silently.', sample: 'dotnet test\nPassed! Failed: 0, Passed: 42, Total: 42' }
+  { title: 'Qırmızı', text: 'Hələ mövcud olmayan davranış üçün test yazın. Onu işə salın və <b>uğursuz olmasına</b> baxın. Bu, testin həqiqətən problemi aşkarlaya bildiyini sübut edir.', sample: '[Fact]\npublic void Discount_is_10_percent_over_100()\n{\n    var total = Pricing.ApplyDiscount(200m);\n    Assert.Equal(180m, total);   // uğursuz: metod 200 qaytarır\n}' },
+  { title: 'Yaşıl', text: 'Testi keçirən <b>ən sadə</b> kodu yazın. Hələ onu bəzəməyin.', sample: 'public static decimal ApplyDiscount(decimal total)\n    => total > 100 ? total * 0.9m : total;' },
+  { title: 'Refaktor', text: 'Test təhlükəsizlik toru olduqca adları və quruluşu səliqəyə salın. Yenidən işə salın: hələ yaşıldırsa, heç nəyi sındırmamısınız.', sample: 'const decimal Threshold = 100m, Rate = 0.10m;\npublic static decimal ApplyDiscount(decimal total)\n    => total > Threshold ? total * (1 - Rate) : total;' },
+  { title: 'Sərhəd halları', text: 'Sərhədlər üçün testlər əlavə edin: tam 100, sıfır, mənfi dəyərlər. Səhvlər kənarlarda yaşayır.', sample: '[Theory]\n[InlineData(100, 100)]\n[InlineData(200, 180)]\n[InlineData(0, 0)]' },
+  { title: 'Həmişə işə sal', text: 'Testlər CI-da hər qurulmada və hər pull request-də işləyir. Uğursuz test birləşdirməni bloklayır, ona görə səhv heç vaxt istifadəçilərə səssizcə çatmır.', sample: 'dotnet test\nPassed! Failed: 0, Passed: 42, Total: 42' }
 ]
 
 const quiz = [
-  { q: 'What are the three parts of a well-structured test?', options: ['Setup, Teardown, Report', 'Arrange, Act, Assert', 'Given, Then, Else', 'Build, Run, Deploy'], answer: 1, why: 'Arrange the inputs, Act by calling the code under test, Assert the outcome.' },
-  { q: 'What is the difference between <code>[Fact]</code> and <code>[Theory]</code> in xUnit?', options: ['None', 'A Fact has no parameters; a Theory runs once per data row', 'A Theory is slower', 'Facts are for async code'], answer: 1, why: 'Theories with InlineData or MemberData test the same behavior across many inputs.' },
-  { q: 'A good unit test should NOT...', options: ['Run in milliseconds', 'Depend on a real database, the network or the current time', 'Have a descriptive name', 'Test one behavior'], answer: 1, why: 'External dependencies make tests slow and flaky. Replace them with test doubles, or cover them in integration tests.' },
-  { q: 'Why make a new test fail first?', options: ['Tradition', 'To prove the test can catch the bug, rather than always passing', 'It is faster', 'xUnit requires it'], answer: 1, why: 'A test that never fails gives false confidence. Seeing it red once shows it really checks something.' }
+  { q: 'Yaxşı qurulmuş testin üç hissəsi hansılardır?', options: ['Setup, Teardown, Report', 'Arrange, Act, Assert', 'Given, Then, Else', 'Build, Run, Deploy'], answer: 1, why: 'Girişləri hazırla (Arrange), test olunan kodu çağır (Act), nəticəni yoxla (Assert).' },
+  { q: 'xUnit-də <code>[Fact]</code> ilə <code>[Theory]</code> arasında fərq nədir?', options: ['Heç biri', 'Fact-ın parametri yoxdur; Theory hər məlumat sətri üçün bir dəfə işləyir', 'Theory daha yavaşdır', 'Fact-lar async kod üçündür'], answer: 1, why: 'InlineData və ya MemberData ilə Theory-lər eyni davranışı çoxlu girişlər üzrə yoxlayır.' },
+  { q: 'Yaxşı unit test nə ETMƏMƏLİDİR?', options: ['Millisaniyələrdə işləmək', 'Real verilənlər bazasından, şəbəkədən və ya cari vaxtdan asılı olmaq', 'Təsviri adı olmaq', 'Bir davranışı yoxlamaq'], answer: 1, why: 'Xarici asılılıqlar testləri yavaş və etibarsız edir. Onları test əvəzediciləri ilə əvəz edin və ya inteqrasiya testlərində əhatə edin.' },
+  { q: 'Niyə yeni test əvvəlcə uğursuz olmalıdır?', options: ['Ənənədir', 'Həmişə keçmək əvəzinə testin səhvi tuta bildiyini sübut etmək üçün', 'Daha sürətlidir', 'xUnit tələb edir'], answer: 1, why: 'Heç vaxt uğursuz olmayan test yalançı inam verir. Onu bir dəfə qırmızı görmək həqiqətən nəyisə yoxladığını göstərir.' }
 ]
 </script>
 
-<FlowAnim title="The test-driven loop" :stages="stages" />
+<FlowAnim title="Testlə idarə olunan dövrə" :stages="stages" />
 
-## Deep dive
+## Dərinə
 
-### Setting up
+### Hazırlıq
 
 ```bash
 dotnet new xunit -o tests/Shop.Domain.Tests
@@ -47,7 +47,7 @@ dotnet add tests/Shop.Domain.Tests reference src/Shop.Domain
 dotnet test
 ```
 
-### Anatomy of a test
+### Testin quruluşu
 
 ```csharp
 public class CartTests
@@ -55,23 +55,23 @@ public class CartTests
     [Fact]
     public void Adding_an_item_increases_the_total()
     {
-        // Arrange
+        // Arrange (hazırla)
         var cart = new Cart();
 
-        // Act
+        // Act (icra et)
         cart.Add(new Item("Book", 12.50m), quantity: 2);
 
-        // Assert
+        // Assert (yoxla)
         Assert.Equal(25.00m, cart.Total);
     }
 }
 ```
 
-- The test class is a plain class, and each `[Fact]` is one test.
-- xUnit creates a **new instance of the class for every test**, so tests can't leak state to each other. Shared setup goes in the constructor.
-- Name tests after the **behavior**: `Withdraw_more_than_balance_throws`, not `Test1`.
+- Test sinfi adi sinifdir və hər `[Fact]` bir testdir.
+- xUnit **hər test üçün sinfin yeni nümunəsini** yaradır, ona görə testlər bir-birinə vəziyyət ötürə bilməz. Ortaq hazırlıq konstruktora yazılır.
+- Testləri **davranışa** görə adlandırın: `Test1` yox, `Withdraw_more_than_balance_throws`.
 
-### Data-driven tests
+### Məlumatla idarə olunan testlər
 
 ```csharp
 [Theory]
@@ -82,7 +82,7 @@ public void Validates_email(string input, bool expected)
     => Assert.Equal(expected, EmailValidator.IsValid(input));
 ```
 
-### Useful assertions
+### Faydalı təsdiqləmələr
 
 ```csharp
 Assert.True(result.IsSuccess);
@@ -95,21 +95,21 @@ Assert.Equal("Insufficient funds.", ex.Message);
 await Assert.ThrowsAsync<TimeoutException>(() => client.FetchAsync());
 ```
 
-Many teams add a fluent assertion library (Shouldly, AwesomeAssertions) for messages like `cart.Total.ShouldBe(25m)`.
+Bir çox komanda `cart.Total.ShouldBe(25m)` kimi mesajlar üçün axıcı təsdiqləmə kitabxanası (Shouldly, AwesomeAssertions) əlavə edir.
 
-### What makes a good unit test (FIRST)
+### Yaxşı unit testi nə edir (FIRST)
 
 | | |
 |---|---|
-| **F**ast | milliseconds, so you run them constantly |
-| **I**solated | no shared state, any order, no real I/O |
-| **R**epeatable | same result every run: no clocks, randomness or network |
-| **S**elf-validating | pass or fail on its own, with no reading of logs |
-| **T**imely | written alongside the code, not months later |
+| **F**ast (sürətli) | millisaniyələr, ona görə onları daim işə salırsınız |
+| **I**solated (təcrid olunmuş) | ortaq vəziyyət yoxdur, istənilən ardıcıllıq, real I/O yoxdur |
+| **R**epeatable (təkrarlana bilən) | hər dəfə eyni nəticə: saat, təsadüfilik və ya şəbəkə yoxdur |
+| **S**elf-validating (özünü yoxlayan) | loqları oxumadan özü keçir və ya uğursuz olur |
+| **T**imely (vaxtında) | aylar sonra yox, kodla birlikdə yazılır |
 
-### Testing code that depends on time
+### Vaxtdan asılı kodu test etmək
 
-`DateTime.Now` makes tests unrepeatable. Inject `TimeProvider` instead:
+`DateTime.Now` testləri təkrarlana bilməz edir. Əvəzinə `TimeProvider` inyeksiya edin:
 
 ```csharp
 public class Subscription(TimeProvider clock)
@@ -122,18 +122,18 @@ var clock = new FakeTimeProvider(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpa
 Assert.True(new Subscription(clock).IsExpired(new DateTimeOffset(2025, 12, 31, 0, 0, 0, TimeSpan.Zero)));
 ```
 
-### Coverage
+### Əhatə (coverage)
 
-`dotnet test --collect:"XPlat Code Coverage"` shows which lines your tests run. Use coverage to find **untested areas**, not as a target: 100% coverage with weak assertions proves little.
+`dotnet test --collect:"XPlat Code Coverage"` testlərinizin hansı sətirləri işlətdiyini göstərir. Əhatədən hədəf kimi yox, **test olunmamış sahələri** tapmaq üçün istifadə edin: zəif təsdiqləmələrlə 100% əhatə az şey sübut edir.
 
-## Common mistakes
+## Tipik səhvlər
 
-- **Testing implementation details** (private methods, exact call sequences). Test observable behavior, so refactoring doesn't break tests.
-- **Several behaviors in one test.** When it fails you don't know which one broke. One reason to fail per test.
-- **Logic in tests.** `if` and loops in a test can hide bugs. Keep tests straight-line.
-- **Flaky tests** that depend on time, order or the network. Fix or delete them: a test nobody trusts is worse than none.
-- **No assertion at all.** A test that only calls the method passes even when the result is wrong.
+- **Reallaşdırma detallarını test etmək** (private metodlar, dəqiq çağırış ardıcıllıqları). Müşahidə olunan davranışı test edin ki, refaktor testləri sındırmasın.
+- **Bir testdə bir neçə davranış.** Uğursuz olanda hansının sındığını bilmirsiniz. Hər test üçün uğursuzluğun bir səbəbi olsun.
+- **Testlərdə məntiq.** Testdəki `if` və döngülər səhvləri gizlədə bilər. Testləri düz xətli saxlayın.
+- Vaxtdan, ardıcıllıqdan və ya şəbəkədən asılı olan **etibarsız (flaky) testlər**. Onları düzəldin və ya silin: heç kimin etibar etmədiyi test heç olmamasından pisdir.
+- **Heç bir təsdiqləmə yoxdur.** Yalnız metodu çağıran test nəticə səhv olsa belə keçir.
 
 <Quiz :questions="quiz" />
 
-**Next:** [Mocks & test doubles →](/testing/mocks-and-test-doubles)
+**Növbəti:** [Mock-lar və test əvəzediciləri →](/testing/mocks-and-test-doubles)

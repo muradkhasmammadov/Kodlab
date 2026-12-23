@@ -17,6 +17,9 @@
  *   showStack / showHeap : hide a panel when a lesson doesn't need it
  */
 import { ref, computed, watch, onBeforeUnmount } from 'vue'
+import { t, useLang } from '../i18n'
+const { lang } = useLang()
+const u = computed(() => t[lang.value].ui)
 
 const props = defineProps({
   code: { type: String, required: true },
@@ -108,7 +111,7 @@ watch(() => props.steps, () => go(0))
     <div class="st-grid" :class="{ 'no-mem': !showStack && !showHeap }">
       <!-- CODE -->
       <div class="st-code">
-        <div class="st-label">Code</div>
+        <div class="st-label">{{ u.code }}</div>
         <pre><code><div
           v-for="(l, n) in lines" :key="n"
           class="ln" :class="{ active: step.line === n + 1 }"
@@ -118,7 +121,7 @@ watch(() => props.steps, () => go(0))
       <!-- MEMORY -->
       <div class="st-mem" :class="{ single: !(showStack && showHeap) }" v-if="showStack || showHeap">
         <div v-if="showStack" class="st-stack">
-          <div class="st-label">Stack</div>
+          <div class="st-label">{{ u.stack }}</div>
           <TransitionGroup name="pop" tag="div">
             <div v-for="f in [...(step.stack || [])].reverse()" :key="f.frame" class="frame">
               <div class="frame-name">{{ f.frame }}()</div>
@@ -132,11 +135,11 @@ watch(() => props.steps, () => go(0))
               </TransitionGroup>
             </div>
           </TransitionGroup>
-          <div v-if="!(step.stack || []).length" class="empty">empty</div>
+          <div v-if="!(step.stack || []).length" class="empty">{{ u.empty }}</div>
         </div>
 
         <div v-if="showHeap" class="st-heap">
-          <div class="st-label">Heap</div>
+          <div class="st-label">{{ u.heap }}</div>
           <TransitionGroup name="pop" tag="div" class="heap-items">
             <div
               v-for="o in step.heap || []" :key="o.id"
@@ -152,18 +155,18 @@ watch(() => props.steps, () => go(0))
                 <span class="vval" v-if="fl.ref" :style="{ background: colorOf(fl.ref) }">→ {{ fl.ref }}</span>
                 <span class="fval" v-else>{{ fl.value }}</span>
               </div>
-              <div v-if="o.garbage" class="gtag">no references · garbage</div>
+              <div v-if="o.garbage" class="gtag">{{ u.noRefs }}</div>
             </div>
           </TransitionGroup>
-          <div v-if="!(step.heap || []).length" class="empty">empty</div>
+          <div v-if="!(step.heap || []).length" class="empty">{{ u.empty }}</div>
         </div>
       </div>
     </div>
 
     <div v-if="step.output" class="st-console">
-      <div class="st-label">Console</div>
+      <div class="st-label">{{ u.console }}</div>
       <div v-for="(o, n) in step.output" :key="n" class="out">{{ o }}</div>
-      <div v-if="!step.output.length" class="out dim">(nothing printed yet)</div>
+      <div v-if="!step.output.length" class="out dim">{{ u.nothing }}</div>
     </div>
 
     <Transition name="fade" mode="out-in">
@@ -174,10 +177,10 @@ watch(() => props.steps, () => go(0))
     </Transition>
 
     <div class="st-controls">
-      <button class="ghost" @click="reset" title="Restart" aria-label="Restart">↺</button>
-      <button @click="stop(); back()" :disabled="i === 0" title="Back (←)" class="ghost">← Back</button>
-      <button class="primary" @click="toggle" title="Play / pause (space)">{{ playing ? 'Pause' : 'Play' }}</button>
-      <button @click="stop(); next()" :disabled="i === steps.length - 1" title="Next (→)" class="ghost">Next →</button>
+      <button class="ghost" @click="reset" :title="u.restart" :aria-label="u.restart">↺</button>
+      <button @click="stop(); back()" :disabled="i === 0" title="Back (←)" class="ghost">{{ u.back }}</button>
+      <button class="primary" @click="toggle" title="Play / pause (space)">{{ playing ? u.pause : u.play }}</button>
+      <button @click="stop(); next()" :disabled="i === steps.length - 1" title="Next (→)" class="ghost">{{ u.next }}</button>
       <div class="progress">
         <div class="bar" :style="{ width: ((i + 1) / steps.length) * 100 + '%' }"></div>
       </div>

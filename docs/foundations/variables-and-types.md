@@ -1,18 +1,18 @@
-# Variables & types
+# Dəyişənlər, tiplər və null
 
 <div class="tldr">
-<b>In one sentence</b> A <b>variable</b> is a named box in memory, and its <b>type</b> decides what can go in the box, how big the box is, and what you can do with it.
+<b>Bir cümlədə</b> <b>Dəyişən</b> yaddaşda adı olan bir qutudur, onun <b>tipi</b> isə qutuya nə qoymaq olduğunu, qutunun nə qədər böyük olduğunu və onunla nə etmək mümkün olduğunu müəyyən edir.
 </div>
 
-## Real-life analogy
+## Həyatdan bənzətmə
 
 <div class="analogy">
 
-Think of a kitchen with labelled containers: an **egg carton** only holds eggs, a **bottle** only holds liquid. You can't pour milk into an egg carton. C# works the same way: a variable of type `int` only holds whole numbers, and the compiler stops you if you try to put text in it. This is called being **statically typed**.
+Etiketli qabları olan bir mətbəx təsəvvür edin: **yumurta qabına** yalnız yumurta qoyulur, **butulkaya** isə yalnız maye tökülür. Yumurta qabına süd tökmək olmaz. C# da eyni cür işləyir: `int` tipli dəyişən yalnız tam ədədləri saxlayır və ora mətn qoymağa çalışsanız, kompilyator sizi dayandırır. Buna **statik tipləşdirmə** deyilir.
 
 </div>
 
-## Watch it
+## İzlə
 
 <script setup>
 const code = `int age = 25;
@@ -20,9 +20,9 @@ double price = 9.99;
 bool isOpen = true;
 char grade = 'A';
 string name = "Ada";
-var count = 10;      // compiler infers: int
+var count = 10;      // kompilyator müəyyən edir: int
 age = age + 1;
-// age = "old";      // compile error!`
+// age = "old";      // kompilyasiya xətası!`
 
 const main = (vars) => [{ frame: 'Main', vars }]
 const v1 = { name: 'age', type: 'int', value: '25' }
@@ -34,116 +34,116 @@ const v6 = { name: 'count', type: 'int', value: '10' }
 const s1 = { id: '#1', type: 'string', value: '"Ada"' }
 
 const steps = [
-  { line: 1, text: '<code>int</code> = a whole number (32 bits = 4 bytes). The box <code>age</code> is created and <b>25</b> is stored directly inside it.', stack: main([v1]), heap: [] },
-  { line: 2, text: '<code>double</code> = a number with decimals (8 bytes). Use <code>decimal</code> for money, because <code>double</code> can have tiny rounding errors.', stack: main([v1, v2]), heap: [] },
-  { line: 3, text: '<code>bool</code> holds only <code>true</code> or <code>false</code>. It is perfect for yes/no questions.', stack: main([v1, v2, v3]), heap: [] },
-  { line: 4, text: '<code>char</code> holds a <b>single</b> character, written in single quotes.', stack: main([v1, v2, v3, v4]), heap: [] },
-  { line: 5, text: '<code>string</code> is different! The text lives on the <b>heap</b>, and the variable only holds an <b>arrow (reference)</b> to it. We explain why in <a href="../memory/value-vs-reference">Value vs reference types</a>.', stack: main([v1, v2, v3, v4, v5]), heap: [s1] },
-  { line: 6, text: '<code>var</code> lets the compiler <b>figure out the type</b> from the value. <code>count</code> is still an <code>int</code>, fixed forever. <code>var</code> is <b>not</b> "any type".', stack: main([v1, v2, v3, v4, v5, v6]), heap: [s1] },
-  { line: 7, text: 'Variables can change their <b>value</b>. <code>age</code> becomes 26.', stack: main([{ ...v1, value: '26' }, v2, v3, v4, v5, v6]), heap: [s1] },
-  { line: 8, text: 'But they can <b>never change their type</b>. Putting a string into an <code>int</code> box fails <b>at compile time</b>, before the program even runs. This catches a huge number of bugs early.', stack: main([{ ...v1, value: '26' }, v2, v3, v4, v5, v6]), heap: [s1] }
+  { line: 1, text: '<code>int</code> = tam ədəd (32 bit = 4 bayt). <code>age</code> qutusu yaradılır və <b>25</b> birbaşa onun içinə yazılır.', stack: main([v1]), heap: [] },
+  { line: 2, text: '<code>double</code> = kəsr hissəsi olan ədəd (8 bayt). Pul üçün <code>decimal</code> istifadə edin, çünki <code>double</code>-da kiçik yuvarlaqlaşdırma xətaları ola bilər.', stack: main([v1, v2]), heap: [] },
+  { line: 3, text: '<code>bool</code> yalnız <code>true</code> və ya <code>false</code> saxlayır. Bəli/xeyr sualları üçün idealdır.', stack: main([v1, v2, v3]), heap: [] },
+  { line: 4, text: '<code>char</code> tək dırnaq içində yazılan <b>bir</b> simvol saxlayır.', stack: main([v1, v2, v3, v4]), heap: [] },
+  { line: 5, text: '<code>string</code> fərqlidir! Mətn <b>heap</b>-də yaşayır, dəyişən isə ona yalnız <b>ox (istinad)</b> saxlayır. Bunun səbəbini <a href="../memory/value-vs-reference">Stek, heap və istinadlar</a> dərsində izah edirik.', stack: main([v1, v2, v3, v4, v5]), heap: [s1] },
+  { line: 6, text: '<code>var</code> kompilyatora tipi dəyərdən <b>özü müəyyən etməyə</b> imkan verir. <code>count</code> yenə də <code>int</code>-dir və həmişəlik elə qalır. <code>var</code> "istənilən tip" <b>demək deyil</b>.', stack: main([v1, v2, v3, v4, v5, v6]), heap: [s1] },
+  { line: 7, text: 'Dəyişənlər <b>dəyərini</b> dəyişə bilər. <code>age</code> 26 olur.', stack: main([{ ...v1, value: '26' }, v2, v3, v4, v5, v6]), heap: [s1] },
+  { line: 8, text: 'Amma <b>tipini heç vaxt dəyişə bilməz</b>. <code>int</code> qutusuna sətir qoymaq <b>kompilyasiya zamanı</b>, proqram işə düşməzdən əvvəl xəta verir. Bu, çoxlu səhvi erkən tutur.', stack: main([{ ...v1, value: '26' }, v2, v3, v4, v5, v6]), heap: [s1] }
 ]
 
 const quiz = [
-  { q: 'What is the type of <code>x</code> in <code>var x = 3.5;</code>?', options: ['<code>var</code>', '<code>int</code>', '<code>double</code>', 'It can change later'], answer: 2, why: '<code>3.5</code> is a <code>double</code> literal, so the compiler makes <code>x</code> a <code>double</code>, permanently.' },
-  { q: 'Which type should you use for money?', options: ['<code>float</code>', '<code>double</code>', '<code>decimal</code>', '<code>int</code>'], answer: 2, why: '<code>decimal</code> stores base-10 digits exactly, so 0.1 + 0.2 really equals 0.3.' },
-  { q: 'When is <code>int n = "hello";</code> caught?', options: ['At compile time', 'When the line runs', 'Never', 'Only in Release builds'], answer: 0, why: 'C# is statically typed: the compiler checks types before the program runs.' },
-  { q: 'With <code>string? name = null;</code>, what is <code>name?.Length ?? 0</code>?', options: ['<code>null</code>', '<code>0</code>', 'It throws <code>NullReferenceException</code>', 'It doesn\'t compile'], answer: 1, why: '<code>?.</code> stops at the null and gives <code>null</code>, and then <code>??</code> replaces that with 0. Nothing throws.' }
+  { q: '<code>var x = 3.5;</code> sətrində <code>x</code>-in tipi nədir?', options: ['<code>var</code>', '<code>int</code>', '<code>double</code>', 'Sonra dəyişə bilər'], answer: 2, why: '<code>3.5</code> <code>double</code> literalıdır, ona görə kompilyator <code>x</code>-i həmişəlik <code>double</code> edir.' },
+  { q: 'Pul üçün hansı tipdən istifadə etməlisiniz?', options: ['<code>float</code>', '<code>double</code>', '<code>decimal</code>', '<code>int</code>'], answer: 2, why: '<code>decimal</code> onluq rəqəmləri dəqiq saxlayır, ona görə 0.1 + 0.2 həqiqətən 0.3-ə bərabərdir.' },
+  { q: '<code>int n = "hello";</code> nə vaxt aşkarlanır?', options: ['Kompilyasiya zamanı', 'Sətir icra olunanda', 'Heç vaxt', 'Yalnız Release qurulmasında'], answer: 0, why: 'C# statik tipləşdirilib: kompilyator tipləri proqram işə düşməzdən əvvəl yoxlayır.' },
+  { q: '<code>string? name = null;</code> olduqda <code>name?.Length ?? 0</code> nədir?', options: ['<code>null</code>', '<code>0</code>', '<code>NullReferenceException</code> atır', 'Kompilyasiya olunmur'], answer: 1, why: '<code>?.</code> null-da dayanır və <code>null</code> verir, sonra <code>??</code> onu 0 ilə əvəz edir. Heç nə istisna atmır.' }
 ]
 </script>
 
 <Stepper :code="code" :steps="steps" />
 
-## Deep dive
+## Dərinə
 
-### The built-in types you'll use most
+### Ən çox istifadə edəcəyiniz daxili tiplər
 
-| C# keyword | .NET type | Size | Example | Notes |
+| C# açar sözü | .NET tipi | Ölçü | Nümunə | Qeyd |
 |---|---|---|---|---|
-| `int` | `System.Int32` | 4 bytes | `42` | ≈ ±2.1 billion |
-| `long` | `System.Int64` | 8 bytes | `42L` | very large whole numbers |
-| `double` | `System.Double` | 8 bytes | `3.14` | fast, but tiny rounding errors |
-| `decimal` | `System.Decimal` | 16 bytes | `9.99m` | exact, use for money |
-| `bool` | `System.Boolean` | 1 byte | `true` | |
-| `char` | `System.Char` | 2 bytes | `'A'` | one UTF-16 character |
-| `string` | `System.String` | varies | `"hi"` | reference type, immutable |
+| `int` | `System.Int32` | 4 bayt | `42` | ≈ ±2,1 milyard |
+| `long` | `System.Int64` | 8 bayt | `42L` | çox böyük tam ədədlər |
+| `double` | `System.Double` | 8 bayt | `3.14` | sürətli, amma kiçik yuvarlaqlaşdırma xətaları var |
+| `decimal` | `System.Decimal` | 16 bayt | `9.99m` | dəqiqdir, pul üçün istifadə edin |
+| `bool` | `System.Boolean` | 1 bayt | `true` | |
+| `char` | `System.Char` | 2 bayt | `'A'` | bir UTF-16 simvolu |
+| `string` | `System.String` | dəyişir | `"hi"` | istinad tipi, dəyişməzdir |
 
-`int` is just a **nickname** (alias) for `System.Int32`. They are exactly the same thing.
+`int` sadəcə `System.Int32`-nin **ləqəbidir** (alias). Bunlar tamamilə eyni şeydir.
 
-### Why `0.1 + 0.2 != 0.3` with `double`
+### Niyə `double` ilə `0.1 + 0.2 != 0.3`
 
 ```csharp
-Console.WriteLine(0.1 + 0.2 == 0.3);     // False 
-Console.WriteLine(0.1m + 0.2m == 0.3m);  // True 
+Console.WriteLine(0.1 + 0.2 == 0.3);     // False
+Console.WriteLine(0.1m + 0.2m == 0.3m);  // True
 ```
 
-A `double` stores numbers in **binary**. Just as 1/3 can't be written exactly in decimal (0.3333…), 0.1 can't be stored exactly in binary. `decimal` stores **base-10 digits**, so it is exact for money.
+`double` ədədləri **ikilik** sistemdə saxlayır. 1/3-ü onluq sistemdə dəqiq yazmaq olmadığı kimi (0,3333…), 0,1-i də ikilik sistemdə dəqiq saxlamaq olmur. `decimal` **onluq rəqəmlər** saxlayır, ona görə pul üçün dəqiqdir.
 
-### Overflow: when the box is too small
+### Daşma: qutu kiçik olanda
 
 ```csharp
 int big = int.MaxValue;   // 2,147,483,647
-big = big + 1;            // -2,147,483,648 (it wraps around!)
+big = big + 1;            // -2,147,483,648 (dövrə vurub başa qayıdır!)
 
-checked { big = int.MaxValue + 1; } // throws OverflowException instead
+checked { big = int.MaxValue + 1; } // bunun əvəzinə OverflowException atır
 ```
 
-### Default values
+### Standart dəyərlər
 
-Fields that you don't set get a **default value**: `0`, `false`, `'\0'`, or `null` for references. **Local** variables, though, must be assigned before you use them. The compiler enforces this.
+Təyin etmədiyiniz sahələr **standart dəyər** alır: `0`, `false`, `'\0'` və ya istinadlar üçün `null`. **Lokal** dəyişənlər isə istifadədən əvvəl mütləq təyin olunmalıdır. Kompilyator buna nəzarət edir.
 
-## Nullability: "no value at all"
+## Null: "heç bir dəyər yoxdur"
 
-`null` means **"this variable points at nothing"**. It is the most common source of crashes in .NET: calling a member on `null` throws a `NullReferenceException`. C# gives you tools to say **up front** whether something may be missing, and to handle it safely.
+`null` **"bu dəyişən heç nəyə işarə etmir"** deməkdir. Bu, .NET-də ən çox rast gəlinən çökmə səbəbidir: `null` üzərində üzv çağırmaq `NullReferenceException` atır. C# nəyinsə olmaya biləcəyini **əvvəlcədən** bildirmək və bunu təhlükəsiz idarə etmək üçün alətlər verir.
 
-### Nullable value types: `int?`
+### Null ola bilən dəyər tipləri: `int?`
 
-A plain `int` always holds a number. Add `?` and it can also be `null`, which is handy for "not answered yet":
+Adi `int` həmişə ədəd saxlayır. `?` əlavə etsəniz, o, `null` da ola bilər. Bu, "hələ cavab verilməyib" vəziyyəti üçün əlverişlidir:
 
 ```csharp
 int? age = null;              // Nullable<int>
 if (age.HasValue)
     Console.WriteLine(age.Value);
-int years = age ?? 0;         // use 0 when age is null
+int years = age ?? 0;         // age null-dursa, 0 istifadə et
 ```
 
-### Nullable reference types: `string?`
+### Null ola bilən istinad tipləri: `string?`
 
-In modern projects (`<Nullable>enable</Nullable>`, on by default since .NET 6), the compiler tracks nulls for you:
+Müasir layihələrdə (`<Nullable>enable</Nullable>`, .NET 6-dan bəri standart olaraq açıqdır) kompilyator null-ları sizin üçün izləyir:
 
 ```csharp
-string  name     = "Ada";     // promised never to be null
-string? nickname = null;      // allowed to be null
+string  name     = "Ada";     // heç vaxt null olmayacağına söz verilib
+string? nickname = null;      // null ola bilər
 
-Console.WriteLine(nickname.Length);   // warning: may be null
+Console.WriteLine(nickname.Length);   // xəbərdarlıq: null ola bilər
 ```
 
-This is a **compile-time check only**. At runtime `string` and `string?` are the same type, so take the warnings seriously instead of silencing them with `!`.
+Bu, **yalnız kompilyasiya zamanı yoxlamadır**. İcra zamanı `string` və `string?` eyni tipdir, ona görə xəbərdarlıqları `!` ilə susdurmaq əvəzinə ciddi qəbul edin.
 
-### The null operators
+### Null operatorları
 
-| Operator | Name | Meaning | Example |
+| Operator | Adı | Mənası | Nümunə |
 |---|---|---|---|
-| `?.` | null-conditional | stop and give `null` if the left side is null | `user?.Address?.City` |
-| `??` | null-coalescing | use the right side if the left is null | `name ?? "guest"` |
-| `??=` | null-coalescing assignment | assign only if currently null | `cache ??= Load();` |
-| `is null` | null check | the safest way to test for null | `if (user is null) return;` |
-| `!` | null-forgiving | "trust me, it's not null" (silences the warning) | `nickname!.Length` |
+| `?.` | null-şərtli | sol tərəf null-dursa, dayan və `null` ver | `user?.Address?.City` |
+| `??` | null-birləşdirmə | sol tərəf null-dursa, sağ tərəfi istifadə et | `name ?? "guest"` |
+| `??=` | null-birləşdirmə ilə təyin | yalnız hazırda null-dursa təyin et | `cache ??= Load();` |
+| `is null` | null yoxlaması | null-u yoxlamağın ən etibarlı yolu | `if (user is null) return;` |
+| `!` | null-bağışlayan | "inan, null deyil" (xəbərdarlığı susdurur) | `nickname!.Length` |
 
-They combine nicely:
+Onlar bir yerdə gözəl işləyir:
 
 ```csharp
-int length = nickname?.Length ?? 0;   // 0 when nickname is null
+int length = nickname?.Length ?? 0;   // nickname null-dursa, 0
 ```
 
-## Common mistakes
+## Tipik səhvlər
 
-- Thinking `var` means "dynamic". It doesn't: the type is fixed at compile time.
-- Using `double` or `float` for money. Use `decimal`.
-- Forgetting the suffix: `decimal d = 9.99;` fails. You need `9.99m`.
-- Dividing integers: `5 / 2` is `2`, not `2.5`. Use `5 / 2.0`.
-- Silencing nullable warnings with `!` instead of handling the `null` case. The warning was right, and the crash will come at runtime.
+- `var`-ı "dinamik" sanmaq. Elə deyil: tip kompilyasiya zamanı müəyyən olunur və dəyişmir.
+- Pul üçün `double` və ya `float` istifadə etmək. `decimal` istifadə edin.
+- Suffiksi unutmaq: `decimal d = 9.99;` xəta verir. `9.99m` lazımdır.
+- Tam ədədləri bölmək: `5 / 2` `2.5` yox, `2`-dir. `5 / 2.0` yazın.
+- `null` halını idarə etmək əvəzinə nullable xəbərdarlıqlarını `!` ilə susdurmaq. Xəbərdarlıq haqlı idi və çökmə icra zamanı gələcək.
 
 <Quiz :questions="quiz" />
 
-**Next:** [Control flow →](/foundations/control-flow)
+**Növbəti:** [İdarəetmə axını →](/foundations/control-flow)

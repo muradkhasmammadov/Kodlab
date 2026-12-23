@@ -1,116 +1,116 @@
-# How C# code runs
+# C# necə işləyir
 
 <div class="tldr">
-<b>In one sentence</b> Your C# code is first compiled into a universal in-between language called <b>IL</b>, and then, while the program runs, the <b>.NET runtime</b> turns that IL into real machine instructions for your exact computer.
+<b>Bir cümlədə</b> C# kodunuz əvvəlcə <b>IL</b> adlanan universal aralıq dilə kompilyasiya olunur, sonra isə proqram işləyərkən <b>.NET runtime</b> həmin IL-i məhz sizin kompüteriniz üçün real maşın təlimatlarına çevirir.
 </div>
 
-## Real-life analogy
+## Həyatdan bənzətmə
 
 <div class="analogy">
 
-Imagine you write a recipe in **English** (C#). Before you share it, a translator turns it into a **universal picture-recipe** (IL) that anyone in the world can follow. When a cook in Japan picks it up, a **local helper** (the JIT compiler) reads the picture-recipe and explains each step in **Japanese** (machine code for that CPU), right when the cook needs it.
+Təsəvvür edin ki, bir resepti **azərbaycanca** (C#) yazırsınız. Paylaşmazdan əvvəl tərcüməçi onu dünyada hər kəsin başa düşəcəyi **şəkilli universal reseptə** (IL) çevirir. Yaponiyadakı aşpaz onu götürəndə **yerli köməkçi** (JIT kompilyatoru) şəkilli resepti oxuyur və hər addımı aşpaza lazım olduğu anda **yapon dilində** (həmin prosessor üçün maşın kodu) izah edir.
 
 </div>
 
-You write the recipe once, and it works in every kitchen. That's why the same `.dll` can run on Windows, Linux and macOS.
+Resepti bir dəfə yazırsınız və o, hər mətbəxdə işləyir. Elə buna görə eyni `.dll` faylı Windows, Linux və macOS-da işləyə bilir.
 
-## Watch the journey
+## Yolu izlə
 
-Press **▶ Play**, or click any stage.
+**Başlat** düyməsini basın və ya istənilən mərhələyə klikləyin.
 
 <script setup>
 const stages = [
   {
-    icon: '', title: 'C# source code',
-    text: 'You write human-readable code in <code>.cs</code> files. Computers cannot run this directly.',
+    title: 'C# mənbə kodu',
+    text: 'Siz <code>.cs</code> fayllarında insanın oxuya biləcəyi kod yazırsınız. Kompüter bunu birbaşa icra edə bilmir.',
     sample: 'int Add(int a, int b)\n{\n    return a + b;\n}'
   },
   {
-    icon: '', title: 'Roslyn compiler',
-    text: 'When you run <code>dotnet build</code>, the C# compiler (called <b>Roslyn</b>) checks your code for errors (wrong types, missing semicolons…) and translates it. This happens <b>once, on your machine</b>.'
+    title: 'Roslyn kompilyatoru',
+    text: '<code>dotnet build</code> işlədəndə C# kompilyatoru (<b>Roslyn</b>) kodunuzu xətalara görə yoxlayır (səhv tiplər, unudulmuş nöqtəli vergül…) və onu tərcümə edir. Bu, <b>bir dəfə, sizin kompüterinizdə</b> baş verir.'
   },
   {
-    icon: '', title: 'IL in a .dll',
-    text: 'The result is <b>IL (Intermediate Language)</b> stored in a <code>.dll</code> file (an <b>assembly</b>). IL is like assembly language for an imaginary CPU. The .dll also holds <b>metadata</b>: a description of every type and method.',
-    sample: 'ldarg.1   // push a onto the evaluation stack\nldarg.2   // push b\nadd       // pop both, push a + b\nret       // return the top value'
+    title: '.dll daxilində IL',
+    text: 'Nəticə <code>.dll</code> faylında (<b>assembly</b>) saxlanılan <b>IL (Intermediate Language)</b> olur. IL xəyali prosessor üçün assembler dilinə bənzəyir. .dll faylında həmçinin <b>metaməlumat</b> da var: hər tipin və metodun təsviri.',
+    sample: 'ldarg.1   // a-nı hesablama stekinə qoy\nldarg.2   // b-ni qoy\nadd       // ikisini götür, a + b qoy\nret       // yuxarıdakı dəyəri qaytar'
   },
   {
-    icon: '', title: 'CLR loads it',
-    text: 'When you start the program, the <b>CLR (Common Language Runtime)</b> loads the assembly, checks that the IL is safe, and prepares the types. The CLR is the "engine" of .NET: it also handles memory (garbage collection), exceptions and threads.'
+    title: 'CLR onu yükləyir',
+    text: 'Proqramı başladanda <b>CLR (Common Language Runtime)</b> assembly-ni yükləyir, IL-in təhlükəsiz olduğunu yoxlayır və tipləri hazırlayır. CLR .NET-in "mühərrikidir": yaddaşı (zibil yığımı), istisnaları və axınları da o idarə edir.'
   },
   {
-    icon: '', title: 'JIT compiler',
-    text: 'The first time a method is called, the <b>JIT (Just-In-Time) compiler</b> turns its IL into <b>native machine code</b> for your CPU (x64, ARM…). The result is cached, so the second call is instant. Hot methods are later <b>re-compiled with more optimizations</b> (this is called <i>tiered compilation</i>).',
-    sample: 'lea eax, [rdx+r8]   ; x64 machine code\nret'
+    title: 'JIT kompilyatoru',
+    text: 'Metod ilk dəfə çağırılanda <b>JIT (Just-In-Time) kompilyatoru</b> onun IL-ini prosessorunuz (x64, ARM…) üçün <b>native maşın koduna</b> çevirir. Nəticə yadda saxlanılır, ona görə ikinci çağırış dərhal olur. Tez-tez işləyən metodlar sonra <b>daha çox optimallaşdırma ilə yenidən kompilyasiya olunur</b> (buna <i>pilləli kompilyasiya</i> deyilir).',
+    sample: 'lea eax, [rdx+r8]   ; x64 maşın kodu\nret'
   },
   {
-    icon: '', title: 'CPU runs it',
-    text: 'Now the processor executes real machine instructions. Your <code>Add(2, 3)</code> returns <b>5</b>.'
+    title: 'Prosessor icra edir',
+    text: 'İndi prosessor real maşın təlimatlarını icra edir. <code>Add(2, 3)</code> çağırışınız <b>5</b> qaytarır.'
   }
 ]
 
 const quiz = [
   {
-    q: 'What does the Roslyn compiler produce?',
-    options: ['Machine code for your CPU', 'IL (Intermediate Language) inside a .dll', 'JavaScript', 'A Windows-only .exe'],
+    q: 'Roslyn kompilyatoru nə yaradır?',
+    options: ['Prosessorunuz üçün maşın kodu', '.dll daxilində IL (Intermediate Language)', 'JavaScript', 'Yalnız Windows üçün .exe'],
     answer: 1,
-    why: 'Roslyn turns C# into IL. Machine code is produced later, by the JIT, when the program runs.'
+    why: 'Roslyn C#-ı IL-ə çevirir. Maşın kodunu sonra, proqram işləyəndə JIT yaradır.'
   },
   {
-    q: 'When does the JIT compile a method?',
-    options: ['When you run <code>dotnet build</code>', 'The first time the method is called', 'Never: IL is interpreted', 'Only in Debug mode'],
+    q: 'JIT metodu nə vaxt kompilyasiya edir?',
+    options: ['<code>dotnet build</code> işlədəndə', 'Metod ilk dəfə çağırılanda', 'Heç vaxt: IL interpretasiya olunur', 'Yalnız Debug rejimində'],
     answer: 1,
-    why: 'Just-In-Time means "right before it is needed": the first call to a method triggers its compilation.'
+    why: 'Just-In-Time "lazım olandan bir az əvvəl" deməkdir: metodun ilk çağırışı onun kompilyasiyasını işə salır.'
   },
   {
-    q: 'Why can the same .dll run on Linux and Windows?',
-    options: ['Because it contains machine code for both', 'Because IL is CPU-independent, and each OS has its own CLR that compiles it', 'Because of Docker', 'It can\'t'],
+    q: 'Niyə eyni .dll həm Linux, həm də Windows-da işləyə bilir?',
+    options: ['Çünki hər ikisi üçün maşın kodu saxlayır', 'Çünki IL prosessordan asılı deyil və hər ƏS-in onu kompilyasiya edən öz CLR-i var', 'Docker sayəsində', 'İşləyə bilməz'],
     answer: 1,
-    why: 'IL does not depend on any CPU or OS. The local runtime turns it into native code.'
+    why: 'IL heç bir prosessordan və ya əməliyyat sistemindən asılı deyil. Onu yerli runtime native koda çevirir.'
   }
 ]
 </script>
 
-<FlowAnim title="From C# to the CPU" :stages="stages" />
+<FlowAnim title="C#-dan prosessora qədər" :stages="stages" />
 
-## Deep dive
+## Dərinə
 
-### What is ".NET", exactly?
+### ".NET" əslində nədir?
 
-The word ".NET" covers several things. Here they are:
+".NET" sözü bir neçə şeyi əhatə edir:
 
-| Piece | What it is |
+| Hissə | Nədir |
 |---|---|
-| **C#** | The *language*: the text you write. (F# and VB.NET also compile to IL.) |
-| **Roslyn** | The *compiler*: C# → IL. |
-| **IL / CIL** | The *in-between language* stored in `.dll` files. |
-| **CLR** | The *runtime engine*: loads IL, JIT-compiles it, manages memory. |
-| **BCL** | The *Base Class Library*: ready-made code like `List<T>`, `File`, `HttpClient`. |
-| **SDK** | The *tools*: the `dotnet` command, compiler, templates. |
+| **C#** | *Dil*: yazdığınız mətn. (F# və VB.NET də IL-ə kompilyasiya olunur.) |
+| **Roslyn** | *Kompilyator*: C# → IL. |
+| **IL / CIL** | `.dll` fayllarında saxlanılan *aralıq dil*. |
+| **CLR** | *İcra mühərriki*: IL-i yükləyir, JIT ilə kompilyasiya edir, yaddaşı idarə edir. |
+| **BCL** | *Base Class Library*: `List<T>`, `File`, `HttpClient` kimi hazır kod. |
+| **SDK** | *Alətlər*: `dotnet` əmri, kompilyator, şablonlar. |
 
-### Why not compile straight to machine code, like C++?
+### Niyə C++ kimi birbaşa maşın koduna kompilyasiya etmirik?
 
-Using IL gives you a few big wins:
+IL bir neçə böyük üstünlük verir:
 
-- **Portable:** one `.dll` runs on any OS and CPU that has a .NET runtime.
-- **Safe:** the runtime can verify the code and manage memory for you.
-- **Optimized for *your* machine:** the JIT knows the exact CPU it is running on and can use its special instructions.
+- **Daşınan:** bir `.dll` .NET runtime olan istənilən ƏS və prosessorda işləyir.
+- **Təhlükəsiz:** runtime kodu yoxlaya və yaddaşı sizin yerinizə idarə edə bilir.
+- ***Sizin* kompüter üçün optimallaşdırılmış:** JIT hansı prosessorda işlədiyini dəqiq bilir və onun xüsusi təlimatlarından istifadə edə bilir.
 
-The price is a small **startup cost**, because methods must be JIT-compiled the first time. When startup speed really matters, .NET can also compile ahead of time with **Native AOT** (covered later in the roadmap).
+Bunun qiyməti kiçik **başlanğıc xərcidir**, çünki metodlar ilk dəfə JIT ilə kompilyasiya olunmalıdır. Başlanğıc sürəti həqiqətən vacib olanda .NET əvvəlcədən **Native AOT** ilə də kompilyasiya edə bilir (proqramın sonrakı hissəsində).
 
-### See it yourself
+### Özünüz baxın
 
-You can look at the IL of any code:
+İstənilən kodun IL-inə baxa bilərsiniz:
 
-- Online: paste code into [sharplab.io](https://sharplab.io) and choose **IL** or **JIT Asm** on the right.
-- Locally: open a `.dll` with **ILSpy** or **dotPeek**.
+- Onlayn: kodu [sharplab.io](https://sharplab.io) saytına yapışdırın və sağda **IL** və ya **JIT Asm** seçin.
+- Lokal: `.dll` faylını **ILSpy** və ya **dotPeek** ilə açın.
 
-## Common mistakes
+## Tipik səhvlər
 
-- **"C# is interpreted."** No. IL is always **compiled** to machine code before it runs (by the JIT, or ahead of time with AOT).
-- **"A .dll is machine code."** A .NET `.dll` holds **IL plus metadata**, not CPU instructions.
-- **"Compiling once means it never compiles again."** Roslyn runs once, at build time. The JIT runs every time the app starts.
+- **"C# interpretasiya olunur."** Xeyr. IL icra olunmazdan əvvəl həmişə maşın koduna **kompilyasiya olunur** (JIT ilə, ya da AOT ilə əvvəlcədən).
+- **".dll maşın kodudur."** .NET `.dll` faylı prosessor təlimatlarını yox, **IL və metaməlumatı** saxlayır.
+- **"Bir dəfə kompilyasiya olundusa, bir daha olunmur."** Roslyn bir dəfə, qurulma zamanı işləyir. JIT isə tətbiq hər başlayanda işləyir.
 
 <Quiz :questions="quiz" />
 
-**Next:** [Variables, types & nullability →](/foundations/variables-and-types)
+**Növbəti:** [Dəyişənlər, tiplər və null →](/foundations/variables-and-types)

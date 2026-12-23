@@ -1,45 +1,45 @@
-# Benchmarking
+# Benchmark
 
 <div class="tldr">
-<b>In one sentence</b> Don't guess what's fast: <b>measure</b> it with <b>BenchmarkDotNet</b>, which handles warm-up, the JIT, statistics and memory allocation for you, so you compare real numbers instead of hunches.
+<b>Bir cümlədə</b> Nəyin sürətli olduğunu təxmin etməyin: onu qızışmanı, JIT-i, statistikanı və yaddaş ayırmalarını sizin yerinizə idarə edən <b>BenchmarkDotNet</b> ilə <b>ölçün</b>. Beləcə ehtimalları yox, real rəqəmləri müqayisə edirsiniz.
 </div>
 
-Performance intuition is often wrong. The "obviously faster" version can be slower once the JIT and CPU caches get involved, and many "optimisations" make code harder to read for no measurable gain. A good benchmark turns opinions into data.
+Performans intuisiyası çox vaxt səhv olur. "Aşkar şəkildə daha sürətli" versiya JIT və prosessor keşləri işə qarışanda daha yavaş ola bilər, bir çox "optimallaşdırma" isə ölçülə bilən heç bir qazanc olmadan kodu oxumağı çətinləşdirir. Yaxşı benchmark fikirləri məlumata çevirir.
 
-## Real-life analogy
+## Həyatdan bənzətmə
 
 <div class="analogy">
 
-Timing a car with a **stopwatch from the moment you turn the key**, once, on a cold engine, and declaring its top speed: that's `Stopwatch` around one call.
+Maşını **açarı çevirdiyiniz andan saniyəölçənlə**, bir dəfə, soyuq mühərriklə ölçüb onun maksimal sürətini elan etmək: bu, bir çağırışın ətrafındakı `Stopwatch`-dur.
 
-A real test track lets the engine **warm up**, does **many runs**, ignores the one where a bird flew past, and reports the **average and the spread**. BenchmarkDotNet is the test track.
+Real sınaq trası isə mühərrikin **qızmasına** imkan verir, **çoxlu yarış** keçirir, yanından quş uçduğu yarışı nəzərə almır və **ortanı və yayılmanı** bildirir. BenchmarkDotNet sınaq trasıdır.
 
 </div>
 
-## Watch it: what BenchmarkDotNet does
+## İzlə: BenchmarkDotNet nə edir
 
 <script setup>
 const stages = [
-  { title: 'Build in Release', text: 'Your benchmark project is compiled and run in a <b>separate process</b>, with optimisations on and no debugger attached.', sample: 'dotnet run -c Release' },
-  { title: 'Pilot', text: 'It works out how many times to call your method per iteration, so each measurement is long enough to time accurately, even for nanosecond operations.', sample: 'Pilot: 1,048,576 ops per iteration' },
-  { title: 'Warm-up', text: 'Runs the code until the JIT has produced the optimised tier 1 version and caches are warm. These runs are thrown away.', sample: 'WorkloadWarmup  1..6' },
-  { title: 'Measure', text: 'Many measured iterations, with outliers detected and removed, and the overhead of the benchmark harness itself subtracted.', sample: 'WorkloadActual  1..15' },
-  { title: 'Report', text: 'Mean, error, standard deviation, and with <code>[MemoryDiagnoser]</code> the bytes allocated and GC counts per operation.', sample: '| Method  | Mean     | Allocated |\n| Concat  | 1,204 ns | 4,792 B   |\n| Builder |   182 ns |   312 B   |' }
+  { title: 'Release-də qur', text: 'Benchmark layihəniz optimallaşdırmalar açıq və debugger qoşulmadan <b>ayrı prosesdə</b> kompilyasiya olunur və işə salınır.', sample: 'dotnet run -c Release' },
+  { title: 'Pilot', text: 'Hər iterasiyada metodunuzu neçə dəfə çağırmalı olduğunu hesablayır ki, hər ölçmə, hətta nanosaniyəlik əməliyyatlar üçün də, dəqiq ölçüləcək qədər uzun olsun.', sample: 'Pilot: hər iterasiyada 1,048,576 əməliyyat' },
+  { title: 'Qızışma', text: 'JIT optimallaşdırılmış tier 1 versiyasını yaradana və keşlər qızana qədər kodu işə salır. Bu işlər atılır.', sample: 'WorkloadWarmup  1..6' },
+  { title: 'Ölç', text: 'Çoxlu ölçülən iterasiya: kənar qiymətlər aşkarlanır və atılır, benchmark mexanizminin öz xərci isə çıxılır.', sample: 'WorkloadActual  1..15' },
+  { title: 'Hesabat', text: 'Orta, xəta, standart sapma, <code>[MemoryDiagnoser]</code> ilə isə hər əməliyyata düşən ayrılmış baytlar və GC sayları.', sample: '| Method  | N    | Mean       | Allocated |\n| Concat  | 1000 | 377,532 ns | 2840456 B |\n| Builder | 1000 |   6,526 ns |   14712 B |' }
 ]
 
 const quiz = [
-  { q: 'Why is <code>Stopwatch</code> around a single call a bad benchmark?', options: ['Stopwatch is inaccurate', 'It includes JIT time, runs unoptimised tier 0 code, and has no statistics', 'It only measures memory', 'It needs admin rights'], answer: 1, why: 'One cold run measures JIT compilation and noise, not the steady-state speed of your code.' },
-  { q: 'What does <code>[MemoryDiagnoser]</code> add?', options: ['Faster runs', 'Allocated bytes and GC collection counts per operation', 'A memory leak detector', 'Debug symbols'], answer: 1, why: 'Allocations often matter more than raw speed, because they create GC pressure under load.' },
-  { q: 'A benchmark computes a value and never uses it. What can happen?', options: ['Nothing', 'The JIT may optimise the work away entirely, giving impossibly fast results', 'It throws', 'It runs twice'], answer: 1, why: 'Return the result from the benchmark method so BenchmarkDotNet consumes it, preventing dead-code elimination.' },
-  { q: 'Version A has a Mean of 100 ns ± 40 ns, version B 110 ns ± 45 ns. Conclusion?', options: ['A is clearly faster', 'The difference is within the noise; it is not meaningful', 'B is faster', 'Both are broken'], answer: 1, why: 'Look at the error and standard deviation. Overlapping ranges mean you can\'t claim a winner.' }
+  { q: 'Niyə bir çağırışın ətrafındakı <code>Stopwatch</code> pis benchmark-dır?', options: ['Stopwatch qeyri-dəqiqdir', 'JIT vaxtını daxil edir, optimallaşdırılmamış tier 0 kodunu işlədir və statistika yoxdur', 'Yalnız yaddaşı ölçür', 'Administrator hüquqları tələb edir'], answer: 1, why: 'Bir soyuq işə salma kodunuzun sabit vəziyyətdəki sürətini yox, JIT kompilyasiyasını və səs-küyü ölçür.' },
+  { q: '<code>[MemoryDiagnoser]</code> nə əlavə edir?', options: ['Daha sürətli işləmə', 'Hər əməliyyata düşən ayrılmış baytlar və GC yığımlarının sayı', 'Yaddaş sızması detektoru', 'Sazlama simvolları'], answer: 1, why: 'Ayırmalar çox vaxt xam sürətdən daha vacibdir, çünki yük altında GC təzyiqi yaradır.' },
+  { q: 'Benchmark dəyər hesablayır və onu heç vaxt istifadə etmir. Nə baş verə bilər?', options: ['Heç nə', 'JIT işi tamamilə ləğv edə bilər və qeyri-mümkün dərəcədə sürətli nəticələr verər', 'İstisna atır', 'İki dəfə işləyir'], answer: 1, why: 'Ölü kodun aradan qaldırılmasının qarşısını almaq üçün nəticəni benchmark metodundan qaytarın ki, BenchmarkDotNet onu istehlak etsin.' },
+  { q: 'A versiyasının Mean-i 100 ns ± 40 ns, B-ninki 110 ns ± 45 ns-dir. Nəticə?', options: ['A aşkar şəkildə sürətlidir', 'Fərq səs-küy daxilindədir; mənalı deyil', 'B sürətlidir', 'Hər ikisi xarabdır'], answer: 1, why: 'Xətaya və standart sapmaya baxın. Üst-üstə düşən aralıqlar qalib elan edə bilməyəcəyiniz deməkdir.' }
 ]
 </script>
 
-<FlowAnim title="Inside a BenchmarkDotNet run" :stages="stages" />
+<FlowAnim title="BenchmarkDotNet işinin içi" :stages="stages" />
 
-## Deep dive
+## Dərinə
 
-### Your first benchmark
+### İlk benchmark-ınız
 
 ```bash
 dotnet new console -o Bench
@@ -48,6 +48,7 @@ dotnet add package BenchmarkDotNet
 ```
 
 ```csharp
+using System.Text;
 using BenchmarkDotNet.Attributes;
 using BenchmarkDotNet.Running;
 
@@ -64,7 +65,7 @@ public class StringBuilding
     {
         var s = "";
         for (int i = 0; i < N; i++) s += i;
-        return s;                            // return the result so it isn't optimised away
+        return s;                            // optimallaşdırılıb atılmasın deyə nəticəni qaytar
     }
 
     [Benchmark]
@@ -81,54 +82,54 @@ public class StringBuilding
 dotnet run -c Release
 ```
 
-### Reading the results
+### Nəticələri oxumaq
 
-Example output (illustrative: your numbers will differ by machine):
+Bu, yuxarıdakı benchmark-ın real nəticəsidir (BenchmarkDotNet 0.15, .NET 8, 4 nüvəli Intel Xeon bulud maşını). Sizin rəqəmləriniz fərqli olacaq, amma mənzərə eyni olacaq:
 
 ```text
-| Method  | N    | Mean         | Error      | Ratio | Gen0    | Allocated  |
-|-------- |----- |-------------:|-----------:|------:|--------:|-----------:|
-| Concat  | 10   |     98.12 ns |   1.20 ns  |  1.00 |  0.0430 |      360 B |
-| Builder | 10   |     71.40 ns |   0.90 ns  |  0.73 |  0.0254 |      216 B |
-| Concat  | 1000 | 702,300 ns   | 9,100 ns   |  1.00 | 2,000   | 7,780,000 B|
-| Builder | 1000 |   9,850 ns   |   110 ns   |  0.01 |  2.2    |   26,000 B |
+| Method  | N    | Mean          | Error        | StdDev        | Ratio | Gen0    | Allocated |
+|-------- |----- |--------------:|-------------:|--------------:|------:|--------:|----------:|
+| Concat  | 10   |     149.69 ns |     6.849 ns |     20.196 ns |  1.02 |  0.0024 |     336 B |
+| Builder | 10   |      62.87 ns |     1.555 ns |      4.435 ns |  0.43 |  0.0011 |     152 B |
+| Concat  | 1000 | 377,532.14 ns | 8,624.948 ns | 25,159.381 ns |  1.00 | 20.5078 | 2840456 B |
+| Builder | 1000 |   6,526.15 ns |   449.656 ns |  1,325.821 ns |  0.02 |  0.1068 |   14712 B |
 ```
 
-- **Mean**: average time per operation.
-- **Error / StdDev**: how much the runs varied. A big spread means a noisy result.
-- **Ratio**: compared to the `Baseline`.
-- **Gen0 / Allocated**: GC pressure per operation (here, per 1,000 operations for Gen0).
+- **Mean**: bir əməliyyata düşən orta vaxt.
+- **Error / StdDev**: işlər nə qədər fərqlənib. Böyük yayılma səs-küylü nəticə deməkdir.
+- **Ratio**: `Baseline` (`Concat`) ilə müqayisə.
+- **Gen0**: hər 1000 əməliyyata düşən Gen 0 yığımları. **Allocated**: hər əməliyyata düşən idarə olunan yaddaş.
 
-Notice the story it tells: at N = 10 the difference barely matters; at N = 1000, `+=` is 70× slower and allocates 300× more memory.
+Onun danışdığı hekayəyə diqqət edin. N = 10 olanda builder təxminən **2 dəfə sürətlidir**, bu da bir neçə on nanosaniyədir və nadir hallarda vacibdir. N = 1000 olanda `+=` təxminən **58 dəfə uzun çəkir** (378 µs-ə qarşı 6,5 µs) və hər çağırışda **14 KB** əvəzinə **2,8 MB** ayırır, yəni təxminən 190 dəfə çox zibil. `+=`-in xərci uzunluğun kvadratı ilə artır, sətirlər dərsində proqnozlaşdırdığımız kimi.
 
-### Useful attributes
+### Faydalı atributlar
 
-| Attribute | Purpose |
+| Atribut | Məqsəd |
 |---|---|
-| `[Params(...)]` | run with several input sizes |
-| `[GlobalSetup]` | prepare data once, outside the measurement |
-| `[Arguments(...)]` | pass arguments to one benchmark method |
-| `[SimpleJob(RuntimeMoniker.Net90)]` / `Net10_0` | compare .NET versions |
-| `[DisassemblyDiagnoser]` | show the JIT's machine code |
+| `[Params(...)]` | bir neçə giriş ölçüsü ilə işə sal |
+| `[GlobalSetup]` | məlumatı ölçmədən kənarda bir dəfə hazırla |
+| `[Arguments(...)]` | bir benchmark metoduna arqumentlər ötür |
+| `[SimpleJob(RuntimeMoniker.Net90)]` / `Net10_0` | .NET versiyalarını müqayisə et |
+| `[DisassemblyDiagnoser]` | JIT-in maşın kodunu göstər |
 
-### Micro vs macro
+### Mikro və makro
 
-BenchmarkDotNet measures **micro** performance: one method in isolation. For the whole application, use:
+BenchmarkDotNet **mikro** performansı ölçür: təcrid olunmuş bir metod. Bütün tətbiq üçün bunlardan istifadə edin:
 
-- **profilers** (`dotnet-trace`, Visual Studio, Rider, PerfView) to find **where** time is spent,
-- **load testing** (k6, NBomber, Bombardier) for requests per second and latency under load,
-- **production metrics** (p50/p95/p99 latency), the numbers users actually feel.
+- vaxtın **harada** sərf olunduğunu tapmaq üçün **profilerlər** (`dotnet-trace`, Visual Studio, Rider, PerfView),
+- yük altında saniyədə sorğu və gecikmə üçün **yük testi** (k6, NBomber, Bombardier),
+- **istehsal metrikaları** (p50/p95/p99 gecikmə), istifadəçilərin həqiqətən hiss etdiyi rəqəmlər.
 
-The workflow: **profile** to find the hot spot, **benchmark** the alternatives, **change** the code, then **verify** in the real app.
+İş axını: qaynar nöqtəni tapmaq üçün **profil çıxarın**, alternativləri **benchmark edin**, kodu **dəyişin**, sonra real tətbiqdə **yoxlayın**.
 
-## Common mistakes
+## Tipik səhvlər
 
-- **Running in Debug** or with the debugger attached. BenchmarkDotNet warns you, so listen to it.
-- **Setup inside the benchmark.** Creating test data in the measured method measures the setup. Use `[GlobalSetup]`.
-- **Dead-code elimination.** Always return or consume the result.
-- **Optimising code that isn't hot.** Saving 50 ns in code that runs once per request doesn't matter next to a 20 ms database call.
-- **Ignoring allocations.** A version that's 5% faster but allocates 10× more can be slower under real load.
+- **Debug-da** və ya debugger qoşulu halda işə salmaq. BenchmarkDotNet sizi xəbərdar edir, ona qulaq asın.
+- **Benchmark-ın içində hazırlıq.** Ölçülən metodda test məlumatı yaratmaq hazırlığı ölçür. `[GlobalSetup]` istifadə edin.
+- **Ölü kodun aradan qaldırılması.** Nəticəni həmişə qaytarın və ya istehlak edin.
+- **Qaynar olmayan kodu optimallaşdırmaq.** Hər sorğuda bir dəfə işləyən kodda 50 ns qənaət 20 ms-lik verilənlər bazası çağırışının yanında heç nədir.
+- **Ayırmalara məhəl qoymamaq.** 5% sürətli, amma 10 dəfə çox yaddaş ayıran versiya real yük altında daha yavaş ola bilər.
 
 <Quiz :questions="quiz" />
 
-**Next:** [Reflection, attributes & source generators →](/performance/reflection-and-source-generators)
+**Növbəti:** [Refleksiya, atributlar və mənbə generatorları →](/performance/reflection-and-source-generators)

@@ -5,19 +5,29 @@ export type Lang = 'en' | 'az'
 
 export function useLang() {
   const { page } = useData()
-  const lang = computed<Lang>(() => (page.value.relativePath.startsWith('az/') ? 'az' : 'en'))
+  // Azerbaijani is the default (site root); English pages live under en/.
+  const lang = computed<Lang>(() => (page.value.relativePath.startsWith('en/') ? 'en' : 'az'))
   /** Home page for the current language (with the site base). */
-  const home = computed(() => withBase(lang.value === 'az' ? '/az/' : '/'))
-  return { lang, home }
+  const home = computed(() => withBase(lang.value === 'en' ? '/en/' : '/'))
+  /** A language-neutral link ("/oop/encapsulation") for the current language, with the base. */
+  const href = (link: string) => withBase(lang.value === 'en' ? '/en' + link : link)
+  return { lang, home, href }
 }
 
 export const t = {
   en: {
+    ui: {
+      code: 'Code', stack: 'Stack', heap: 'Heap', console: 'Console', empty: 'empty', nothing: '(nothing printed yet)',
+      back: '← Back', next: 'Next →', play: 'Play', pause: 'Pause', restart: 'Restart', stage: 'Stage',
+      noRefs: 'no references · garbage', min: 'min',
+      quiz: { title: 'Check yourself', correct: 'Correct!', wrong: 'Not quite.', score: 'Score', perfect: 'Perfect!', again: 'Try again', answered: 'answered', review: 'Review this lesson' },
+      gc: { gen0: 'new & young · collected often', gen1: 'buffer · collected sometimes', gen2: 'long-lived · collected rarely', collecting: 'collecting', reachable: 'reachable', garbage: 'garbage', marked: 'marked by GC' }
+    },
     tagline: 'C# & .NET field guide',
     nav: { curriculum: 'Curriculum', lab: 'Visual lab', how: 'How it works' },
     startLearning: 'Start learning',
     hero: {
-      chip: 'C# & .NET · EN / AZ',
+      chip: 'C# & .NET · AZ / EN',
       title: ['Learn the', 'machine', 'behind the code.'],
       lead: 'A calm, visual field guide to C# and .NET — from your first variable to the request pipeline. Read the idea, watch it move, then check yourself.',
       primary: 'Start with foundations',
@@ -33,6 +43,11 @@ export const t = {
       lessons: 'lessons',
       startHere: 'Start here',
       soon: 'Coming soon',
+      quiz: 'Take the module quiz',
+      finalMeta: 'Wrap-up',
+      finalTitle: 'Final quiz',
+      finalLead: 'Twenty questions from every module. A quick way to see what has stuck and what to revisit.',
+      finalButton: 'Start the final quiz',
       level: { beginner: 'Beginner', intermediate: 'Intermediate', advanced: 'Advanced' }
     },
     lab: {
@@ -51,14 +66,21 @@ export const t = {
       ]
     },
     cta: { eyebrow: 'Ready?', title: 'Trace your first program.', button: 'Start lesson 01' },
-    footer: { line: 'A calm, visual field guide to C# and .NET.', built: 'Built for curious developers. English + Azerbaijani.', top: 'Back to top' }
+    footer: { line: 'A calm, visual field guide to C# and .NET.', built: 'Built for curious developers. Azerbaijani + English.', top: 'Back to top' }
   },
   az: {
+    ui: {
+      code: 'Kod', stack: 'Stek', heap: 'Heap', console: 'Konsol', empty: 'boş', nothing: '(hələ heç nə çap olunmayıb)',
+      back: '← Geri', next: 'İrəli →', play: 'Başlat', pause: 'Dayan', restart: 'Yenidən', stage: 'Mərhələ',
+      noRefs: 'istinad yoxdur · zibil', min: 'dəq',
+      quiz: { title: 'Özünü yoxla', correct: 'Düzdür!', wrong: 'Tam deyil.', score: 'Nəticə', perfect: 'Əla!', again: 'Yenidən cəhd et', answered: 'cavablandı', review: 'Bu dərsi təkrarla' },
+      gc: { gen0: 'yeni və gənc · tez-tez yığılır', gen1: 'bufer · bəzən yığılır', gen2: 'uzunömürlü · nadir hallarda yığılır', collecting: 'yığılır', reachable: 'əlçatan', garbage: 'zibil', marked: 'GC tərəfindən işarələndi' }
+    },
     tagline: 'C# və .NET bələdçisi',
-    nav: { curriculum: 'Proqram', lab: 'Vizual laboratoriya', how: 'Necə işləyir' },
+    nav: { curriculum: 'Proqram', lab: 'Laboratoriya', how: 'Necə işləyir' },
     startLearning: 'Öyrənməyə başla',
     hero: {
-      chip: 'C# və .NET · EN / AZ',
+      chip: 'C# və .NET · AZ / EN',
       title: ['Kodun arxasındakı', 'maşını', 'öyrən.'],
       lead: 'C# və .NET üçün sakit, vizual bələdçi — ilk dəyişəndən sorğu konveyerinə qədər. İdeyanı oxu, hərəkətdə izlə, sonra özünü yoxla.',
       primary: 'Əsaslardan başla',
@@ -74,6 +96,11 @@ export const t = {
       lessons: 'dərs',
       startHere: 'Buradan başla',
       soon: 'Tezliklə',
+      quiz: 'Modul testini həll et',
+      finalMeta: 'Yekun',
+      finalTitle: 'Yekun test',
+      finalLead: 'Bütün modullardan iyirmi sual. Nəyin yadda qaldığını və nəyi təkrarlamaq lazım olduğunu tez görmək üçün.',
+      finalButton: 'Yekun testə başla',
       level: { beginner: 'Başlanğıc', intermediate: 'Orta', advanced: 'İrəli' }
     },
     lab: {
@@ -92,6 +119,6 @@ export const t = {
       ]
     },
     cta: { eyebrow: 'Hazırsan?', title: 'İlk proqramını izlə.', button: '01-ci dərsə başla' },
-    footer: { line: 'C# və .NET üçün sakit, vizual bələdçi.', built: 'Maraqlı developerlər üçün. İngilis + Azərbaycan dili.', top: 'Yuxarı qayıt' }
+    footer: { line: 'C# və .NET üçün sakit, vizual bələdçi.', built: 'Maraqlı developerlər üçün. Azərbaycan + ingilis dili.', top: 'Yuxarı qayıt' }
   }
 }

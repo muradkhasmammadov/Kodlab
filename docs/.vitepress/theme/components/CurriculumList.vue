@@ -1,9 +1,9 @@
 <script setup>
 // The module-by-module lesson map (home page "The path" section).
 import { withBase } from 'vitepress'
-import { modules } from '../curriculum'
+import { modules, quizLink, finalQuizLink } from '../curriculum'
 import { t, useLang } from '../i18n'
-const { lang } = useLang()
+const { lang, href } = useLang()
 const pad = (n) => String(n).padStart(2, '0')
 </script>
 
@@ -14,27 +14,41 @@ const pad = (n) => String(n).padStart(2, '0')
         <div class="mod-meta"><span class="num">{{ pad(i + 1) }}</span><span class="rule"></span><span>{{ m.lessons.length }} {{ t[lang].path.lessons }}</span></div>
         <h3>{{ m.title[lang] }}</h3>
         <p>{{ m.blurb[lang] }}</p>
+        <a class="mod-quiz" :href="href(quizLink(m))">{{ t[lang].path.quiz }} <span aria-hidden="true">→</span></a>
       </div>
       <div class="lessons">
         <component
           :is="l.link ? 'a' : 'div'"
           v-for="(l, j) in m.lessons" :key="j"
           class="lesson" :class="{ soon: !l.link }"
-          :href="l.link ? withBase(l.link) : undefined"
+          :href="l.link ? href(l.link) : undefined"
         >
           <span class="badge">{{ pad(j + 1) }}</span>
           <span class="body">
             <span class="title">{{ l.title[lang] }}<span v-if="l.start" class="start">{{ t[lang].path.startHere }}</span></span>
-            <span class="meta">{{ l.link ? t[lang].path.level[l.level] + ' · ' + l.min + ' min' : t[lang].path.soon }}</span>
+            <span class="meta">{{ l.link ? t[lang].path.level[l.level] + ' · ' + l.min + ' ' + t[lang].ui.min : t[lang].path.soon }}</span>
           </span>
           <svg v-if="l.link" class="go" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11 L11 5 M6 5 H11 V10" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </component>
       </div>
     </section>
+    <section class="final">
+      <div>
+        <div class="mod-meta"><span class="num">{{ pad(modules.length + 1) }}</span><span class="rule"></span><span>{{ t[lang].path.finalMeta }}</span></div>
+        <h3>{{ t[lang].path.finalTitle }}</h3>
+        <p>{{ t[lang].path.finalLead }}</p>
+      </div>
+      <a class="k-btn k-btn-primary k-btn-lg" :href="href(finalQuizLink)">{{ t[lang].path.finalButton }} <span aria-hidden="true">→</span></a>
+    </section>
   </div>
 </template>
 
 <style scoped>
+.mod-quiz { display: inline-flex; gap: 8px; margin-top: 18px; font-weight: 700; font-size: 15px; color: var(--k-purple); border-bottom: 1.5px solid currentColor; padding-bottom: 2px; }
+.mod-quiz:hover { color: var(--k-ink); }
+.final { display: flex; justify-content: space-between; align-items: center; gap: 32px; flex-wrap: wrap; padding: 60px 0; border-top: 1px solid var(--k-line); }
+.final h3 { margin: 22px 0 10px; font-size: 38px; line-height: 1.1; font-weight: 700; letter-spacing: -0.025em; color: var(--k-ink); }
+.final p { margin: 0; max-width: 560px; color: var(--k-muted); font-size: 17px; line-height: 1.6; }
 .mod { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.25fr); gap: 64px; padding: 60px 0; border-top: 1px solid var(--k-line); }
 @media (max-width: 960px) { .mod { grid-template-columns: 1fr; gap: 28px; padding: 44px 0; } }
 .mod-meta { display: flex; align-items: center; gap: 16px; font-family: var(--k-mono); font-size: 13px; letter-spacing: .16em; text-transform: uppercase; color: var(--k-muted); }

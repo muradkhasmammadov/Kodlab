@@ -4,20 +4,23 @@
  * Objects are circles. Green = still reachable from a root. Red = garbage.
  */
 import { ref, computed, onBeforeUnmount } from 'vue'
+import { t as i18n, useLang } from '../i18n'
+const { lang } = useLang()
+const u = computed(() => i18n[lang.value].ui)
 
 // o(id, reachable)
 const o = (id, live = true) => ({ id, live })
 
 const steps = [
-  { text: 'The program starts. The <b>managed heap</b> is empty. New objects are always born in <b>Generation 0</b>.', g0: [], g1: [], g2: [] },
-  { text: 'The program creates objects with <code>new</code>. Each one is placed in <b>Gen 0</b>. Allocation is extremely fast: the runtime just moves a pointer forward.', g0: [o('A'), o('B'), o('C'), o('D'), o('E')], g1: [], g2: [] },
-  { text: 'Time passes. Some objects are no longer used: no variable points to them any more (<b>B</b>, <b>D</b>). They turn red: they are <b>garbage</b>. Nothing is freed yet.', g0: [o('A'), o('B', false), o('C'), o('D', false), o('E')], g1: [], g2: [] },
-  { text: '<b>Gen 0 is full → a Gen 0 collection starts.</b> The GC starts from the <b>roots</b> (local variables, static fields…) and <i>marks</i> every object it can reach.', g0: [o('A'), o('B', false), o('C'), o('D', false), o('E')], g1: [], g2: [], gc: 0, mark: true },
-  { text: '<b>Sweep &amp; compact:</b> the garbage is removed and the <b>survivors are promoted to Gen 1</b>. Gen 0 is empty again, ready for new objects.', g0: [], g1: [o('A'), o('C'), o('E')], g2: [] },
-  { text: 'The program keeps going. New objects arrive in Gen 0 (<b>F, G, H</b>). Most of them die young (<b>F</b>, <b>H</b>). This is the key idea: <b>most objects die young</b>.', g0: [o('F', false), o('G'), o('H', false)], g1: [o('A'), o('C', false), o('E')], g2: [] },
-  { text: '<b>A Gen 1 collection</b> (this also collects Gen 0). Gen 1 survivors move to <b>Gen 2</b>, and Gen 0 survivors move to Gen 1.', g0: [o('F', false), o('G'), o('H', false)], g1: [o('A'), o('C', false), o('E')], g2: [], gc: 1, mark: true },
-  { text: 'Result: <b>A</b> and <b>E</b> are long-lived and now sit in <b>Gen 2</b>. Gen 2 is collected <b>rarely</b> because checking it is expensive, and its objects usually stay alive anyway (caches, app settings…).', g0: [], g1: [o('G')], g2: [o('A'), o('E')] },
-  { text: '<b>Why generations?</b> Checking only the small, young Gen 0 is <b>cheap</b>, and it frees most of the garbage. That keeps your app fast. Big objects (≥ 85 KB) go straight to a separate <b>Large Object Heap</b>.', g0: [], g1: [o('G')], g2: [o('A'), o('E')] }
+  { text: { en: 'The program starts. The <b>managed heap</b> is empty. New objects are always born in <b>Generation 0</b>.', az: 'Proqram başlayır. <b>İdarə olunan heap</b> boşdur. Yeni obyektlər həmişə <b>Generation 0</b>-da yaranır.' }, g0: [], g1: [], g2: [] },
+  { text: { en: 'The program creates objects with <code>new</code>. Each one is placed in <b>Gen 0</b>. Allocation is extremely fast: the runtime just moves a pointer forward.', az: 'Proqram <code>new</code> ilə obyektlər yaradır. Hər biri <b>Gen 0</b>-a yerləşdirilir. Ayırma çox sürətlidir: runtime sadəcə göstəricini irəli çəkir.' }, g0: [o('A'), o('B'), o('C'), o('D'), o('E')], g1: [], g2: [] },
+  { text: { en: 'Time passes. Some objects are no longer used: no variable points to them any more (<b>B</b>, <b>D</b>). They turn red: they are <b>garbage</b>. Nothing is freed yet.', az: 'Vaxt keçir. Bəzi obyektlər artıq istifadə olunmur: heç bir dəyişən onlara işarə etmir (<b>B</b>, <b>D</b>). Onlar qırmızı olur: bu, <b>zibildir</b>. Hələ heç nə azad edilməyib.' }, g0: [o('A'), o('B', false), o('C'), o('D', false), o('E')], g1: [], g2: [] },
+  { text: { en: '<b>Gen 0 is full → a Gen 0 collection starts.</b> The GC starts from the <b>roots</b> (local variables, static fields…) and <i>marks</i> every object it can reach.', az: '<b>Gen 0 doldu → Gen 0 yığımı başlayır.</b> GC <b>köklərdən</b> (lokal dəyişənlər, statik sahələr…) başlayır və çata bildiyi hər obyekti <i>işarələyir</i>.' }, g0: [o('A'), o('B', false), o('C'), o('D', false), o('E')], g1: [], g2: [], gc: 0, mark: true },
+  { text: { en: '<b>Sweep &amp; compact:</b> the garbage is removed and the <b>survivors are promoted to Gen 1</b>. Gen 0 is empty again, ready for new objects.', az: '<b>Təmizləmə və sıxlaşdırma:</b> zibil silinir, <b>sağ qalanlar Gen 1-ə keçirilir</b>. Gen 0 yenidən boşdur və yeni obyektlərə hazırdır.' }, g0: [], g1: [o('A'), o('C'), o('E')], g2: [] },
+  { text: { en: 'The program keeps going. New objects arrive in Gen 0 (<b>F, G, H</b>). Most of them die young (<b>F</b>, <b>H</b>). This is the key idea: <b>most objects die young</b>.', az: 'Proqram davam edir. Gen 0-a yeni obyektlər gəlir (<b>F, G, H</b>). Onların çoxu gənc ölür (<b>F</b>, <b>H</b>). Əsas ideya budur: <b>obyektlərin çoxu gənc ölür</b>.' }, g0: [o('F', false), o('G'), o('H', false)], g1: [o('A'), o('C', false), o('E')], g2: [] },
+  { text: { en: '<b>A Gen 1 collection</b> (this also collects Gen 0). Gen 1 survivors move to <b>Gen 2</b>, and Gen 0 survivors move to Gen 1.', az: '<b>Gen 1 yığımı</b> (bu, Gen 0-ı da yığır). Gen 1-in sağ qalanları <b>Gen 2</b>-yə, Gen 0-ın sağ qalanları isə Gen 1-ə keçir.' }, g0: [o('F', false), o('G'), o('H', false)], g1: [o('A'), o('C', false), o('E')], g2: [], gc: 1, mark: true },
+  { text: { en: 'Result: <b>A</b> and <b>E</b> are long-lived and now sit in <b>Gen 2</b>. Gen 2 is collected <b>rarely</b> because checking it is expensive, and its objects usually stay alive anyway (caches, app settings…).', az: 'Nəticə: <b>A</b> və <b>E</b> uzunömürlüdür və indi <b>Gen 2</b>-dədir. Gen 2 <b>nadir hallarda</b> yığılır, çünki onu yoxlamaq bahalıdır və onun obyektləri adətən onsuz da yaşayır (keşlər, tətbiq ayarları…).' }, g0: [], g1: [o('G')], g2: [o('A'), o('E')] },
+  { text: { en: '<b>Why generations?</b> Checking only the small, young Gen 0 is <b>cheap</b>, and it frees most of the garbage. That keeps your app fast. Big objects (≥ 85 KB) go straight to a separate <b>Large Object Heap</b>.', az: '<b>Niyə nəsillər?</b> Yalnız kiçik, gənc Gen 0-ı yoxlamaq <b>ucuzdur</b> və zibilin çoxunu azad edir. Bu, tətbiqi sürətli saxlayır. Böyük obyektlər (≥ 85 KB) birbaşa ayrıca <b>Large Object Heap</b>-ə gedir.' }, g0: [], g1: [o('G')], g2: [o('A'), o('E')] }
 ]
 
 const i = ref(0)
@@ -32,9 +35,9 @@ const play = () => {
 }
 onBeforeUnmount(stop)
 const gens = computed(() => [
-  { name: 'Gen 0', sub: 'new & young · collected often', items: s.value.g0, n: 0 },
-  { name: 'Gen 1', sub: 'buffer · collected sometimes', items: s.value.g1, n: 1 },
-  { name: 'Gen 2', sub: 'long-lived · collected rarely', items: s.value.g2, n: 2 }
+  { name: 'Gen 0', sub: u.value.gc.gen0, items: s.value.g0, n: 0 },
+  { name: 'Gen 1', sub: u.value.gc.gen1, items: s.value.g1, n: 1 },
+  { name: 'Gen 2', sub: u.value.gc.gen2, items: s.value.g2, n: 2 }
 ])
 </script>
 
@@ -49,22 +52,22 @@ const gens = computed(() => [
             {{ x.id }}
           </div>
         </TransitionGroup>
-        <div v-if="s.gc !== undefined && g.n <= s.gc" class="sweep">collecting</div>
+        <div v-if="s.gc !== undefined && g.n <= s.gc" class="sweep">{{ u.gc.collecting }}</div>
       </div>
     </div>
     <div class="legend">
-      <span><i class="ball sm"></i> reachable</span>
-      <span><i class="ball sm dead"></i> garbage</span>
-      <span><i class="ball sm marked"></i> marked by GC</span>
+      <span><i class="ball sm"></i> {{ u.gc.reachable }}</span>
+      <span><i class="ball sm dead"></i> {{ u.gc.garbage }}</span>
+      <span><i class="ball sm marked"></i> {{ u.gc.marked }}</span>
     </div>
     <Transition name="fade" mode="out-in">
-      <div class="text" :key="i" v-html="s.text"></div>
+      <div class="text" :key="i" v-html="s.text[lang]"></div>
     </Transition>
     <div class="ctl">
       <button @click="stop(); i = 0" aria-label="Restart">↺</button>
-      <button @click="stop(); i--" :disabled="i === 0">← Back</button>
-      <button class="primary" @click="playing ? stop() : play()">{{ playing ? 'Pause' : 'Play' }}</button>
-      <button @click="stop(); i++" :disabled="i === steps.length - 1">Next →</button>
+      <button @click="stop(); i--" :disabled="i === 0">{{ u.back }}</button>
+      <button class="primary" @click="playing ? stop() : play()">{{ playing ? u.pause : u.play }}</button>
+      <button @click="stop(); i++" :disabled="i === steps.length - 1">{{ u.next }}</button>
       <span class="count">{{ i + 1 }} / {{ steps.length }}</span>
     </div>
   </div>

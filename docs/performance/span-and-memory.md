@@ -1,30 +1,30 @@
-# `Span<T>` & memory
+# `Span<T>` və yaddaş
 
 <div class="tldr">
-<b>In one sentence</b> A <code>Span&lt;T&gt;</code> is a <b>window</b> onto a piece of existing memory (part of an array, a string, a stack buffer) that lets you read and slice it <b>without copying or allocating</b>.
+<b>Bir cümlədə</b> <code>Span&lt;T&gt;</code> mövcud yaddaş parçasına (massivin bir hissəsinə, sətrə, stek buferinə) açılan <b>pəncərədir</b> və onu <b>kopyalamadan və yaddaş ayırmadan</b> oxumağa və hissələrə bölməyə imkan verir.
 </div>
 
-Lots of code chops data into pieces: parsing a CSV line, reading a header from a byte array, trimming a string. The classic way, `Substring` and `Split`, creates **new objects for every piece**, and in a hot loop those allocations keep the garbage collector busy. Spans let you work on slices of the original data instead.
+Çoxlu kod məlumatı parçalara bölür: CSV sətrini təhlil etmək, bayt massivindən başlıq oxumaq, sətri kəsmək. Klassik üsul, `Substring` və `Split`, **hər parça üçün yeni obyektlər** yaradır və qaynar döngüdə bu ayırmalar zibil yığıcını məşğul saxlayır. Span-lar isə orijinal məlumatın dilimləri üzərində işləməyə imkan verir.
 
-## Real-life analogy
+## Həyatdan bənzətmə
 
 <div class="analogy">
 
-You want to share **one paragraph** from a book with a friend. `Substring` is **photocopying** that paragraph onto a new sheet: it costs paper (memory) and time. A span is a **bookmark with a ruler**: "page 12, from line 4, 6 lines long". Nothing is copied. Your friend reads straight from the original book.
+Kitabdan **bir abzası** dostunuzla paylaşmaq istəyirsiniz. `Substring` həmin abzası yeni vərəqə **surətini çıxarmaqdır**: kağız (yaddaş) və vaxt aparır. Span isə **xətkeşli əlfəcindir**: "12-ci səhifə, 4-cü sətirdən, 6 sətir uzunluğunda". Heç nə kopyalanmır. Dostunuz birbaşa orijinal kitabdan oxuyur.
 
-The catch: the bookmark is only valid while the book is still on the table. That's why spans have strict rules about where they can live.
+Bir şərt var: əlfəcin yalnız kitab hələ masanın üstündə olduqca keçərlidir. Elə buna görə span-ların harada yaşaya biləcəyi barədə sərt qaydalar var.
 
 </div>
 
-## Watch it: slicing without copying
+## İzlə: kopyalamadan dilimləmək
 
 <script setup>
 const code = `string line = "2026-05-17,Ada,42";
 
-// classic: 3 new strings
+// klassik: 3 yeni sətir
 string[] parts = line.Split(',');
 
-// span: zero new strings
+// span: sıfır yeni sətir
 ReadOnlySpan<char> s = line;
 int comma = s.IndexOf(',');
 ReadOnlySpan<char> date = s[..comma];
@@ -33,64 +33,64 @@ int age = int.Parse(s[(s.LastIndexOf(',') + 1)..]);`
 const L = { id: '#1', type: 'string', value: '"2026-05-17,Ada,42"' }
 const P = [{ id: '#2', type: 'string[]', fields: [{ name: '[0]', ref: '#3' }, { name: '[1]', ref: '#4' }, { name: '[2]', ref: '#5' }] }, { id: '#3', type: 'string', value: '"2026-05-17"' }, { id: '#4', type: 'string', value: '"Ada"' }, { id: '#5', type: 'string', value: '"42"' }]
 const steps = [
-  { line: 1, text: 'One string on the heap.', stack: [{ frame: 'Main', vars: [{ name: 'line', ref: '#1' }] }], heap: [L], output: [] },
-  { line: 4, badge: '4 allocations', text: '<code>Split</code> copies every piece into a <b>new string</b>, plus a new array to hold them. That\'s fine once, but costly a million times per second.', stack: [{ frame: 'Main', vars: [{ name: 'line', ref: '#1' }, { name: 'parts', ref: '#2' }] }], heap: [L, ...P], output: [] },
-  { line: 7, badge: '0 allocations', text: 'A <code>ReadOnlySpan&lt;char&gt;</code> is just a <b>pointer + length</b>, stored on the stack. It points <b>into</b> the existing string.', stack: [{ frame: 'Main', vars: [{ name: 'line', ref: '#1' }, { name: 'parts', ref: '#2' }, { name: 's', type: 'Span', value: '#1 [0..17]' }] }], heap: [L, ...P], output: [] },
-  { line: 9, badge: '0 allocations', text: 'Slicing creates another tiny window, <code>[0..10]</code>, over the <b>same characters</b>. Nothing is copied.', stack: [{ frame: 'Main', vars: [{ name: 'line', ref: '#1' }, { name: 'parts', ref: '#2' }, { name: 's', type: 'Span', value: '#1 [0..17]' }, { name: 'date', type: 'Span', value: '#1 [0..10]' }] }], heap: [L, ...P], output: [] },
-  { line: 10, badge: '0 allocations', text: '<code>int.Parse</code> accepts a span directly, so the number is read straight out of the original text. The heap gained nothing.', stack: [{ frame: 'Main', vars: [{ name: 'line', ref: '#1' }, { name: 'parts', ref: '#2' }, { name: 'date', type: 'Span', value: '#1 [0..10]' }, { name: 'age', type: 'int', value: '42' }] }], heap: [L, ...P], output: [] }
+  { line: 1, text: 'Heap-də bir sətir.', stack: [{ frame: 'Main', vars: [{ name: 'line', ref: '#1' }] }], heap: [L], output: [] },
+  { line: 4, badge: '4 ayırma', text: '<code>Split</code> hər parçanı <b>yeni sətrə</b> kopyalayır, üstəlik onları saxlamaq üçün yeni massiv yaradır. Bir dəfə problem deyil, amma saniyədə milyon dəfə bahadır.', stack: [{ frame: 'Main', vars: [{ name: 'line', ref: '#1' }, { name: 'parts', ref: '#2' }] }], heap: [L, ...P], output: [] },
+  { line: 7, badge: '0 ayırma', text: '<code>ReadOnlySpan&lt;char&gt;</code> stekdə saxlanılan sadəcə <b>göstərici + uzunluqdur</b>. O, mövcud sətrin <b>içinə</b> işarə edir.', stack: [{ frame: 'Main', vars: [{ name: 'line', ref: '#1' }, { name: 'parts', ref: '#2' }, { name: 's', type: 'Span', value: '#1 [0..17]' }] }], heap: [L, ...P], output: [] },
+  { line: 9, badge: '0 ayırma', text: 'Dilimləmə <b>eyni simvollar</b> üzərində daha bir kiçik pəncərə, <code>[0..10]</code>, yaradır. Heç nə kopyalanmır.', stack: [{ frame: 'Main', vars: [{ name: 'line', ref: '#1' }, { name: 'parts', ref: '#2' }, { name: 's', type: 'Span', value: '#1 [0..17]' }, { name: 'date', type: 'Span', value: '#1 [0..10]' }] }], heap: [L, ...P], output: [] },
+  { line: 10, badge: '0 ayırma', text: '<code>int.Parse</code> span-ı birbaşa qəbul edir, ona görə ədəd birbaşa orijinal mətndən oxunur. Heap-ə heç nə əlavə olunmadı.', stack: [{ frame: 'Main', vars: [{ name: 'line', ref: '#1' }, { name: 'parts', ref: '#2' }, { name: 'date', type: 'Span', value: '#1 [0..10]' }, { name: 'age', type: 'int', value: '42' }] }], heap: [L, ...P], output: [] }
 ]
 
 const quiz = [
-  { q: 'What does <code>array.AsSpan(2, 3)</code> allocate?', options: ['A new 3-element array', 'Nothing: it is a view over the existing array', 'A copy on the stack', 'A string'], answer: 1, why: 'A span is a pointer and a length. Slicing never copies the data.' },
-  { q: 'Why can\'t a <code>Span&lt;T&gt;</code> be a field of a class?', options: ['It is too big', 'It is a ref struct that must stay on the stack, so it can never outlive the memory it points to', 'Classes can\'t hold structs', 'It is a compiler bug'], answer: 1, why: 'A span may point at stack memory. Storing it on the heap could leave it pointing at freed memory. Use <code>Memory&lt;T&gt;</code> for storage.' },
-  { q: 'Which type do you use across <code>await</code> or in a class field?', options: ['<code>Span&lt;T&gt;</code>', '<code>Memory&lt;T&gt;</code>', '<code>stackalloc</code>', '<code>ref T</code>'], answer: 1, why: 'Memory&lt;T&gt; is a normal struct that can live on the heap. Call <code>.Span</code> when you need to work on it synchronously.' },
-  { q: 'Changing <code>span[0] = 9</code> on <code>var span = arr.AsSpan();</code> changes...', options: ['Only the span', 'The original array', 'Nothing', 'A copy'], answer: 1, why: 'The span is a window onto the array\'s memory, so writes go to the array.' }
+  { q: '<code>array.AsSpan(2, 3)</code> nə ayırır?', options: ['Yeni 3 elementli massiv', 'Heç nə: bu, mövcud massiv üzərində görünüşdür', 'Stekdə surət', 'Sətir'], answer: 1, why: 'Span göstərici və uzunluqdur. Dilimləmə heç vaxt məlumatı kopyalamır.' },
+  { q: '<code>Span&lt;T&gt;</code> niyə sinfin sahəsi ola bilməz?', options: ['Çox böyükdür', 'O, stekdə qalmalı olan ref struct-dır, ona görə işarə etdiyi yaddaşdan çox yaşaya bilməz', 'Siniflər struct saxlaya bilməz', 'Kompilyator səhvidir'], answer: 1, why: 'Span stek yaddaşına işarə edə bilər. Onu heap-də saxlamaq azad olunmuş yaddaşa işarə etməsinə səbəb ola bilər. Saxlamaq üçün <code>Memory&lt;T&gt;</code> istifadə edin.' },
+  { q: '<code>await</code> boyunca və ya sinif sahəsində hansı tipdən istifadə edirsiniz?', options: ['<code>Span&lt;T&gt;</code>', '<code>Memory&lt;T&gt;</code>', '<code>stackalloc</code>', '<code>ref T</code>'], answer: 1, why: 'Memory&lt;T&gt; heap-də yaşaya bilən adi struct-dır. Onun üzərində sinxron işləmək lazım olanda <code>.Span</code> çağırın.' },
+  { q: '<code>var span = arr.AsSpan();</code> üzərində <code>span[0] = 9</code> nəyi dəyişir?', options: ['Yalnız span-ı', 'Orijinal massivi', 'Heç nəyi', 'Surəti'], answer: 1, why: 'Span massivin yaddaşına açılan pəncərədir, ona görə yazılar massivə gedir.' }
 ]
 </script>
 
-<Stepper title="Split vs Span" :code="code" :steps="steps" />
+<Stepper title="Split və Span" :code="code" :steps="steps" />
 
-## Deep dive
+## Dərinə
 
-### Creating spans
+### Span yaratmaq
 
 ```csharp
 int[] numbers = { 1, 2, 3, 4, 5 };
-Span<int> all     = numbers;                 // implicit from an array
-Span<int> middle  = numbers.AsSpan(1, 3);    // { 2, 3, 4 }, a window, not a copy
-middle[0] = 20;                              // numbers is now { 1, 20, 3, 4, 5 }
+Span<int> all     = numbers;                 // massivdən gizli çevrilmə
+Span<int> middle  = numbers.AsSpan(1, 3);    // { 2, 3, 4 }, surət yox, pəncərə
+middle[0] = 20;                              // numbers indi { 1, 20, 3, 4, 5 }-dir
 
-ReadOnlySpan<char> text = "hello world";     // strings give read-only spans
+ReadOnlySpan<char> text = "hello world";     // sətirlər yalnız oxunan span verir
 ReadOnlySpan<char> word = text[6..];         // "world"
 
-Span<byte> buffer = stackalloc byte[256];    // memory on the stack: no GC at all
+Span<byte> buffer = stackalloc byte[256];    // stekdə yaddaş: heç bir GC yoxdur
 ```
 
-### Why spans are restricted: `ref struct`
+### Span-lar niyə məhdudlaşdırılıb: `ref struct`
 
-`Span<T>` is a **ref struct**. It can only live on the stack, which guarantees it never outlives the memory it points to (which might itself be a `stackalloc` buffer). So a span can't:
+`Span<T>` **ref struct**-dır. O, yalnız stekdə yaşaya bilər və bu, onun işarə etdiyi yaddaşdan (özü də `stackalloc` buferi ola bilər) heç vaxt çox yaşamayacağına zəmanət verir. Ona görə span:
 
-- be a field in a class or normal struct,
-- be boxed or captured in a lambda,
-- be used across `await` or `yield`.
+- sinifdə və ya adi struct-da sahə ola bilməz,
+- qutuya qoyula və ya lambda tərəfindən tutula bilməz,
+- `await` və ya `yield` boyunca istifadə oluna bilməz.
 
-When you need any of that, use **`Memory<T>`** / **`ReadOnlyMemory<T>`**, then call `.Span` inside synchronous code.
+Bunlardan hər hansı biri lazım olanda **`Memory<T>`** / **`ReadOnlyMemory<T>`** istifadə edin, sonra sinxron kodun içində `.Span` çağırın.
 
-### Span-friendly APIs everywhere
+### Hər yerdə span dostu API-lər
 
-Most of the BCL accepts spans now:
+BCL-in çoxu indi span qəbul edir:
 
 ```csharp
 int.TryParse(span, out int n);
 Encoding.UTF8.GetBytes(chars, bytes);
-stream.Read(buffer);                         // Span<byte> overload
-string.Create(len, state, (span, s) => { }); // build a string in place
-foreach (Range r in text.Split(',')) { }     // .NET 9: allocation-free split over a span
+stream.Read(buffer);                         // Span<byte> yükləməsi
+string.Create(len, state, (span, s) => { }); // sətri yerindəcə qur
+foreach (Range r in text.Split(',')) { }     // .NET 9: span üzərində ayırmasız split
 ```
 
-### Renting buffers: `ArrayPool<T>`
+### Bufer icarəsi: `ArrayPool<T>`
 
-For buffers that are too big for the stack, rent and return instead of allocating:
+Stek üçün çox böyük olan buferlər üçün yaddaş ayırmaq əvəzinə icarəyə götürüb qaytarın:
 
 ```csharp
 byte[] rented = ArrayPool<byte>.Shared.Rent(64 * 1024);
@@ -105,28 +105,28 @@ finally
 }
 ```
 
-### Where the gain is real
+### Qazanc harada realdır
 
-Spans shine in **hot paths**: parsers, serializers, network protocols, logging, anything that runs millions of times. That's where ASP.NET Core, `System.Text.Json` and Kestrel use them heavily. For ordinary business code that runs once per request, the clearer version (`Split`, `Substring`) is usually fine. **Measure first** (see [Benchmarking](/performance/benchmarking)).
+Span-lar **qaynar yollarda** parlayır: təhlilçilər, serializatorlar, şəbəkə protokolları, loq, milyonlarla dəfə işləyən hər şey. ASP.NET Core, `System.Text.Json` və Kestrel onlardan elə orada geniş istifadə edir. Hər sorğuda bir dəfə işləyən adi biznes kodu üçün daha aydın versiya (`Split`, `Substring`) adətən kifayətdir. **Əvvəlcə ölçün** (bax: [Benchmark](/performance/benchmarking)).
 
-### Related tools
+### Əlaqəli alətlər
 
-| Tool | Use |
+| Alət | İstifadə |
 |---|---|
-| `stackalloc` | small temporary buffers (keep them under about 1 KB) |
-| `ArrayPool<T>` | large temporary buffers, reused |
-| `Memory<T>` | a slice you can store or use with `async` |
-| `MemoryMarshal`, `Unsafe` | advanced, low-level reinterpretation (rarely needed) |
-| `SearchValues<T>` | very fast "is this char in the set?" checks |
+| `stackalloc` | kiçik müvəqqəti buferlər (təxminən 1 KB-dan az saxlayın) |
+| `ArrayPool<T>` | böyük müvəqqəti buferlər, təkrar istifadə olunur |
+| `Memory<T>` | saxlaya və ya `async` ilə istifadə edə biləcəyiniz dilim |
+| `MemoryMarshal`, `Unsafe` | qabaqcıl, aşağı səviyyəli yenidən şərh (nadir hallarda lazımdır) |
+| `SearchValues<T>` | çox sürətli "bu simvol dəstdədirmi?" yoxlamaları |
 
-## Common mistakes
+## Tipik səhvlər
 
-- **Returning a span over `stackalloc` memory.** The compiler blocks it, because that memory dies with the method.
-- **Large `stackalloc`.** The stack is about 1 MB. A big buffer causes a `StackOverflowException`. Use `ArrayPool`.
-- **Forgetting that spans write through.** Modifying a span modifies the original array.
-- **Converting back with `.ToString()` / `.ToArray()` everywhere**, which brings the allocations back.
-- **Optimising without measuring.** Spans add complexity. Use them where a profiler shows allocations matter.
+- **`stackalloc` yaddaşı üzərində span qaytarmaq.** Kompilyator bunu bloklayır, çünki həmin yaddaş metodla birlikdə ölür.
+- **Böyük `stackalloc`.** Stek təxminən 1 MB-dır. Böyük bufer `StackOverflowException`-a səbəb olur. `ArrayPool` istifadə edin.
+- **Span-ların yazını orijinala ötürdüyünü unutmaq.** Span-ı dəyişmək orijinal massivi dəyişir.
+- **Hər yerdə `.ToString()` / `.ToArray()` ilə geri çevirmək**, bu da ayırmaları geri gətirir.
+- **Ölçmədən optimallaşdırmaq.** Span-lar mürəkkəblik əlavə edir. Onları profiler ayırmaların vacib olduğunu göstərən yerdə istifadə edin.
 
 <Quiz :questions="quiz" />
 
-**Next:** [The JIT & tiered compilation →](/performance/jit-and-tiered-compilation)
+**Növbəti:** [JIT və pilləli kompilyasiya →](/performance/jit-and-tiered-compilation)

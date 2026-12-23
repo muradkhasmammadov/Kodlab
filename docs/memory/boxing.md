@@ -1,20 +1,20 @@
-# Boxing & unboxing
+# Boxing və ayırmalar
 
 <div class="tldr">
-<b>In one sentence</b> <b>Boxing</b> wraps a value type (like an <code>int</code>) inside a new object on the heap so it can be treated as an <code>object</code>; <b>unboxing</b> copies the value back out.
+<b>Bir cümlədə</b> <b>Boxing</b> dəyər tipini (məsələn, <code>int</code>) <code>object</code> kimi istifadə etmək üçün onu heap-də yeni obyektin içinə bükür; <b>unboxing</b> isə dəyəri geri çıxarıb kopyalayır.
 </div>
 
-## Real-life analogy
+## Həyatdan bənzətmə
 
 <div class="analogy">
 
-You want to send a single **coin** by post, but the post office only accepts **parcels** . So you put the coin in a box, write a label on it ("contains: int") and send it. That's **boxing**. The person who receives it opens the box, checks the label, and takes the coin out. That's **unboxing**. If the label says "int" and they expect a "long", they refuse it, and you get an `InvalidCastException`.
+Poçtla tək bir **sikkə** göndərmək istəyirsiniz, amma poçt yalnız **bağlama** qəbul edir. Ona görə sikkəni qutuya qoyur, üzərinə etiket yazırsınız ("içində: int") və göndərirsiniz. Bu, **boxing**-dir. Alan şəxs qutunu açır, etiketə baxır və sikkəni çıxarır. Bu, **unboxing**-dir. Etiketdə "int" yazılıbsa, o isə "long" gözləyirsə, qəbul etmir və siz `InvalidCastException` alırsınız.
 
 </div>
 
-Boxing a coin works fine, but boxing **millions** of coins wastes time and cardboard. In C#, the time is the allocation and the cardboard is garbage that the GC must clean up.
+Bir sikkəni qutuya qoymaq problem deyil, amma **milyonlarla** sikkəni qutuya qoymaq vaxt və karton israfıdır. C#-da vaxt yaddaş ayırmasıdır, karton isə GC-nin təmizləməli olduğu zibildir.
 
-## Watch it
+## İzlə
 
 <script setup>
 const code = `int n = 42;
@@ -26,72 +26,72 @@ long x = (long)o;  // InvalidCastException`
 const f = (vars) => [{ frame: 'Main', vars }]
 const box = { id: '#1', type: 'Int32 (boxed)', value: '42' }
 const steps = [
-  { line: 1, text: 'A plain <code>int</code>: 4 bytes, right in the variable on the stack. No heap involved.', stack: f([{ name: 'n', type: 'int', value: '42' }]), heap: [] },
-  { line: 2, text: '<b>Boxing!</b> <code>object</code> is a reference type, so it needs an arrow to something on the heap. The runtime <b>allocates a new object</b>, <b>copies</b> 42 into it, and gives <code>o</code> the arrow. This happens <b>silently</b>: you don\'t see any <code>new</code>.', stack: f([{ name: 'n', type: 'int', value: '42' }, { name: 'o', type: 'object', ref: '#1' }]), heap: [box] },
-  { line: 3, text: 'Changing <code>n</code> does <b>not</b> change the box. The box holds a <b>copy</b>.', stack: f([{ name: 'n', type: 'int', value: '7' }, { name: 'o', type: 'object', ref: '#1' }]), heap: [box] },
-  { line: 4, text: '<b>Unboxing:</b> the runtime checks the label ("is this really a boxed <code>int</code>?") and then <b>copies</b> the value back out into <code>m</code>.', stack: f([{ name: 'n', type: 'int', value: '7' }, { name: 'o', type: 'object', ref: '#1' }, { name: 'm', type: 'int', value: '42' }]), heap: [box] },
-  { line: 5, text: 'You must unbox to the <b>exact</b> type that was boxed. The box says <code>Int32</code>, not <code>Int64</code>, so this throws <code>InvalidCastException</code>. (The fix is <code>(long)(int)o</code>.)', stack: f([{ name: 'n', type: 'int', value: '7' }, { name: 'o', type: 'object', ref: '#1' }, { name: 'm', type: 'int', value: '42' }]), heap: [box] }
+  { line: 1, text: 'Adi <code>int</code>: 4 bayt, birbaşa stekdəki dəyişənin içində. Heap iştirak etmir.', stack: f([{ name: 'n', type: 'int', value: '42' }]), heap: [] },
+  { line: 2, text: '<b>Boxing!</b> <code>object</code> istinad tipidir, ona görə heap-dəki nəyəsə ox lazımdır. Runtime <b>yeni obyekt ayırır</b>, 42-ni onun içinə <b>kopyalayır</b> və oxu <code>o</code>-ya verir. Bu, <b>səssizcə</b> baş verir: heç bir <code>new</code> görmürsünüz.', stack: f([{ name: 'n', type: 'int', value: '42' }, { name: 'o', type: 'object', ref: '#1' }]), heap: [box] },
+  { line: 3, text: '<code>n</code>-i dəyişmək qutunu <b>dəyişmir</b>. Qutuda <b>surət</b> var.', stack: f([{ name: 'n', type: 'int', value: '7' }, { name: 'o', type: 'object', ref: '#1' }]), heap: [box] },
+  { line: 4, text: '<b>Unboxing:</b> runtime etiketi yoxlayır ("bu, həqiqətən qutuya qoyulmuş <code>int</code>-dirmi?"), sonra dəyəri <code>m</code>-ə geri <b>kopyalayır</b>.', stack: f([{ name: 'n', type: 'int', value: '7' }, { name: 'o', type: 'object', ref: '#1' }, { name: 'm', type: 'int', value: '42' }]), heap: [box] },
+  { line: 5, text: 'Qutuya qoyulmuş <b>dəqiq</b> tipə unbox etməlisiniz. Qutuda <code>Int64</code> yox, <code>Int32</code> yazılıb, ona görə bu, <code>InvalidCastException</code> atır. (Həll: <code>(long)(int)o</code>.)', stack: f([{ name: 'n', type: 'int', value: '7' }, { name: 'o', type: 'object', ref: '#1' }, { name: 'm', type: 'int', value: '42' }]), heap: [box] }
 ]
 
 const quiz = [
-  { q: 'Which line causes boxing?', options: ['<code>int a = 5;</code>', '<code>object o = 5;</code>', '<code>int b = a + 1;</code>', '<code>var c = 5;</code>'], answer: 1, why: 'Storing a value type in an <code>object</code> variable requires a heap object, so it gets boxed.' },
-  { q: 'Why is <code>List&lt;int&gt;</code> faster than the old <code>ArrayList</code>?', options: ['It uses less code', 'It stores ints directly, with no boxing', 'It is sorted', 'It runs on the GPU'], answer: 1, why: '<code>ArrayList</code> stores <code>object</code>, so every <code>int</code> gets boxed. The generic <code>List&lt;int&gt;</code> stores real ints.' },
-  { q: '<code>object o = 1; double d = (double)o;</code>. What happens?', options: ['d = 1.0', 'Compile error', 'InvalidCastException at run time', 'd = 0'], answer: 2, why: 'The box contains an <code>Int32</code>, and you can only unbox to exactly that type.' }
+  { q: 'Hansı sətir boxing-ə səbəb olur?', options: ['<code>int a = 5;</code>', '<code>object o = 5;</code>', '<code>int b = a + 1;</code>', '<code>var c = 5;</code>'], answer: 1, why: 'Dəyər tipini <code>object</code> dəyişənində saxlamaq heap obyekti tələb edir, ona görə o, qutuya qoyulur.' },
+  { q: 'Niyə <code>List&lt;int&gt;</code> köhnə <code>ArrayList</code>-dən sürətlidir?', options: ['Daha az kod istifadə edir', 'int-ləri boxing olmadan birbaşa saxlayır', 'Sıralanıb', 'GPU-da işləyir'], answer: 1, why: '<code>ArrayList</code> <code>object</code> saxlayır, ona görə hər <code>int</code> qutuya qoyulur. Generik <code>List&lt;int&gt;</code> real int-lər saxlayır.' },
+  { q: '<code>object o = 1; double d = (double)o;</code>. Nə baş verir?', options: ['d = 1.0', 'Kompilyasiya xətası', 'İcra zamanı InvalidCastException', 'd = 0'], answer: 2, why: 'Qutuda <code>Int32</code> var və yalnız məhz həmin tipə unbox etmək olar.' }
 ]
 </script>
 
 <Stepper :code="code" :steps="steps" />
 
-## Deep dive
+## Dərinə
 
-### Why does boxing exist?
+### Boxing niyə mövcuddur?
 
-In .NET **everything derives from `object`**, including `int`. This **unified type system** means you can write a method that accepts *anything*:
+.NET-də **hər şey `object`-dən törəyir**, `int` də daxil olmaqla. Bu **vahid tip sistemi** *istənilən şeyi* qəbul edən metod yazmağa imkan verir:
 
 ```csharp
 void Print(object value) => Console.WriteLine(value.ToString());
-Print(42);      // the int is boxed to fit an object parameter
-Print("hi");    // no boxing, because string is already a reference type
+Print(42);      // int object parametrinə sığsın deyə qutuya qoyulur
+Print("hi");    // boxing yoxdur, çünki string artıq istinad tipidir
 ```
 
-### What a boxed object looks like in memory
+### Qutuya qoyulmuş obyekt yaddaşda necə görünür
 
-Every object on the heap carries a small header, so a boxed `int` takes ~24 bytes instead of 4 (on 64-bit):
+Heap-dəki hər obyektin kiçik başlığı var, ona görə qutuya qoyulmuş `int` 4 bayt əvəzinə ~24 bayt tutur (64-bitdə):
 
 ```
 ┌──────────────────┐
-│ object header    │  8 bytes  (used for locking, hash code…)
-│ method table ptr │  8 bytes  (the "label": which type is inside)
-│ 42               │  4 bytes  (+ padding)
+│ obyekt başlığı   │  8 bayt  (kilidləmə, hash kodu üçün…)
+│ metod cədvəli    │  8 bayt  ("etiket": içində hansı tip var)
+│ 42               │  4 bayt  (+ doldurma)
 └──────────────────┘
 ```
 
-### Hidden boxing: where it sneaks in
+### Gizli boxing: harada soxulur
 
 ```csharp
-ArrayList list = new(); list.Add(1);        // boxed , use List<int>
-string s = string.Format("{0}", 5);         // boxed (an object param)
-IComparable c = 5;                          // boxed: casting a struct to an interface
-Enum.HasFlag(...)                           // used to box (fixed in newer .NET)
+ArrayList list = new(); list.Add(1);        // boxed: List<int> istifadə edin
+string s = string.Format("{0}", 5);         // boxed (object parametri)
+IComparable c = 5;                          // boxed: struct-ı interfeysə çevirmək
+Enum.HasFlag(...)                           // əvvəllər box edirdi (yeni .NET-də düzəldilib)
 ```
 
-Modern C# avoids most of these: **generics** (`List<int>`) and **string interpolation** (`$"{n}"`, which uses special handlers) don't box.
+Müasir C# bunların çoxundan qaçır: **generiklər** (`List<int>`) və **sətir interpolyasiyası** (`$"{n}"`, xüsusi idarəedicilərdən istifadə edir) box etmir.
 
-### Seeing it in IL
+### Onu IL-də görmək
 
-On [sharplab.io](https://sharplab.io), boxing shows up as an explicit IL instruction:
+[sharplab.io](https://sharplab.io)-da boxing açıq IL təlimatı kimi görünür:
 
 ```
 ldc.i4.s 42
-box [System.Runtime]System.Int32     // ← here it is
+box [System.Runtime]System.Int32     // ← budur
 ```
 
-## Common mistakes
+## Tipik səhvlər
 
-- Using non-generic collections (`ArrayList`, `Hashtable`). Use `List<T>` and `Dictionary<TKey,TValue>`.
-- Unboxing to the wrong type (`(long)o` when an `int` was boxed).
-- Expecting that changing the original variable changes the boxed copy.
+- Generik olmayan kolleksiyalardan (`ArrayList`, `Hashtable`) istifadə etmək. `List<T>` və `Dictionary<TKey,TValue>` istifadə edin.
+- Səhv tipə unbox etmək (`int` qutuya qoyulduğu halda `(long)o`).
+- Orijinal dəyişəni dəyişməyin qutudakı surəti dəyişəcəyini gözləmək.
 
 <Quiz :questions="quiz" />
 
-**Next:** [`Span<T>` & memory →](/performance/span-and-memory)
+**Növbəti:** [`Span<T>` və yaddaş →](/performance/span-and-memory)

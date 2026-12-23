@@ -144,7 +144,7 @@
 @media (max-width: 640px) { .compare { grid-template-columns: 1fr; } }
 
 /* --- header refinements --- */
-@media (min-width: 961px) {
+@media (min-width: 1560px) {
   .VPNavBar .content-body { position: static; }
   .VPNavBar .wrapper, .VPNavBar .container { position: relative; }
   .k-center-nav { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); margin: 0; }

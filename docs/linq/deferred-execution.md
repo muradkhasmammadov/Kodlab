@@ -1,20 +1,20 @@
-# LINQ: deferred execution
+# Kolleksiyalar və LINQ
 
 <div class="tldr">
-<b>In one sentence</b> Writing a LINQ query does <b>not</b> run it. It only builds a <b>recipe</b>. The work happens later, <b>one item at a time</b>, when someone loops over the result (<code>foreach</code>, <code>ToList()</code>, <code>Count()</code>…).
+<b>Bir cümlədə</b> LINQ sorğusunu yazmaq onu <b>işə salmır</b>. Bu, yalnız <b>resept</b> qurur. İş sonra, kimsə nəticə üzərində dövrə vuranda (<code>foreach</code>, <code>ToList()</code>, <code>Count()</code>…) <b>hər dəfə bir element</b> olmaqla görülür.
 </div>
 
-## Real-life analogy
+## Həyatdan bənzətmə
 
 <div class="analogy">
 
-A LINQ query is like a **factory conveyor belt** that is switched **off**. `Where` is a worker who throws away bad items, and `Select` is a worker who paints each item. Setting up the belt costs nothing. When you finally **pull** an item off the end (`foreach`), the belt moves just enough to deliver **one** item: it passes the filter, gets painted, and comes to you. Then the belt stops again until you ask for the next one.
+LINQ sorğusu **söndürülmüş zavod konveyerinə** bənzəyir. `Where` pis məhsulları atan işçi, `Select` isə hər məhsulu rəngləyən işçidir. Konveyeri qurmaq heç nəyə başa gəlmir. Nəhayət sonundan bir məhsul **çəkəndə** (`foreach`), konveyer yalnız **bir** məhsulu çatdırmağa kifayət qədər hərəkət edir: məhsul filtrdən keçir, rənglənir və sizə gəlir. Sonra növbətisini istəyənə qədər konveyer yenidən dayanır.
 
 </div>
 
-## Watch the items flow, one at a time
+## Elementlərin bir-bir axmasını izləyin
 
-Keep an eye on the **Console** panel. Notice the order of the lines.
+**Konsol** panelinə diqqət edin. Sətirlərin ardıcıllığına baxın.
 
 <script setup>
 const code = `var numbers = new[] { 1, 2, 3, 4 };
@@ -29,75 +29,75 @@ foreach (var x in query)
     Log($"  → got {x}");`
 
 const steps = [
-  { line: 1, text: 'An array of 4 numbers.', output: [] },
-  { line: 3, text: 'We build the query… and <b>nothing is printed</b>! <code>Where</code> and <code>Select</code> only <b>wrap</b> the source in objects that remember what to do. This is <b>deferred execution</b>.', output: [] },
-  { line: 7, text: 'Proof: "Query created" is the very <b>first</b> line in the console. No lambda has run yet.', output: ['Query created'] },
-  { line: 9, text: '<code>foreach</code> asks the query: <i>"give me your first item"</i>. <code>Select</code> asks <code>Where</code>, which asks the array → <b>1</b>. Is 1 even? No, so it\'s dropped. <code>Select</code> never even sees it.', output: ['Query created', 'Where 1'] },
-  { line: 9, text: '<code>Where</code> pulls the next item → <b>2</b>. It\'s even , so it is passed up to <code>Select</code>…', output: ['Query created', 'Where 1', 'Where 2'] },
-  { line: 9, text: '…<code>Select</code> turns 2 into <b>20</b> and hands it to the loop.', output: ['Query created', 'Where 1', 'Where 2', 'Select 2'] },
-  { line: 10, text: 'The loop body runs <b>before</b> 3 or 4 are even looked at! Each item travels through the <b>whole pipeline</b> before the next one starts.', output: ['Query created', 'Where 1', 'Where 2', 'Select 2', '  → got 20'] },
-  { line: 9, text: 'Next pull: 3 is odd, so it is dropped. Then 4 is even, so it goes to Select.', output: ['Query created', 'Where 1', 'Where 2', 'Select 2', '  → got 20', 'Where 3', 'Where 4', 'Select 4'] },
-  { line: 10, text: 'The loop gets <b>40</b>. The source is now empty, so the loop ends. Notice the zig-zag order: it is <b>not</b> "all Where, then all Select".', output: ['Query created', 'Where 1', 'Where 2', 'Select 2', '  → got 20', 'Where 3', 'Where 4', 'Select 4', '  → got 40'] }
+  { line: 1, text: '4 ədədlik massiv.', output: [] },
+  { line: 3, text: 'Sorğunu qururuq… və <b>heç nə çap olunmur</b>! <code>Where</code> və <code>Select</code> mənbəni yalnız nə edəcəyini yadda saxlayan obyektlərə <b>bükür</b>. Bu, <b>təxirə salınmış icradır</b>.', output: [] },
+  { line: 7, text: 'Sübut: "Query created" konsoldakı ən <b>birinci</b> sətirdir. Hələ heç bir lambda işləməyib.', output: ['Query created'] },
+  { line: 9, text: '<code>foreach</code> sorğudan soruşur: <i>"birinci elementini ver"</i>. <code>Select</code> <code>Where</code>-dən soruşur, o da massivdən → <b>1</b>. 1 cütdürmü? Xeyr, ona görə atılır. <code>Select</code> onu heç görmür.', output: ['Query created', 'Where 1'] },
+  { line: 9, text: '<code>Where</code> növbəti elementi çəkir → <b>2</b>. Cütdür, ona görə <code>Select</code>-ə ötürülür…', output: ['Query created', 'Where 1', 'Where 2'] },
+  { line: 9, text: '…<code>Select</code> 2-ni <b>20</b>-yə çevirir və döngüyə verir.', output: ['Query created', 'Where 1', 'Where 2', 'Select 2'] },
+  { line: 10, text: 'Döngünün gövdəsi 3 və 4-ə hələ baxılmamış <b>işləyir</b>! Hər element növbəti başlamazdan əvvəl <b>bütün konveyerdən</b> keçir.', output: ['Query created', 'Where 1', 'Where 2', 'Select 2', '  → got 20'] },
+  { line: 9, text: 'Növbəti çəkmə: 3 təkdir, atılır. Sonra 4 cütdür və Select-ə gedir.', output: ['Query created', 'Where 1', 'Where 2', 'Select 2', '  → got 20', 'Where 3', 'Where 4', 'Select 4'] },
+  { line: 10, text: 'Döngü <b>40</b> alır. Mənbə artıq boşdur, döngü bitir. Ziqzaq ardıcıllığa diqqət edin: bu, "əvvəlcə bütün Where, sonra bütün Select" <b>deyil</b>.', output: ['Query created', 'Where 1', 'Where 2', 'Select 2', '  → got 20', 'Where 3', 'Where 4', 'Select 4', '  → got 40'] }
 ]
 
 const quiz = [
-  { q: 'When does <code>numbers.Where(n =&gt; n &gt; 5)</code> actually check the numbers?', options: ['Immediately', 'When the result is enumerated (foreach, ToList, Count…)', 'Never', 'On a background thread'], answer: 1, why: 'Deferred execution: the query is a recipe until something pulls items from it.' },
-  { q: 'You enumerate the same query twice. How many times does the filtering run?', options: ['Once, because it is cached', 'Twice', 'Zero', 'It throws'], answer: 1, why: 'Each enumeration runs the recipe again. Call <code>.ToList()</code> once if you need the results several times.' },
-  { q: 'Which of these runs the query <b>immediately</b>?', options: ['<code>.Where()</code>', '<code>.Select()</code>', '<code>.OrderBy()</code>', '<code>.ToList()</code>'], answer: 3, why: '<code>ToList</code>, <code>ToArray</code>, <code>Count</code>, <code>First</code>, <code>Sum</code>… are "terminal" operators: they pull every item they need right away.' }
+  { q: '<code>numbers.Where(n =&gt; n &gt; 5)</code> ədədləri əslində nə vaxt yoxlayır?', options: ['Dərhal', 'Nəticə gəzildikdə (foreach, ToList, Count…)', 'Heç vaxt', 'Arxa fon axınında'], answer: 1, why: 'Təxirə salınmış icra: nəsə ondan element çəkənə qədər sorğu sadəcə reseptdir.' },
+  { q: 'Eyni sorğunu iki dəfə gəzirsiniz. Filtrləmə neçə dəfə işləyir?', options: ['Bir dəfə, çünki keşlənir', 'İki dəfə', 'Sıfır', 'İstisna atır'], answer: 1, why: 'Hər gəzinti resepti yenidən işə salır. Nəticələr bir neçə dəfə lazımdırsa, bir dəfə <code>.ToList()</code> çağırın.' },
+  { q: 'Bunlardan hansı sorğunu <b>dərhal</b> işə salır?', options: ['<code>.Where()</code>', '<code>.Select()</code>', '<code>.OrderBy()</code>', '<code>.ToList()</code>'], answer: 3, why: '<code>ToList</code>, <code>ToArray</code>, <code>Count</code>, <code>First</code>, <code>Sum</code>… "terminal" operatorlardır: lazım olan hər elementi dərhal çəkirlər.' }
 ]
 </script>
 
 <Stepper :code="code" :steps="steps" :showStack="false" :showHeap="false" />
 
-## Deep dive
+## Dərinə
 
-### How is this possible? `IEnumerable` + `yield return`
+### Bu necə mümkündür? `IEnumerable` + `yield return`
 
-`Where` is (simplified) just this:
+`Where` (sadələşdirilmiş halda) sadəcə budur:
 
 ```csharp
 public static IEnumerable<T> Where<T>(this IEnumerable<T> source, Func<T, bool> predicate)
 {
     foreach (var item in source)
         if (predicate(item))
-            yield return item;   // hand ONE item out, then pause right here
+            yield return item;   // BİR element ver, sonra elə burada dayan
 }
 ```
 
-`yield return` turns the method into a **state machine**. Calling `Where(...)` runs **none** of its body. It just returns an object. Each time the consumer calls `MoveNext()`, the method resumes where it paused, runs until the next `yield return`, and pauses again.
+`yield return` metodu **vəziyyət maşınına** çevirir. `Where(...)` çağırışı onun gövdəsindən **heç nəyi** işə salmır. Sadəcə obyekt qaytarır. İstehlakçı hər dəfə `MoveNext()` çağıranda metod dayandığı yerdən davam edir, növbəti `yield return`-ə qədər işləyir və yenidən dayanır.
 
-### `foreach` is really this
+### `foreach` əslində budur
 
 ```csharp
 using var e = query.GetEnumerator();
-while (e.MoveNext())          // ← "pull the next item"
+while (e.MoveNext())          // ← "növbəti elementi çək"
 {
     var x = e.Current;
     Console.WriteLine(x);
 }
 ```
 
-### Immediate vs deferred operators
+### Dərhal və təxirə salınmış operatorlar
 
-| Deferred (lazy) | Immediate (eager) |
+| Təxirə salınmış (tənbəl) | Dərhal (həris) |
 |---|---|
 | `Where`, `Select`, `SelectMany`, `Take`, `Skip`, `Concat`, `Distinct` | `ToList`, `ToArray`, `ToDictionary`, `Count`, `Sum`, `Max`, `First`, `Any`, `Single` |
 
-`OrderBy` and `GroupBy` are deferred **too**, but when they start they must read the **entire** source, because you can't know the smallest item until you've seen them all.
+`OrderBy` və `GroupBy` **da** təxirə salınır, amma başlayanda **bütün** mənbəni oxumalıdırlar, çünki hamısını görməyincə ən kiçik elementi bilmək olmur.
 
-### Why is this good?
+### Bu niyə yaxşıdır?
 
-- **Efficiency:** `bigList.Where(...).First()` stops at the first match and never looks at the rest.
-- **Infinite sequences** become possible.
-- **Composability:** you can build a query in steps (`if (x) q = q.Where(...)`) at no cost.
-- **Databases:** with EF Core (`IQueryable`), the whole recipe is translated into **one SQL query**.
+- **Səmərəlilik:** `bigList.Where(...).First()` ilk uyğun elementdə dayanır və qalanına heç baxmır.
+- **Sonsuz ardıcıllıqlar** mümkün olur.
+- **Birləşdirilə bilmə:** sorğunu addım-addım (`if (x) q = q.Where(...)`) heç bir xərc olmadan qura bilərsiniz.
+- **Verilənlər bazaları:** EF Core ilə (`IQueryable`) bütün resept **bir SQL sorğusuna** çevrilir.
 
-## Common mistakes
+## Tipik səhvlər
 
-- **Multiple enumeration:** calling `query.Count()` and then `foreach (var x in query)` runs everything twice. With a database query, that's two round-trips.
-- **The source changes after the query is created.** The query sees the *new* data, because it reads the source only when it runs.
-- **Exceptions appear later than expected.** A bug inside `Select` only throws when you enumerate, not on the line where you wrote it.
+- **Çoxsaylı gəzinti:** `query.Count()`, sonra `foreach (var x in query)` çağırmaq hər şeyi iki dəfə işə salır. Verilənlər bazası sorğusunda bu, bazaya iki müraciət deməkdir.
+- **Sorğu yaradıldıqdan sonra mənbə dəyişir.** Sorğu *yeni* məlumatı görür, çünki mənbəni yalnız işləyəndə oxuyur.
+- **İstisnalar gözləniləndən gec çıxır.** `Select` daxilindəki səhv onu yazdığınız sətirdə yox, yalnız gəzinti zamanı istisna atır.
 
 <Quiz :questions="quiz" />
 
-**Next:** [Generics →](/data/generics)
+**Növbəti:** [Generiklər →](/data/generics)

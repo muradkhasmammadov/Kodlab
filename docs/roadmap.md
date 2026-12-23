@@ -1,10 +1,10 @@
 ---
-title: Curriculum
+title: Proqram
 outline: false
 ---
 
-# The full curriculum
+# Tam proqram
 
-Seven modules, one clear route. Lessons with an arrow are ready; the rest are on the way.
+Yeddi modul, bir aydın yol. Hər modul qısa testlə bitir, yekun test isə hər şeyi əhatə edir.
 
 <CurriculumList />

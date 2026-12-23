@@ -1,21 +1,23 @@
-# Start here
+# Buradan başla
 
-Welcome to **Kodlab**. This site has one goal: you should **understand** C# and .NET, not just memorize them.
+**Kodlab**-a xoş gəlmisiniz. Bu saytın bir məqsədi var: C# və .NET-i sadəcə əzbərləmək yox, **başa düşmək**.
 
-## How every lesson is built
+## Hər dərs necə qurulub
 
-Every lesson follows the same simple pattern, so you always know where you are:
+Hər dərs eyni sadə quruluşa əməl edir, ona görə harada olduğunuzu həmişə bilirsiniz:
 
-1. **In one sentence**: the whole idea in a single sentence.
-2. **Real-life analogy**: something from everyday life that works the same way.
-3. **Animation**: watch the code run step by step.
-4. **Deep dive**: what really happens inside the runtime.
-5. **Common mistakes**: the traps that catch everyone.
-6. **Check yourself**: a short quiz.
+1. **Bir cümlədə**: bütün ideya tək cümlədə.
+2. **Həyatdan bənzətmə**: gündəlik həyatdan eyni cür işləyən bir şey.
+3. **Animasiya**: kodun addım-addım işləməsinə baxın.
+4. **Dərinə**: runtime-ın içində əslində nə baş verir.
+5. **Tipik səhvlər**: hamını tələyə salan məqamlar.
+6. **Özünü yoxla**: qısa test.
 
-## How to use the animations
+Hər modul **modul testi** ilə bitir, sonda isə bütün proqramı əhatə edən **yekun test** var.
 
-Try it right here. Press **▶ Play**, or use **Next ▶** to move one step at a time.
+## Animasiyalardan necə istifadə etməli
+
+Elə burada sınayın. **Başlat** düyməsini basın və ya hər dəfə bir addım irəliləmək üçün **İrəli →** istifadə edin.
 
 <script setup>
 const code = `int apples = 3;
@@ -23,30 +25,30 @@ apples = apples + 2;
 Console.WriteLine(apples);`
 
 const steps = [
-  { line: 0, text: 'Here is a tiny program. The <b>yellow line</b> shows which line is running. The panels on the right show the computer\'s memory.', stack: [{ frame: 'Main', vars: [] }], heap: [], output: [] },
-  { line: 1, text: 'We create a variable called <code>apples</code> and put the number <b>3</b> inside it. Think of a variable as a <b>labelled box</b>.', stack: [{ frame: 'Main', vars: [{ name: 'apples', type: 'int', value: '3' }] }], heap: [], output: [] },
-  { line: 2, text: 'We read the box (3), add 2, and put the result back in the <b>same box</b>. Things that change <b>flash yellow</b>.', stack: [{ frame: 'Main', vars: [{ name: 'apples', type: 'int', value: '5' }] }], heap: [], output: [] },
-  { line: 3, text: 'We print the value to the console. That\'s it! Every animation on this site works this way.', stack: [{ frame: 'Main', vars: [{ name: 'apples', type: 'int', value: '5' }] }], heap: [], output: ['5'] }
+  { line: 0, text: 'Bu, kiçik bir proqramdır. <b>Sarı sətir</b> hansı sətrin işlədiyini göstərir. Sağdakı panellər kompüterin yaddaşını göstərir.', stack: [{ frame: 'Main', vars: [] }], heap: [], output: [] },
+  { line: 1, text: '<code>apples</code> adlı dəyişən yaradırıq və içinə <b>3</b> ədədini qoyuruq. Dəyişəni <b>etiketli qutu</b> kimi düşünün.', stack: [{ frame: 'Main', vars: [{ name: 'apples', type: 'int', value: '3' }] }], heap: [], output: [] },
+  { line: 2, text: 'Qutunu oxuyuruq (3), 2 əlavə edirik və nəticəni <b>eyni qutuya</b> geri qoyuruq. Dəyişən şeylər <b>sarı rəngdə yanıb-sönür</b>.', stack: [{ frame: 'Main', vars: [{ name: 'apples', type: 'int', value: '5' }] }], heap: [], output: [] },
+  { line: 3, text: 'Dəyəri konsola çap edirik. Bu qədər! Bu saytdakı hər animasiya belə işləyir.', stack: [{ frame: 'Main', vars: [{ name: 'apples', type: 'int', value: '5' }] }], heap: [], output: ['5'] }
 ]
 </script>
 
 <Stepper :code="code" :steps="steps" :showHeap="false" />
 
-::: tip Keyboard shortcuts
-Click an animation, then use **←** and **→** to step and **Space** to play or pause.
+::: tip Klaviatura qısayolları
+Animasiyaya klikləyin, sonra addımlamaq üçün **←** və **→**, başlatmaq və ya dayandırmaq üçün **Boşluq** düyməsindən istifadə edin.
 :::
 
-## Running the code yourself
+## Kodu özünüz işə salmaq
 
-Reading is good. Typing it yourself is better. To run any example:
+Oxumaq yaxşıdır. Özünüz yazmaq daha yaxşıdır. İstənilən nümunəni işə salmaq üçün:
 
-1. Install the [.NET SDK](https://dotnet.microsoft.com/download).
-2. In a terminal:
+1. [.NET SDK](https://dotnet.microsoft.com/download) quraşdırın.
+2. Terminalda:
    ```bash
    dotnet new console -n Playground
    cd Playground
    dotnet run
    ```
-3. Paste the example into `Program.cs` and run `dotnet run` again.
+3. Nümunəni `Program.cs`-ə yapışdırın və yenidən `dotnet run` işə salın.
 
-Ready? Start with **[How C# code runs →](/foundations/how-csharp-runs)**
+Hazırsınız? **[C# necə işləyir →](/foundations/how-csharp-runs)** dərsindən başlayın.

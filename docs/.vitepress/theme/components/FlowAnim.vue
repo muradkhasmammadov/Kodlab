@@ -5,7 +5,10 @@
  *
  * stages: [{ icon, title, text, sample? }]
  */
-import { ref, watch, nextTick, onBeforeUnmount } from 'vue'
+import { ref, computed, watch, nextTick, onBeforeUnmount } from 'vue'
+import { t, useLang } from '../i18n'
+const { lang } = useLang()
+const u = computed(() => t[lang.value].ui)
 
 const props = defineProps({
   stages: { type: Array, required: true },
@@ -62,10 +65,10 @@ watch(active, async () => {
     </Transition>
 
     <div class="ctl">
-      <button class="primary" @click="playing ? stop() : play()">{{ playing ? 'Pause' : 'Play' }}</button>
+      <button class="primary" @click="playing ? stop() : play()">{{ playing ? u.pause : u.play }}</button>
       <button @click="pick(Math.max(0, active - 1))" :disabled="active === 0" aria-label="Previous stage">←</button>
       <button @click="pick(Math.min(stages.length - 1, active + 1))" :disabled="active === stages.length - 1" aria-label="Next stage">→</button>
-      <span class="count">Stage {{ active + 1 }} / {{ stages.length }}</span>
+      <span class="count">{{ u.stage }} {{ active + 1 }} / {{ stages.length }}</span>
     </div>
   </div>
 </template>

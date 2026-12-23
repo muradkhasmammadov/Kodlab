@@ -1,54 +1,54 @@
-# Dependency injection & hosting
+# Asılılıq inyeksiyası və hostinq
 
 <div class="tldr">
-<b>In one sentence</b> Instead of a class creating the objects it needs with <code>new</code>, it <b>asks for them in its constructor</b>, and a <b>DI container</b> builds and hands over the right instances with the right lifetime.
+<b>Bir cümlədə</b> Sinif ehtiyac duyduğu obyektləri <code>new</code> ilə özü yaratmaq əvəzinə <b>onları konstruktorunda istəyir</b>, <b>DI konteyneri</b> isə düzgün nümunələri düzgün ömür müddəti ilə qurub verir.
 </div>
 
-Dependency injection (DI) is built into every modern .NET app: ASP.NET Core, worker services, MAUI and console apps using the Generic Host. It's what makes code **testable** (pass a fake in a test) and **flexible** (swap an implementation in one line), and it manages object lifetimes so you don't have to.
+Asılılıq inyeksiyası (DI) hər müasir .NET tətbiqinə daxildir: ASP.NET Core, worker servisləri, MAUI və Generic Host istifadə edən konsol tətbiqləri. Kodu **test edilə bilən** (testdə saxtasını ötürmək) və **çevik** (reallaşdırmanı bir sətirdə əvəz etmək) edən budur, həmçinin obyektlərin ömrünü idarə edir ki, siz bununla məşğul olmayasınız.
 
-## Real-life analogy
+## Həyatdan bənzətmə
 
 <div class="analogy">
 
-A chef who has to **grow their own vegetables, raise their own chickens and forge their own knives** before cooking (calling `new` for everything) is slow, and stuck with whatever they made.
+Yemək bişirməzdən əvvəl **öz tərəvəzini əkməli, öz toyuğunu bəsləməli və öz bıçağını döyməli olan aşpaz** (hər şey üçün `new` çağırmaq) yavaşdır və düzəltdiyi nə varsa, onunla qalır.
 
-In a real restaurant the chef just writes a **list of what they need**. The kitchen manager (the DI container) makes sure everything arrives: fresh ingredients for every order (**transient**), one set of pans per shift (**scoped**), and one big oven shared by everyone, all day (**singleton**).
+Real restoranda aşpaz sadəcə **ehtiyac duyduqlarının siyahısını** yazır. Mətbəx müdiri (DI konteyneri) hər şeyin gəlməsini təmin edir: hər sifariş üçün təzə inqrediyentlər (**transient**), hər növbə üçün bir dəst qazan (**scoped**) və bütün gün hamının paylaşdığı bir böyük soba (**singleton**).
 
 </div>
 
-## Watch it: how the container builds a graph
+## İzlə: konteyner qrafiki necə qurur
 
 <script setup>
 const stages = [
-  { title: 'Register', text: 'At startup you tell the container <b>which class to use for each abstraction</b>, and how long each instance should live.', sample: 'builder.Services.AddSingleton<IClock, SystemClock>();\nbuilder.Services.AddScoped<IOrderRepository, SqlOrderRepository>();\nbuilder.Services.AddTransient<OrderService>();' },
-  { title: 'Request arrives', text: 'An HTTP request starts, and the host creates a new <b>scope</b> for it. Everything scoped is shared within this one request.', sample: 'GET /orders/42  → new scope' },
-  { title: 'Resolve', text: 'An endpoint needs <code>OrderService</code>. The container looks at its constructor and sees that it needs an <code>IOrderRepository</code> and an <code>IClock</code>.', sample: 'public OrderService(IOrderRepository repo, IClock clock)' },
-  { title: 'Build the graph', text: 'It resolves each dependency recursively: the <b>existing</b> singleton clock, a repository for this scope (created once per request), and a <b>new</b> OrderService.', sample: 'OrderService (new)\n ├─ SqlOrderRepository (per request)\n │   └─ AppDbContext (per request)\n └─ SystemClock (singleton)' },
-  { title: 'Dispose', text: 'When the request ends, the scope is disposed, and so is everything scoped or transient that implements <code>IDisposable</code>, such as database connections.', sample: 'scope.Dispose()  → AppDbContext.Dispose()' }
+  { title: 'Qeydiyyat', text: 'Başlanğıcda konteynerə <b>hər abstraksiya üçün hansı sinfi istifadə edəcəyini</b> və hər nümunənin nə qədər yaşayacağını deyirsiniz.', sample: 'builder.Services.AddSingleton<IClock, SystemClock>();\nbuilder.Services.AddScoped<IOrderRepository, SqlOrderRepository>();\nbuilder.Services.AddTransient<OrderService>();' },
+  { title: 'Sorğu gəlir', text: 'HTTP sorğusu başlayır və host onun üçün yeni <b>əhatə</b> (scope) yaradır. Scoped olan hər şey bu bir sorğu daxilində paylaşılır.', sample: 'GET /orders/42  → yeni scope' },
+  { title: 'Həll et', text: 'Endpoint-ə <code>OrderService</code> lazımdır. Konteyner onun konstruktoruna baxır və ona <code>IOrderRepository</code> və <code>IClock</code> lazım olduğunu görür.', sample: 'public OrderService(IOrderRepository repo, IClock clock)' },
+  { title: 'Qrafiki qur', text: 'Hər asılılığı rekursiv həll edir: <b>mövcud</b> singleton saat, bu scope üçün repozitoriya (hər sorğuda bir dəfə yaradılır) və <b>yeni</b> OrderService.', sample: 'OrderService (yeni)\n ├─ SqlOrderRepository (hər sorğuya bir)\n │   └─ AppDbContext (hər sorğuya bir)\n └─ SystemClock (singleton)' },
+  { title: 'Dispose', text: 'Sorğu bitəndə scope dispose olunur, onunla birlikdə <code>IDisposable</code> reallaşdıran bütün scoped və transient obyektlər də, məsələn, verilənlər bazası bağlantıları.', sample: 'scope.Dispose()  → AppDbContext.Dispose()' }
 ]
 
 const quiz = [
-  { q: 'Which lifetime is right for an EF Core <code>DbContext</code> in a web app?', options: ['Singleton', 'Scoped', 'Transient', 'Static'], answer: 1, why: 'A DbContext tracks changes for one unit of work and isn\'t thread-safe, so one per request (scoped) is the standard.' },
-  { q: 'A singleton takes a scoped service in its constructor. What is the problem?', options: ['None', 'The scoped service is captured forever and outlives its scope (a captive dependency)', 'It is slower', 'Scoped services can\'t have constructors'], answer: 1, why: 'The singleton lives for the whole app, so the "per request" object becomes shared by all requests. In Development the container throws to warn you.' },
-  { q: 'Why is constructor injection better than <code>new SqlOrderRepository()</code> inside the class?', options: ['It is faster', 'The class depends on an abstraction, and tests can pass a fake', 'It uses less memory', 'The compiler requires it'], answer: 1, why: 'The class no longer decides which implementation to use, and that makes it reusable and testable.' },
-  { q: 'What does "service locator" usually refer to?', options: ['A recommended pattern', 'Calling <code>provider.GetService&lt;T&gt;()</code> from inside business code, which hides its dependencies', 'The DI container\'s registration list', 'A logging feature'], answer: 1, why: 'Dependencies should be visible in the constructor. Pulling them from the container everywhere hides them and makes testing harder.' }
+  { q: 'Veb tətbiqdə EF Core <code>DbContext</code> üçün hansı ömür müddəti düzgündür?', options: ['Singleton', 'Scoped', 'Transient', 'Static'], answer: 1, why: 'DbContext bir iş vahidi üçün dəyişiklikləri izləyir və axın üçün təhlükəsiz deyil, ona görə hər sorğuya bir (scoped) standartdır.' },
+  { q: 'Singleton öz konstruktorunda scoped servis qəbul edir. Problem nədir?', options: ['Heç biri', 'Scoped servis əbədi tutulur və öz scope-undan çox yaşayır (captive dependency)', 'Daha yavaşdır', 'Scoped servislərin konstruktoru ola bilməz'], answer: 1, why: 'Singleton bütün tətbiq boyu yaşayır, ona görə "hər sorğuya bir" obyekt bütün sorğular arasında paylaşılır. Development mühitində konteyner sizi xəbərdar etmək üçün istisna atır.' },
+  { q: 'Konstruktor inyeksiyası sinfin içində <code>new SqlOrderRepository()</code> yazmaqdan niyə yaxşıdır?', options: ['Daha sürətlidir', 'Sinif abstraksiyadan asılıdır və testlər saxtasını ötürə bilər', 'Daha az yaddaş istifadə edir', 'Kompilyator tələb edir'], answer: 1, why: 'Sinif artıq hansı reallaşdırmanı istifadə edəcəyinə qərar vermir və bu, onu təkrar istifadə edilə bilən və test edilə bilən edir.' },
+  { q: '"Service locator" adətən nəyə deyilir?', options: ['Tövsiyə olunan şablona', 'Biznes kodunun içindən <code>provider.GetService&lt;T&gt;()</code> çağırmağa, bu da asılılıqları gizlədir', 'DI konteynerinin qeydiyyat siyahısına', 'Loq funksiyasına'], answer: 1, why: 'Asılılıqlar konstruktorda görünməlidir. Onları hər yerdə konteynerdən çəkmək gizlədir və test etməyi çətinləşdirir.' }
 ]
 </script>
 
-<FlowAnim title="From registration to a ready object" :stages="stages" />
+<FlowAnim title="Qeydiyyatdan hazır obyektə" :stages="stages" />
 
-## Deep dive
+## Dərinə
 
-### Without and with DI
+### DI olmadan və DI ilə
 
 ```csharp
-// Without DI: hard-wired, untestable
+// DI olmadan: sərt bağlı, test edilə bilməz
 public class OrderService
 {
     private readonly SqlOrderRepository _repo = new("Server=prod;...");
 }
 
-// With DI: depends on a contract, receives it from outside
+// DI ilə: müqavilədən asılıdır, onu kənardan alır
 public class OrderService(IOrderRepository repo, ILogger<OrderService> logger)
 {
     public async Task<Order?> Get(int id)
@@ -59,34 +59,34 @@ public class OrderService(IOrderRepository repo, ILogger<OrderService> logger)
 }
 ```
 
-In a test: `new OrderService(new FakeOrderRepository(), NullLogger<OrderService>.Instance)`. No database needed.
+Testdə: `new OrderService(new FakeOrderRepository(), NullLogger<OrderService>.Instance)`. Verilənlər bazası lazım deyil.
 
-### Lifetimes
+### Ömür müddətləri
 
-| Lifetime | One instance per... | Good for |
+| Ömür müddəti | Bir nümunə hər... | Nə üçün yaxşıdır |
 |---|---|---|
-| `AddTransient` | every time it's requested | lightweight, stateless services |
-| `AddScoped` | scope (one HTTP request) | `DbContext`, unit-of-work, per-request state |
-| `AddSingleton` | whole application | caches, configuration, `HttpClient` handlers, clocks |
+| `AddTransient` | istənildiyi dəfə | yüngül, vəziyyətsiz servislər |
+| `AddScoped` | scope üçün (bir HTTP sorğusu) | `DbContext`, iş vahidi, sorğuya aid vəziyyət |
+| `AddSingleton` | bütün tətbiq üçün | keşlər, konfiqurasiya, `HttpClient` idarəediciləri, saatlar |
 
-The golden rule: a service may only depend on services that live **at least as long** as it does. Singleton → scoped is a bug.
+Qızıl qayda: servis yalnız özü qədər **ən azı uzun** yaşayan servislərdən asılı ola bilər. Singleton → scoped səhvdir.
 
-### The Generic Host
+### Generic Host
 
-The host is the "engine" that wires everything together: DI, configuration, logging and background services.
+Host hər şeyi bir-birinə bağlayan "mühərrikdir": DI, konfiqurasiya, loq və arxa fon servisləri.
 
 ```csharp
-var builder = WebApplication.CreateBuilder(args);   // or Host.CreateApplicationBuilder(args)
+var builder = WebApplication.CreateBuilder(args);   // və ya Host.CreateApplicationBuilder(args)
 
 builder.Services.AddScoped<IOrderRepository, SqlOrderRepository>();
-builder.Services.AddHostedService<CleanupWorker>(); // a background loop
+builder.Services.AddHostedService<CleanupWorker>(); // arxa fon döngüsü
 
 var app = builder.Build();
-app.MapGet("/orders/{id}", (int id, OrderService svc) => svc.Get(id));  // injected into the endpoint
+app.MapGet("/orders/{id}", (int id, OrderService svc) => svc.Get(id));  // endpoint-ə inyeksiya olunur
 app.Run();
 ```
 
-### Background services
+### Arxa fon servisləri
 
 ```csharp
 public class CleanupWorker(IServiceScopeFactory scopes, ILogger<CleanupWorker> log) : BackgroundService
@@ -95,8 +95,8 @@ public class CleanupWorker(IServiceScopeFactory scopes, ILogger<CleanupWorker> l
     {
         while (!stop.IsCancellationRequested)
         {
-            using var scope = scopes.CreateScope();             // a hosted service is a singleton,
-            var repo = scope.ServiceProvider.GetRequiredService<IOrderRepository>(); // so create a scope
+            using var scope = scopes.CreateScope();             // hosted servis singleton-dur,
+            var repo = scope.ServiceProvider.GetRequiredService<IOrderRepository>(); // ona görə scope yarat
             await repo.DeleteExpiredAsync(stop);
             await Task.Delay(TimeSpan.FromHours(1), stop);
         }
@@ -104,26 +104,26 @@ public class CleanupWorker(IServiceScopeFactory scopes, ILogger<CleanupWorker> l
 }
 ```
 
-### Other useful registrations
+### Digər faydalı qeydiyyatlar
 
 ```csharp
-services.AddKeyedSingleton<IStorage, S3Storage>("s3");           // several implementations by key
-services.AddHttpClient<IWeatherClient, WeatherClient>();         // typed HttpClient, pooled handlers
-services.TryAddSingleton<IClock, SystemClock>();                 // only if nothing is registered yet
-services.AddSingleton<IRule, MaxAmountRule>();                   // several implementations
-services.AddSingleton<IRule, BlockedCountryRule>();              // of the same interface
+services.AddKeyedSingleton<IStorage, S3Storage>("s3");           // açara görə bir neçə reallaşdırma
+services.AddHttpClient<IWeatherClient, WeatherClient>();         // tipli HttpClient, hovuzlanmış idarəedicilər
+services.TryAddSingleton<IClock, SystemClock>();                 // yalnız hələ heç nə qeydiyyatda deyilsə
+services.AddSingleton<IRule, MaxAmountRule>();                   // eyni interfeysin
+services.AddSingleton<IRule, BlockedCountryRule>();              // bir neçə reallaşdırması
 ```
 
-Inject `IEnumerable<IRule>` and you get **every** registered `IRule`, which is handy for plugin-style rules.
+`IEnumerable<IRule>` inyeksiya etsəniz, qeydiyyatdan keçmiş **hər** `IRule`-u alırsınız. Bu, plagin üslublu qaydalar üçün əlverişlidir.
 
-## Common mistakes
+## Tipik səhvlər
 
-- **Captive dependencies:** a singleton holding a scoped `DbContext`. Create a scope or change the lifetime.
-- **Service locator everywhere.** `GetService<T>()` inside business classes hides dependencies. Use constructor injection.
-- **Constructors with 10+ dependencies.** The class does too much. Split it.
-- **Creating `HttpClient` with `new` per call.** It exhausts sockets. Use `IHttpClientFactory` / `AddHttpClient`.
-- **Doing heavy work in constructors.** Services are created often. Keep constructors cheap and do the work in methods.
+- **Captive dependency:** scoped `DbContext` saxlayan singleton. Scope yaradın və ya ömür müddətini dəyişin.
+- **Hər yerdə service locator.** Biznes siniflərinin içində `GetService<T>()` asılılıqları gizlədir. Konstruktor inyeksiyasından istifadə edin.
+- **10+ asılılığı olan konstruktorlar.** Sinif çox iş görür. Onu bölün.
+- **Hər çağırışda `HttpClient`-i `new` ilə yaratmaq.** Soketləri tükəndirir. `IHttpClientFactory` / `AddHttpClient` istifadə edin.
+- **Konstruktorlarda ağır iş görmək.** Servislər tez-tez yaradılır. Konstruktorları ucuz saxlayın və işi metodlarda görün.
 
 <Quiz :questions="quiz" />
 
-**Next:** [Configuration, logging & options →](/platform/configuration-and-logging)
+**Növbəti:** [Konfiqurasiya, loq və seçimlər →](/platform/configuration-and-logging)

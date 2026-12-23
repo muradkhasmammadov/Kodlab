@@ -1,63 +1,63 @@
-# Reflection, attributes & source generators
+# Refleksiya, atributlar və mənbə generatorları
 
 <div class="tldr">
-<b>In one sentence</b> <b>Attributes</b> attach extra information to your code; <b>reflection</b> reads that information (and any type's members) <b>at runtime</b>; <b>source generators</b> read it <b>at compile time</b> and write the code for you, which is faster and works with Native AOT.
+<b>Bir cümlədə</b> <b>Atributlar</b> kodunuza əlavə məlumat bağlayır; <b>refleksiya</b> həmin məlumatı (və istənilən tipin üzvlərini) <b>icra zamanı</b> oxuyur; <b>mənbə generatorları</b> isə onu <b>kompilyasiya zamanı</b> oxuyur və kodu sizin yerinizə yazır. Bu, daha sürətlidir və Native AOT ilə işləyir.
 </div>
 
-How does a JSON serializer know your property names? How does ASP.NET Core find your controllers, or xUnit find methods marked `[Fact]`? They inspect your code as data, either while the program runs (reflection) or while it compiles (source generators). This is the machinery behind most .NET frameworks.
+JSON serializatoru xassələrinizin adlarını haradan bilir? ASP.NET Core kontrollerlərinizi, xUnit isə `[Fact]` ilə işarələnmiş metodları necə tapır? Onlar kodunuzu məlumat kimi yoxlayır: ya proqram işləyərkən (refleksiya), ya da kompilyasiya olunarkən (mənbə generatorları). Bu, .NET framework-lərinin çoxunun arxasındakı mexanizmdir.
 
-## Real-life analogy
+## Həyatdan bənzətmə
 
 <div class="analogy">
 
-Attributes are **sticky labels** on boxes in a warehouse: "fragile", "this side up", "keep cold".
+Atributlar anbardakı qutuların üzərindəki **yapışqanlı etiketlərdir**: "kövrəkdir", "bu tərəf yuxarı", "soyuqda saxla".
 
-**Reflection** is a worker who walks the warehouse **during the working day**, reading every label and deciding what to do. It's flexible, but slow, and it holds everything up.
+**Refleksiya** **iş günü ərzində** anbarı gəzən, hər etiketi oxuyan və nə edəcəyinə qərar verən işçidir. Çevikdir, amma yavaşdır və hər şeyi ləngidir.
 
-A **source generator** reads all the labels **the night before** and prints exact instructions for every box. In the morning, work just follows the printed plan: fast, with no searching.
+**Mənbə generatoru** isə bütün etiketləri **bir gecə əvvəl** oxuyur və hər qutu üçün dəqiq təlimatlar çap edir. Səhər iş sadəcə çap olunmuş plana əsasən gedir: sürətlə, axtarış olmadan.
 
 </div>
 
-## Watch it: reflection vs a source generator
+## İzlə: refleksiya və mənbə generatoru
 
 <script setup>
 const stages = [
-  { title: 'Attribute', text: 'You put metadata on your code. An attribute is just a class, and on its own it <b>does nothing</b>. Something has to read it.', sample: 'public class User\n{\n    [JsonPropertyName("user_name")]\n    public string Name { get; set; } = "";\n}' },
-  { title: 'Reflection (runtime)', text: 'At runtime, the serializer asks the type system: "what properties does <code>User</code> have, and what attributes are on them?" Then it reads values through slow, dynamic calls.', sample: 'foreach (var p in typeof(User).GetProperties())\n{\n    var attr = p.GetCustomAttribute<JsonPropertyNameAttribute>();\n    var value = p.GetValue(user);   // dynamic and slow\n}' },
-  { title: 'Cost', text: 'Discovering types and members takes time at startup, every <code>GetValue</code> is much slower than a direct property access, and the trimmer can\'t tell which members are used, which breaks Native AOT.', sample: 'startup: scan types\nper call: dynamic lookups\nAOT: members may be trimmed away' },
-  { title: 'Source generator (compile time)', text: 'A generator runs <b>inside the compiler</b>, reads the same attributes from your syntax, and emits ordinary C# that is compiled along with your code.', sample: '[JsonSerializable(typeof(User))]\npartial class AppJsonContext : JsonSerializerContext { }' },
-  { title: 'Generated code', text: 'The output is plain, direct code, with no lookups at runtime. It\'s fast, trimming-safe and AOT-friendly, and you can open and read it in your IDE.', sample: '// generated\nwriter.WriteString("user_name", value.Name);' }
+  { title: 'Atribut', text: 'Kodunuzun üzərinə metaməlumat qoyursunuz. Atribut sadəcə sinifdir və özü-özlüyündə <b>heç nə etmir</b>. Onu nəsə oxumalıdır.', sample: 'public class User\n{\n    [JsonPropertyName("user_name")]\n    public string Name { get; set; } = "";\n}' },
+  { title: 'Refleksiya (icra zamanı)', text: 'İcra zamanı serializator tip sistemindən soruşur: "<code>User</code>-in hansı xassələri var və onların üzərində hansı atributlar var?" Sonra dəyərləri yavaş, dinamik çağırışlarla oxuyur.', sample: 'foreach (var p in typeof(User).GetProperties())\n{\n    var attr = p.GetCustomAttribute<JsonPropertyNameAttribute>();\n    var value = p.GetValue(user);   // dinamik və yavaş\n}' },
+  { title: 'Xərc', text: 'Tipləri və üzvləri kəşf etmək başlanğıcda vaxt aparır, hər <code>GetValue</code> birbaşa xassə müraciətindən xeyli yavaşdır və trimmer hansı üzvlərin istifadə olunduğunu bilə bilmir, bu da Native AOT-u sındırır.', sample: 'başlanğıc: tipləri skan et\nhər çağırış: dinamik axtarışlar\nAOT: üzvlər kəsilib atıla bilər' },
+  { title: 'Mənbə generatoru (kompilyasiya zamanı)', text: 'Generator <b>kompilyatorun içində</b> işləyir, eyni atributları sintaksisinizdən oxuyur və kodunuzla birlikdə kompilyasiya olunan adi C# yaradır.', sample: '[JsonSerializable(typeof(User))]\npartial class AppJsonContext : JsonSerializerContext { }' },
+  { title: 'Yaradılmış kod', text: 'Nəticə adi, birbaşa koddur, icra zamanı heç bir axtarış yoxdur. Sürətlidir, trimming üçün təhlükəsizdir, AOT-a uyğundur və onu IDE-nizdə açıb oxuya bilərsiniz.', sample: '// yaradılmış\nwriter.WriteString("user_name", value.Name);' }
 ]
 
 const quiz = [
-  { q: 'What does an attribute like <code>[Obsolete]</code> do on its own?', options: ['Changes how the method runs', 'Nothing, until a tool (the compiler, a framework or reflection) reads it', 'Deletes the method', 'Makes it private'], answer: 1, why: 'Attributes are metadata. The compiler reads <code>[Obsolete]</code> and emits a warning; other attributes are read by frameworks.' },
-  { q: 'Why is reflection a problem for Native AOT and trimming?', options: ['It isn\'t', 'Members accessed only by name at runtime look unused, so the trimmer may remove them', 'Reflection needs the internet', 'AOT has no types'], answer: 1, why: 'The trimmer analyses static references. Strings like <code>"Name"</code> passed to <code>GetProperty</code> are invisible to it.' },
-  { q: 'When does a source generator run?', options: ['At runtime, on the first call', 'During compilation, adding new C# to your project', 'Only in tests', 'When the app is deployed'], answer: 1, why: 'Generators are compiler plugins. Their output is compiled like code you wrote yourself.' },
-  { q: 'Which is a good use of reflection today?', options: ['Reading a property in a hot loop', 'Tooling, plugins and one-off startup discovery where flexibility matters more than speed', 'Replacing all interfaces', 'Serialising every request in an AOT app'], answer: 1, why: 'Reflection is fine where speed doesn\'t matter. In hot paths or AOT apps, prefer generated code.' }
+  { q: '<code>[Obsolete]</code> kimi atribut özü-özlüyündə nə edir?', options: ['Metodun necə işlədiyini dəyişir', 'Heç nə, ta ki bir alət (kompilyator, framework və ya refleksiya) onu oxuyana qədər', 'Metodu silir', 'Onu private edir'], answer: 1, why: 'Atributlar metaməlumatdır. Kompilyator <code>[Obsolete]</code>-i oxuyur və xəbərdarlıq verir; digər atributları framework-lər oxuyur.' },
+  { q: 'Refleksiya Native AOT və trimming üçün niyə problemdir?', options: ['Problem deyil', 'İcra zamanı yalnız adla müraciət olunan üzvlər istifadə olunmamış görünür, ona görə trimmer onları silə bilər', 'Refleksiyaya internet lazımdır', 'AOT-da tip yoxdur'], answer: 1, why: 'Trimmer statik istinadları təhlil edir. <code>GetProperty</code>-yə ötürülən <code>"Name"</code> kimi sətirlər ona görünmür.' },
+  { q: 'Mənbə generatoru nə vaxt işləyir?', options: ['İcra zamanı, ilk çağırışda', 'Kompilyasiya zamanı, layihənizə yeni C# əlavə edərək', 'Yalnız testlərdə', 'Tətbiq yerləşdiriləndə'], answer: 1, why: 'Generatorlar kompilyator plaginləridir. Onların nəticəsi özünüz yazdığınız kod kimi kompilyasiya olunur.' },
+  { q: 'Bu gün refleksiyanın yaxşı istifadəsi hansıdır?', options: ['Qaynar döngüdə xassə oxumaq', 'Çevikliyin sürətdən vacib olduğu alətlər, plaginlər və birdəfəlik başlanğıc kəşfi', 'Bütün interfeysləri əvəz etmək', 'AOT tətbiqində hər sorğunu serializasiya etmək'], answer: 1, why: 'Refleksiya sürətin vacib olmadığı yerdə normaldır. Qaynar yollarda və ya AOT tətbiqlərində yaradılmış koda üstünlük verin.' }
 ]
 </script>
 
-<FlowAnim title="Two ways to read your code as data" :stages="stages" />
+<FlowAnim title="Kodunuzu məlumat kimi oxumağın iki yolu" :stages="stages" />
 
-## Deep dive
+## Dərinə
 
-### Attributes
+### Atributlar
 
 ```csharp
-[Obsolete("Use PlaceOrderAsync instead")]          // the compiler warns callers
+[Obsolete("Use PlaceOrderAsync instead")]          // kompilyator çağıranları xəbərdar edir
 public void PlaceOrder() { }
 
 public class CreateUser
 {
-    [Required, EmailAddress] public string Email { get; set; } = "";   // read by validation
+    [Required, EmailAddress] public string Email { get; set; } = "";   // yoxlama tərəfindən oxunur
     [Range(18, 120)] public int Age { get; set; }
 }
 
-[Fact]                                               // read by the xUnit test runner
+[Fact]                                               // xUnit test icraçısı tərəfindən oxunur
 public void Test() { }
 ```
 
-Writing your own is simple:
+Özünüzünkünü yazmaq sadədir:
 
 ```csharp
 [AttributeUsage(AttributeTargets.Property)]
@@ -70,10 +70,10 @@ public class Customer
 }
 ```
 
-### Reflection
+### Refleksiya
 
 ```csharp
-Type t = typeof(Customer);            // or obj.GetType()
+Type t = typeof(Customer);            // və ya obj.GetType()
 Console.WriteLine(t.FullName);
 
 foreach (PropertyInfo p in t.GetProperties())
@@ -82,63 +82,63 @@ foreach (PropertyInfo p in t.GetProperties())
     Console.WriteLine($"{p.Name}: {(hidden ? "***" : p.GetValue(customer))}");
 }
 
-object? instance = Activator.CreateInstance(t);          // create without 'new'
+object? instance = Activator.CreateInstance(t);          // 'new' olmadan yarat
 MethodInfo? m = t.GetMethod("ToString");
-m?.Invoke(instance, null);                               // call by name
+m?.Invoke(instance, null);                               // adla çağır
 ```
 
-Reflection can do almost anything, including reaching private members. That's why it powers ORMs, serializers, DI containers and test frameworks. Its costs:
+Refleksiya demək olar ki, hər şeyi edə bilir, private üzvlərə çatmaq da daxil olmaqla. Elə buna görə ORM-ləri, serializatorları, DI konteynerlərini və test framework-lərini işlədir. Onun xərcləri:
 
-- **slow**: dynamic lookups and invocations, boxing of arguments,
-- **fragile**: renaming a property doesn't update the strings that refer to it,
-- **AOT- and trimming-unfriendly**.
+- **yavaş**: dinamik axtarışlar və çağırışlar, arqumentlərin boxing-i,
+- **kövrək**: xassənin adını dəyişmək ona istinad edən sətirləri yeniləmir,
+- **AOT və trimming üçün əlverişsiz**.
 
-If you must use it in a loop, look members up **once** and cache them, or compile them to delegates.
+Onu döngüdə istifadə etməli olsanız, üzvləri **bir dəfə** axtarıb keşləyin və ya delegatlara kompilyasiya edin.
 
-### `nameof`: no reflection needed
+### `nameof`: refleksiya lazım deyil
 
 ```csharp
-throw new ArgumentNullException(nameof(customer));   // "customer", checked by the compiler
+throw new ArgumentNullException(nameof(customer));   // "customer", kompilyator tərəfindən yoxlanılır
 ```
 
-### Source generators
+### Mənbə generatorları
 
-A source generator is a compiler plugin (an `IIncrementalGenerator` in a separate project) that inspects your code and **adds** new source files. You use far more of them than you write:
+Mənbə generatoru kodunuzu yoxlayan və yeni mənbə faylları **əlavə edən** kompilyator plaginidir (ayrı layihədəki `IIncrementalGenerator`). Yazdığınızdan qat-qat çoxundan istifadə edirsiniz:
 
 ```csharp
-// System.Text.Json: serializer code generated at compile time
+// System.Text.Json: serializator kodu kompilyasiya zamanı yaradılır
 [JsonSerializable(typeof(Order))]
 internal partial class ShopJsonContext : JsonSerializerContext { }
 var json = JsonSerializer.Serialize(order, ShopJsonContext.Default.Order);
 
-// Regex compiled to C# at build time
+// Qurulma zamanı C#-a kompilyasiya olunan Regex
 [GeneratedRegex(@"^\d{3}-\d{4}$")]
 private static partial Regex PhoneRegex();
 
-// High-performance logging
+// Yüksək performanslı loq
 [LoggerMessage(Level = LogLevel.Warning, Message = "Retry {Attempt} for {Url}")]
 static partial void LogRetry(ILogger logger, int attempt, string url);
 ```
 
-The pattern is always the same: you write a **`partial`** declaration with an attribute, and the generator fills in the other half. Generated files appear under **Dependencies → Analyzers** in your IDE, and you can step into them while debugging.
+Şablon həmişə eynidir: atributlu **`partial`** elan yazırsınız, generator isə o biri yarısını doldurur. Yaradılmış fayllar IDE-nizdə **Dependencies → Analyzers** altında görünür və sazlama zamanı onların içinə keçə bilərsiniz.
 
-### Choosing
+### Seçim
 
-| Need | Use |
+| Ehtiyac | İstifadə edin |
 |---|---|
-| Metadata a framework should act on | attributes |
-| Plugins discovered at runtime, tooling, rare one-off inspection | reflection |
-| Repetitive code driven by your types (serialisers, mappers, regexes, logging) | source generators |
-| Native AOT or trimmed apps | source generators, and avoid reflection |
+| Framework-ün əsasında iş görməli olduğu metaməlumat | atributlar |
+| İcra zamanı kəşf olunan plaginlər, alətlər, nadir birdəfəlik yoxlama | refleksiya |
+| Tipləriniz əsasında təkrarlanan kod (serializatorlar, mapper-lər, regex-lər, loq) | mənbə generatorları |
+| Native AOT və ya trimming olunmuş tətbiqlər | mənbə generatorları, refleksiyadan qaçın |
 
-## Common mistakes
+## Tipik səhvlər
 
-- **Reflection in hot paths.** Cache the `PropertyInfo`, compile delegates, or switch to a generator.
-- **Member names as strings.** `GetProperty("Name")` breaks silently on rename. Use `nameof`.
-- **Using reflection to get around encapsulation** (reading private fields) in production code.
-- **Forgetting `partial`** on the class or method a generator needs to complete.
-- **Enabling AOT and ignoring the trimming warnings.** They're telling you which reflection will fail at runtime.
+- **Qaynar yollarda refleksiya.** `PropertyInfo`-nu keşləyin, delegatlar kompilyasiya edin və ya generatora keçin.
+- **Üzv adları sətir kimi.** `GetProperty("Name")` ad dəyişəndə səssizcə sınır. `nameof` istifadə edin.
+- İstehsal kodunda **inkapsulyasiyanı aşmaq üçün refleksiyadan istifadə** (private sahələri oxumaq).
+- Generatorun tamamlamalı olduğu sinif və ya metodda **`partial`-ı unutmaq**.
+- **AOT-u açıb trimming xəbərdarlıqlarına məhəl qoymamaq.** Onlar hansı refleksiyanın icra zamanı uğursuz olacağını deyir.
 
 <Quiz :questions="quiz" />
 
-**Next:** [Back to the full curriculum →](/roadmap)
+**Növbəti:** [Modul testi: Performans və daxili quruluş →](/quiz/performance)

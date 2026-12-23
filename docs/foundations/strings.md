@@ -1,22 +1,22 @@
-# Strings & text
+# Sətirlər və mətn
 
 <div class="tldr">
-<b>In one sentence</b> A <code>string</code> is an <b>immutable</b> sequence of characters: every "change" builds a <b>brand-new string</b>, so for many changes in a loop you use a <code>StringBuilder</code>.
+<b>Bir cümlədə</b> <code>string</code> simvolların <b>dəyişməz</b> ardıcıllığıdır: hər "dəyişiklik" <b>tamamilə yeni sətir</b> yaradır, ona görə döngüdə çoxlu dəyişiklik üçün <code>StringBuilder</code> istifadə olunur.
 </div>
 
-Almost every program works with text: names, messages, file paths, JSON. C# strings are easy to use, but one detail, **immutability**, explains both their safety and the most common performance trap.
+Demək olar ki, hər proqram mətnlə işləyir: adlar, mesajlar, fayl yolları, JSON. C# sətirlərini istifadə etmək asandır, amma bir detal, **dəyişməzlik**, həm onların təhlükəsizliyini, həm də ən çox rast gəlinən performans tələsini izah edir.
 
-## Real-life analogy
+## Həyatdan bənzətmə
 
 <div class="analogy">
 
-A string is like a **printed label**. You can read it, copy it, or cut pieces out of it, but you can't erase a letter on it. To "fix" a typo you print a **new label** and throw the old one away.
+Sətir **çap olunmuş etiket** kimidir. Onu oxuya, kopyalaya və ya ondan parça kəsə bilərsiniz, amma üzərindəki hərfi silə bilməzsiniz. Səhvi "düzəltmək" üçün **yeni etiket çap edir** və köhnəsini atırsınız.
 
-A `StringBuilder` is a **whiteboard**: you keep writing, erasing and adding on the same board, and only print the final label once you're done.
+`StringBuilder` isə **ağ lövhədir**: eyni lövhədə yazır, silir, əlavə edirsiniz və yalnız iş bitəndə son etiketi bir dəfə çap edirsiniz.
 
 </div>
 
-## Watch it: "changing" a string
+## İzlə: sətri "dəyişmək"
 
 <script setup>
 const code = `string s = "Hi";
@@ -26,54 +26,54 @@ Console.WriteLine(t);
 Console.WriteLine(s);`
 
 const steps = [
-  { line: 1, text: 'The text <b>"Hi"</b> is an object on the <b>heap</b>. <code>s</code> holds a reference to it. (<code>string</code> is a reference type.)', stack: [{ frame: 'Main', vars: [{ name: 's', type: 'string', ref: '#1' }] }], heap: [{ id: '#1', type: 'string', value: '"Hi"' }], output: [] },
-  { line: 2, text: '<code>t = s</code> copies the <b>reference</b>. Both variables point to the same string.', stack: [{ frame: 'Main', vars: [{ name: 's', type: 'string', ref: '#1' }, { name: 't', type: 'string', ref: '#1' }] }], heap: [{ id: '#1', type: 'string', value: '"Hi"' }], output: [] },
-  { line: 3, badge: 'new object', text: '<code>s += "!"</code> does <b>not</b> touch "Hi". Strings can never change, so C# builds a <b>new</b> string "Hi!" and points <code>s</code> at it.', stack: [{ frame: 'Main', vars: [{ name: 's', type: 'string', ref: '#2' }, { name: 't', type: 'string', ref: '#1' }] }], heap: [{ id: '#1', type: 'string', value: '"Hi"' }, { id: '#2', type: 'string', value: '"Hi!"' }], output: [] },
-  { line: 4, text: '<code>t</code> still points to the original, so it prints <b>Hi</b>. Strings behave like values even though they are reference types, because nobody can change them under your feet.', stack: [{ frame: 'Main', vars: [{ name: 's', type: 'string', ref: '#2' }, { name: 't', type: 'string', ref: '#1' }] }], heap: [{ id: '#1', type: 'string', value: '"Hi"' }, { id: '#2', type: 'string', value: '"Hi!"' }], output: ['Hi'] },
-  { line: 5, text: '<code>s</code> prints <b>Hi!</b>.', stack: [{ frame: 'Main', vars: [{ name: 's', type: 'string', ref: '#2' }, { name: 't', type: 'string', ref: '#1' }] }], heap: [{ id: '#1', type: 'string', value: '"Hi"' }, { id: '#2', type: 'string', value: '"Hi!"' }], output: ['Hi', 'Hi!'] }
+  { line: 1, text: '<b>"Hi"</b> mətni <b>heap</b>-də bir obyektdir. <code>s</code> ona istinad saxlayır. (<code>string</code> istinad tipidir.)', stack: [{ frame: 'Main', vars: [{ name: 's', type: 'string', ref: '#1' }] }], heap: [{ id: '#1', type: 'string', value: '"Hi"' }], output: [] },
+  { line: 2, text: '<code>t = s</code> <b>istinadı</b> kopyalayır. Hər iki dəyişən eyni sətrə işarə edir.', stack: [{ frame: 'Main', vars: [{ name: 's', type: 'string', ref: '#1' }, { name: 't', type: 'string', ref: '#1' }] }], heap: [{ id: '#1', type: 'string', value: '"Hi"' }], output: [] },
+  { line: 3, badge: 'yeni obyekt', text: '<code>s += "!"</code> "Hi"-a <b>toxunmur</b>. Sətirlər heç vaxt dəyişmir, ona görə C# <b>yeni</b> "Hi!" sətri qurur və <code>s</code>-i ona yönəldir.', stack: [{ frame: 'Main', vars: [{ name: 's', type: 'string', ref: '#2' }, { name: 't', type: 'string', ref: '#1' }] }], heap: [{ id: '#1', type: 'string', value: '"Hi"' }, { id: '#2', type: 'string', value: '"Hi!"' }], output: [] },
+  { line: 4, text: '<code>t</code> hələ də orijinala işarə edir, ona görə <b>Hi</b> çap edir. Sətirlər istinad tipi olsalar da dəyər kimi davranırlar, çünki heç kim onları xəbəriniz olmadan dəyişə bilməz.', stack: [{ frame: 'Main', vars: [{ name: 's', type: 'string', ref: '#2' }, { name: 't', type: 'string', ref: '#1' }] }], heap: [{ id: '#1', type: 'string', value: '"Hi"' }, { id: '#2', type: 'string', value: '"Hi!"' }], output: ['Hi'] },
+  { line: 5, text: '<code>s</code> <b>Hi!</b> çap edir.', stack: [{ frame: 'Main', vars: [{ name: 's', type: 'string', ref: '#2' }, { name: 't', type: 'string', ref: '#1' }] }], heap: [{ id: '#1', type: 'string', value: '"Hi"' }, { id: '#2', type: 'string', value: '"Hi!"' }], output: ['Hi', 'Hi!'] }
 ]
 
 const sbStages = [
-  { title: 'Loop with +=', text: 'Each <code>+=</code> copies <b>everything so far</b> into a new, slightly longer string. With 10,000 rounds that is about 50 million characters copied, and 10,000 objects of garbage.', sample: 'string s = "";\nfor (int i = 0; i < 10_000; i++)\n    s += i;   // new string every round' },
-  { title: 'StringBuilder', text: 'A <code>StringBuilder</code> keeps a growable <b>buffer</b>. <code>Append</code> writes into free space, and only grows the buffer (doubling) when it is full.', sample: 'var sb = new StringBuilder();\nfor (int i = 0; i < 10_000; i++)\n    sb.Append(i);' },
-  { title: 'ToString once', text: 'At the end you call <code>ToString()</code> <b>once</b> to get the final, immutable string.', sample: 'string result = sb.ToString();' },
-  { title: 'Or: Join', text: 'If you already have a collection, <code>string.Join</code> does the same job in one call.', sample: 'string csv = string.Join(", ", names);' }
+  { title: '+= ilə döngü', text: 'Hər <code>+=</code> <b>indiyə qədərki hər şeyi</b> yeni, bir az daha uzun sətrə kopyalayır. 10 000 dövrədə bu, təxminən 50 milyon simvol kopyalamaq və 10 000 zibil obyekt deməkdir.', sample: 'string s = "";\nfor (int i = 0; i < 10_000; i++)\n    s += i;   // hər dövrədə yeni sətir' },
+  { title: 'StringBuilder', text: '<code>StringBuilder</code> böyüyə bilən <b>bufer</b> saxlayır. <code>Append</code> boş yerə yazır və bufer yalnız dolanda böyüyür (iki dəfə).', sample: 'var sb = new StringBuilder();\nfor (int i = 0; i < 10_000; i++)\n    sb.Append(i);' },
+  { title: 'Bir dəfə ToString', text: 'Sonda son, dəyişməz sətri almaq üçün <code>ToString()</code>-i <b>bir dəfə</b> çağırırsınız.', sample: 'string result = sb.ToString();' },
+  { title: 'Və ya: Join', text: 'Artıq kolleksiyanız varsa, <code>string.Join</code> eyni işi bir çağırışla görür.', sample: 'string csv = string.Join(", ", names);' }
 ]
 
 const quiz = [
-  { q: 'After <code>string a = "x"; string b = a; a += "y";</code> what is <code>b</code>?', options: ['"x"', '"xy"', 'null', 'It doesn\'t compile'], answer: 0, why: '<code>a += "y"</code> creates a new string and re-points <code>a</code>. <code>b</code> still refers to the untouched "x".' },
-  { q: 'What does <code>name.ToUpper();</code> on its own line do to <code>name</code>?', options: ['Makes it upper case', 'Nothing: it returns a new string that is thrown away', 'Throws an exception', 'Makes it upper case only if it is not null'], answer: 1, why: 'String methods never change the original. You must keep the result: <code>name = name.ToUpper();</code>' },
-  { q: 'Which is best for building a long string in a loop?', options: ['<code>+=</code>', '<code>string.Concat</code> every round', '<code>StringBuilder</code>', '<code>string.Format</code>'], answer: 2, why: 'StringBuilder appends into a buffer instead of copying the whole string every round.' },
-  { q: 'What is the safest way to compare two strings ignoring case?', options: ['<code>a.ToLower() == b.ToLower()</code>', '<code>string.Equals(a, b, StringComparison.OrdinalIgnoreCase)</code>', '<code>a.CompareTo(b)</code>', '<code>a.Length == b.Length</code>'], answer: 1, why: 'It allocates nothing, handles null, and avoids culture surprises (such as the Turkish dotless i).' }
+  { q: '<code>string a = "x"; string b = a; a += "y";</code> sonra <code>b</code> nədir?', options: ['"x"', '"xy"', 'null', 'Kompilyasiya olunmur'], answer: 0, why: '<code>a += "y"</code> yeni sətir yaradır və <code>a</code>-nı ona yönəldir. <code>b</code> hələ də toxunulmamış "x"-ə işarə edir.' },
+  { q: 'Ayrıca sətirdə <code>name.ToUpper();</code> <code>name</code>-ə nə edir?', options: ['Onu böyük hərflərlə yazır', 'Heç nə: atılan yeni sətir qaytarır', 'İstisna atır', 'Null deyilsə böyük hərflə yazır'], answer: 1, why: 'Sətir metodları heç vaxt orijinalı dəyişmir. Nəticəni saxlamalısınız: <code>name = name.ToUpper();</code>' },
+  { q: 'Döngüdə uzun sətir qurmaq üçün ən yaxşısı hansıdır?', options: ['<code>+=</code>', 'Hər dövrədə <code>string.Concat</code>', '<code>StringBuilder</code>', '<code>string.Format</code>'], answer: 2, why: 'StringBuilder hər dövrədə bütün sətri kopyalamaq əvəzinə buferə əlavə edir.' },
+  { q: 'İki sətri böyük-kiçik hərfə baxmadan müqayisə etməyin ən etibarlı yolu hansıdır?', options: ['<code>a.ToLower() == b.ToLower()</code>', '<code>string.Equals(a, b, StringComparison.OrdinalIgnoreCase)</code>', '<code>a.CompareTo(b)</code>', '<code>a.Length == b.Length</code>'], answer: 1, why: 'Heç nə ayırmır, null-u idarə edir və mədəniyyət sürprizlərindən (məsələn, türk dilindəki nöqtəsiz ı) qaçır.' }
 ]
 </script>
 
-<Stepper title="Strings never change" :code="code" :steps="steps" />
+<Stepper title="Sətirlər heç vaxt dəyişmir" :code="code" :steps="steps" />
 
-## Why `+=` in a loop is slow
+## Döngüdə `+=` niyə yavaşdır
 
-<FlowAnim title="Building a long string" :stages="sbStages" />
+<FlowAnim title="Uzun sətir qurmaq" :stages="sbStages" />
 
-## Deep dive
+## Dərinə
 
-### Writing strings
+### Sətir yazmaq
 
 ```csharp
 string name = "Ada";
-string a = "Hello, " + name + "!";          // concatenation
-string b = $"Hello, {name}!";                // interpolation (preferred)
-string c = $"Total: {price:C2}, {pct:P0}";   // format specifiers: currency, percent
-string path = @"C:\temp\new";                // verbatim: backslashes are literal
+string a = "Hello, " + name + "!";          // birləşdirmə
+string b = $"Hello, {name}!";                // interpolyasiya (tövsiyə olunur)
+string c = $"Total: {price:C2}, {pct:P0}";   // format: valyuta, faiz
+string path = @"C:\temp\new";                // verbatim: tərs xətt hərfi mənadadır
 string json = """
     { "name": "Ada" }
-    """;                                     // raw string literal (C# 11)
+    """;                                     // xam sətir literalı (C# 11)
 ```
 
-`\n` is a new line and `\t` a tab. Inside a normal string a backslash starts an **escape**, so `"C:\new"` contains a line break. Use `@"..."` or `\\` for paths.
+`\n` yeni sətir, `\t` isə tabdır. Adi sətirdə tərs xətt **escape** ardıcıllığını başladır, ona görə `"C:\new"` içində sətir keçidi var. Yollar üçün `@"..."` və ya `\\` istifadə edin.
 
-### The methods you'll use every day
+### Hər gün istifadə edəcəyiniz metodlar
 
-| Method | Example | Result |
+| Metod | Nümunə | Nəticə |
 |---|---|---|
 | `Length` | `"hello".Length` | `5` |
 | `ToUpper` / `ToLower` | `"Hi".ToUpper()` | `"HI"` |
@@ -85,36 +85,36 @@ string json = """
 | `Split` / `Join` | `"a,b".Split(',')` | `["a", "b"]` |
 | `IsNullOrWhiteSpace` | `string.IsNullOrWhiteSpace(" ")` | `true` |
 
-Every one of them **returns a new string**. None changes the original.
+Bunların hər biri **yeni sətir qaytarır**. Heç biri orijinalı dəyişmir.
 
-### Characters and indexes
+### Simvollar və indekslər
 
-A string is a sequence of `char`s, indexed from `0`:
+Sətir `0`-dan indekslənən `char`-lar ardıcıllığıdır:
 
 ```csharp
 string w = "code";
 char first = w[0];        // 'c'
-char last  = w[^1];       // 'e'  (^1 = one from the end)
-string mid = w[1..3];     // "od" (range: from 1, up to but not including 3)
+char last  = w[^1];       // 'e'  (^1 = sondan birinci)
+string mid = w[1..3];     // "od" (aralıq: 1-dən başlayıb 3-ə qədər, 3 daxil deyil)
 foreach (char ch in w) { }
 ```
 
-### Comparing strings
+### Sətirləri müqayisə etmək
 
-`==` compares the **text**, not the reference, so `"abc" == "ab" + "c"` is `true`. For case-insensitive comparison use `StringComparison.OrdinalIgnoreCase` rather than lower-casing both sides. For text shown to users and sorted alphabetically, use a culture-aware comparison (`CurrentCulture`).
+`==` istinadı yox, **mətni** müqayisə edir, ona görə `"abc" == "ab" + "c"` `true`-dur. Böyük-kiçik hərfə baxmadan müqayisə üçün hər iki tərəfi kiçik hərflərə çevirmək əvəzinə `StringComparison.OrdinalIgnoreCase` istifadə edin. İstifadəçiyə göstərilən və əlifba sırası ilə düzülən mətn üçün mədəniyyətə həssas müqayisədən (`CurrentCulture`) istifadə edin.
 
 ### Interning
 
-Identical string **literals** in your code share one object (the *intern pool*), which is safe precisely because strings are immutable. Strings built at runtime are not interned automatically.
+Kodunuzdakı eyni sətir **literalları** bir obyekti paylaşır (*intern pool*). Bu, məhz sətirlər dəyişməz olduğu üçün təhlükəsizdir. İcra zamanı qurulan sətirlər avtomatik intern olunmur.
 
-## Common mistakes
+## Tipik səhvlər
 
-- **Ignoring the return value.** `s.Trim();` does nothing useful. Write `s = s.Trim();`.
-- **`+=` inside big loops.** Use `StringBuilder` or `string.Join`.
-- **Lower-casing to compare.** `a.ToLower() == b.ToLower()` allocates two strings and breaks in some cultures. Use `string.Equals(a, b, StringComparison.OrdinalIgnoreCase)`.
-- **Forgetting null.** `s.Length` on a null string throws. Check with `string.IsNullOrEmpty(s)` or use `s?.Length ?? 0`.
-- **Building SQL or file paths with `+`.** Use parameters for SQL and `Path.Combine` for paths.
+- **Qaytarılan dəyərə məhəl qoymamaq.** `s.Trim();` faydalı heç nə etmir. `s = s.Trim();` yazın.
+- **Böyük döngülərdə `+=`.** `StringBuilder` və ya `string.Join` istifadə edin.
+- **Müqayisə üçün kiçik hərflərə çevirmək.** `a.ToLower() == b.ToLower()` iki sətir ayırır və bəzi dillərdə səhv işləyir. `string.Equals(a, b, StringComparison.OrdinalIgnoreCase)` yazın.
+- **null-u unutmaq.** Null sətirdə `s.Length` istisna atır. `string.IsNullOrEmpty(s)` ilə yoxlayın və ya `s?.Length ?? 0` yazın.
+- **SQL və ya fayl yollarını `+` ilə qurmaq.** SQL üçün parametrlərdən, yollar üçün `Path.Combine`-dan istifadə edin.
 
 <Quiz :questions="quiz" />
 
-**Next:** [Classes & objects →](/oop/classes-and-objects)
+**Növbəti:** [Modul testi: Əsaslar →](/quiz/foundations)

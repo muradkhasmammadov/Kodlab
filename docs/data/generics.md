@@ -1,20 +1,20 @@
-# Generics
+# Generiklər
 
 <div class="tldr">
-<b>In one sentence</b> Generics let you write a class or method <b>once</b> with a placeholder type <code>T</code>, and the compiler produces a <b>type-safe</b> version for every type you use it with: <code>List&lt;int&gt;</code>, <code>List&lt;string&gt;</code>, <code>List&lt;Order&gt;</code>.
+<b>Bir cümlədə</b> Generiklər sinfi və ya metodu yer tutan <code>T</code> tipi ilə <b>bir dəfə</b> yazmağa imkan verir, kompilyator isə istifadə etdiyiniz hər tip üçün <b>tip baxımından təhlükəsiz</b> versiya yaradır: <code>List&lt;int&gt;</code>, <code>List&lt;string&gt;</code>, <code>List&lt;Order&gt;</code>.
 </div>
 
-Before generics, a reusable list stored everything as `object`. You could put a string into a list of numbers by accident, and every read needed a cast that might crash. Generics give you reuse **and** safety, and for value types they avoid boxing too.
+Generiklərdən əvvəl təkrar istifadə olunan siyahı hər şeyi `object` kimi saxlayırdı. Ədədlər siyahısına təsadüfən sətir qoymaq olardı və hər oxuma çökə biləcək çevirmə tələb edirdi. Generiklər həm təkrar istifadə, **həm də** təhlükəsizlik verir, dəyər tipləri üçün isə boxing-dən də qaçırlar.
 
-## Real-life analogy
+## Həyatdan bənzətmə
 
 <div class="analogy">
 
-A generic type is a **labelled storage box design**: "Box of ___". When you actually build one you fill in the blank: a "Box of Screws", a "Box of Photos". Each box only accepts what's on its label, so nobody can throw a sandwich into the box of screws, and you never have to check what you're pulling out.
+Generik tip **etiketli saxlama qutusunun dizaynıdır**: "___ qutusu". Real qutu düzəldəndə boşluğu doldurursunuz: "Vint qutusu", "Foto qutusu". Hər qutu yalnız etiketində yazılanı qəbul edir, ona görə heç kim vint qutusuna sendviç ata bilməz və çıxardığınız şeyi yoxlamağa ehtiyac qalmır.
 
 </div>
 
-## Watch it: one method, many types
+## İzlə: bir metod, çoxlu tip
 
 <script setup>
 const code = `static T Largest<T>(T a, T b) where T : IComparable<T>
@@ -23,30 +23,30 @@ const code = `static T Largest<T>(T a, T b) where T : IComparable<T>
 int n = Largest(3, 8);
 string s = Largest("pear", "apple");
 Console.WriteLine($"{n} {s}");
-// Largest(3, "apple");   // compile error`
+// Largest(3, "apple");   // kompilyasiya xətası`
 
 const steps = [
-  { line: 1, text: '<code>T</code> is a <b>type parameter</b>, a placeholder. The <code>where</code> clause promises that whatever <code>T</code> is, it can be compared, so <code>CompareTo</code> is allowed.', stack: [{ frame: 'Main', vars: [] }], output: [] },
-  { line: 4, badge: 'T = int', text: 'The compiler <b>infers</b> <code>T = int</code> from the arguments. For value types the JIT generates specialised machine code just for <code>int</code>, so there is no boxing.', stack: [{ frame: 'Main', vars: [] }, { frame: 'Largest<int>', vars: [{ name: 'a', type: 'int', value: '3' }, { name: 'b', type: 'int', value: '8' }] }], output: [] },
-  { line: 2, text: '3 compared to 8 is negative, so it returns <code>b</code>: <b>8</b>, typed as an <code>int</code>. No cast is needed.', stack: [{ frame: 'Main', vars: [{ name: 'n', type: 'int', value: '8' }] }], output: [] },
-  { line: 5, badge: 'T = string', text: 'Same method, now <code>T = string</code>. "pear" comes after "apple" alphabetically, so it wins.', stack: [{ frame: 'Main', vars: [{ name: 'n', type: 'int', value: '8' }] }, { frame: 'Largest<string>', vars: [{ name: 'a', type: 'string', value: '"pear"' }, { name: 'b', type: 'string', value: '"apple"' }] }], output: [] },
-  { line: 6, text: 'One method served two unrelated types, each fully type-checked.', stack: [{ frame: 'Main', vars: [{ name: 'n', type: 'int', value: '8' }, { name: 's', type: 'string', value: '"pear"' }] }], output: ['8 pear'] },
-  { line: 7, badge: 'caught at compile time', text: 'Mixing types can\'t produce a single <code>T</code>, so the compiler refuses. The mistake never reaches runtime.', stack: [{ frame: 'Main', vars: [{ name: 'n', type: 'int', value: '8' }, { name: 's', type: 'string', value: '"pear"' }] }], output: ['8 pear'] }
+  { line: 1, text: '<code>T</code> <b>tip parametridir</b>, yer tutandır. <code>where</code> bəndi söz verir ki, <code>T</code> nə olursa olsun, müqayisə oluna bilər, ona görə <code>CompareTo</code>-ya icazə var.', stack: [{ frame: 'Main', vars: [] }], output: [] },
+  { line: 4, badge: 'T = int', text: 'Kompilyator arqumentlərdən <code>T = int</code> olduğunu <b>özü müəyyən edir</b>. Dəyər tipləri üçün JIT yalnız <code>int</code> üçün xüsusi maşın kodu yaradır, ona görə boxing yoxdur.', stack: [{ frame: 'Main', vars: [] }, { frame: 'Largest<int>', vars: [{ name: 'a', type: 'int', value: '3' }, { name: 'b', type: 'int', value: '8' }] }], output: [] },
+  { line: 2, text: '3-ün 8 ilə müqayisəsi mənfidir, ona görə <code>b</code> qaytarılır: <b>8</b>, <code>int</code> tipində. Çevirmə lazım deyil.', stack: [{ frame: 'Main', vars: [{ name: 'n', type: 'int', value: '8' }] }], output: [] },
+  { line: 5, badge: 'T = string', text: 'Eyni metod, indi <code>T = string</code>. Əlifba sırasında "pear" "apple"-dan sonra gəlir, ona görə qalib gəlir.', stack: [{ frame: 'Main', vars: [{ name: 'n', type: 'int', value: '8' }] }, { frame: 'Largest<string>', vars: [{ name: 'a', type: 'string', value: '"pear"' }, { name: 'b', type: 'string', value: '"apple"' }] }], output: [] },
+  { line: 6, text: 'Bir metod iki bir-biri ilə əlaqəsiz tipə xidmət etdi və hər biri tam tip yoxlamasından keçdi.', stack: [{ frame: 'Main', vars: [{ name: 'n', type: 'int', value: '8' }, { name: 's', type: 'string', value: '"pear"' }] }], output: ['8 pear'] },
+  { line: 7, badge: 'kompilyasiya zamanı tutuldu', text: 'Tipləri qarışdırmaq vahid <code>T</code> verə bilməz, ona görə kompilyator rədd edir. Səhv heç vaxt icra zamanına çatmır.', stack: [{ frame: 'Main', vars: [{ name: 'n', type: 'int', value: '8' }, { name: 's', type: 'string', value: '"pear"' }] }], output: ['8 pear'] }
 ]
 
 const quiz = [
-  { q: 'What does <code>where T : class</code> mean?', options: ['T must be a class named T', 'T must be a reference type', 'T must have a constructor', 'T must be sealed'], answer: 1, why: 'The <code>class</code> constraint restricts T to reference types. <code>struct</code> restricts it to non-nullable value types.' },
-  { q: 'Why is <code>List&lt;int&gt;</code> faster than the old <code>ArrayList</code> for numbers?', options: ['It uses less code', 'It stores ints directly, without boxing each one into an object', 'It is sorted', 'It uses the GPU'], answer: 1, why: 'ArrayList stored <code>object</code>, so every int was boxed onto the heap. List&lt;int&gt; keeps a plain int array.' },
-  { q: 'Which constraint lets you write <code>new T()</code>?', options: ['<code>where T : class</code>', '<code>where T : new()</code>', '<code>where T : struct</code>', 'None is needed'], answer: 1, why: '<code>new()</code> requires a public parameterless constructor, so the compiler knows <code>new T()</code> is valid.' },
-  { q: 'Can you pass a <code>List&lt;Dog&gt;</code> where an <code>IEnumerable&lt;Animal&gt;</code> is expected?', options: ['Yes, because IEnumerable&lt;out T&gt; is covariant', 'No, never', 'Only with a cast', 'Only if Dog is a struct'], answer: 0, why: 'IEnumerable only gives items out, so a sequence of Dogs is safely a sequence of Animals. <code>List&lt;Animal&gt;</code> would not accept it, because you could then add a Cat.' }
+  { q: '<code>where T : class</code> nə deməkdir?', options: ['T adlı sinif olmalıdır', 'T istinad tipi olmalıdır', 'T-nin konstruktoru olmalıdır', 'T sealed olmalıdır'], answer: 1, why: '<code>class</code> məhdudiyyəti T-ni istinad tipləri ilə məhdudlaşdırır. <code>struct</code> isə null ola bilməyən dəyər tipləri ilə.' },
+  { q: 'Ədədlər üçün <code>List&lt;int&gt;</code> köhnə <code>ArrayList</code>-dən niyə sürətlidir?', options: ['Daha az kod istifadə edir', 'int-ləri hər birini obyektə box etmədən birbaşa saxlayır', 'Sıralanıb', 'GPU istifadə edir'], answer: 1, why: 'ArrayList <code>object</code> saxlayırdı, ona görə hər int heap-ə box olunurdu. List&lt;int&gt; adi int massivi saxlayır.' },
+  { q: 'Hansı məhdudiyyət <code>new T()</code> yazmağa imkan verir?', options: ['<code>where T : class</code>', '<code>where T : new()</code>', '<code>where T : struct</code>', 'Heç biri lazım deyil'], answer: 1, why: '<code>new()</code> public parametrsiz konstruktor tələb edir, ona görə kompilyator <code>new T()</code>-nin keçərli olduğunu bilir.' },
+  { q: '<code>IEnumerable&lt;Animal&gt;</code> gözlənilən yerə <code>List&lt;Dog&gt;</code> ötürmək olarmı?', options: ['Bəli, çünki IEnumerable&lt;out T&gt; kovariantdır', 'Xeyr, heç vaxt', 'Yalnız çevirmə ilə', 'Yalnız Dog struct-dırsa'], answer: 0, why: 'IEnumerable yalnız element verir, ona görə itlər ardıcıllığı təhlükəsiz şəkildə heyvanlar ardıcıllığıdır. <code>List&lt;Animal&gt;</code> isə qəbul etməzdi, çünki ona Cat əlavə etmək olardı.' }
 ]
 </script>
 
-<Stepper title="One method, many types" :code="code" :steps="steps" :showHeap="false" />
+<Stepper title="Bir metod, çoxlu tip" :code="code" :steps="steps" :showHeap="false" />
 
-## Deep dive
+## Dərinə
 
-### Generic classes
+### Generik siniflər
 
 ```csharp
 public class Box<T>
@@ -58,38 +58,38 @@ public class Box<T>
 
 var screws = new Box<int>();
 screws.Put(5);
-// screws.Put("five");   // compile error
-int first = screws.Take(0);   // no cast
+// screws.Put("five");   // kompilyasiya xətası
+int first = screws.Take(0);   // çevirmə yoxdur
 ```
 
-You can have several type parameters: `Dictionary<TKey, TValue>`, `Func<T, TResult>`.
+Bir neçə tip parametri ola bilər: `Dictionary<TKey, TValue>`, `Func<T, TResult>`.
 
-### The generic collections you'll use constantly
+### Daim istifadə edəcəyiniz generik kolleksiyalar
 
-| Type | Use it for |
+| Tip | Nə üçün |
 |---|---|
-| `List<T>` | an ordered, growable list |
-| `Dictionary<TKey, TValue>` | fast lookup by key |
-| `HashSet<T>` | unique items, fast "contains" |
-| `Queue<T>` / `Stack<T>` | first-in-first-out / last-in-first-out |
-| `IEnumerable<T>` | "something I can loop over" |
-| `IReadOnlyList<T>` | a list callers can read but not change |
+| `List<T>` | sıralı, böyüyən siyahı |
+| `Dictionary<TKey, TValue>` | açara görə sürətli axtarış |
+| `HashSet<T>` | təkrarsız elementlər, sürətli "contains" |
+| `Queue<T>` / `Stack<T>` | ilk girən ilk çıxır / son girən ilk çıxır |
+| `IEnumerable<T>` | "üzərində dövrə vura biləcəyim bir şey" |
+| `IReadOnlyList<T>` | çağıranların oxuya bildiyi, amma dəyişə bilmədiyi siyahı |
 
-### Constraints
+### Məhdudiyyətlər
 
-Without constraints, all you can do with a `T` is what works for **every** type (pass it around, call `ToString`). Constraints unlock more:
+Məhdudiyyətsiz `T` ilə yalnız **hər** tip üçün işləyən şeyləri edə bilərsiniz (ötürmək, `ToString` çağırmaq). Məhdudiyyətlər daha çox imkan açır:
 
 ```csharp
-where T : class            // reference type
-where T : struct           // non-nullable value type
-where T : notnull          // any non-nullable type
-where T : new()            // has a public parameterless constructor
-where T : Animal           // is Animal or derives from it
-where T : IComparable<T>   // implements an interface
-where T : INumber<T>       // generic math (.NET 7+)
+where T : class            // istinad tipi
+where T : struct           // null ola bilməyən dəyər tipi
+where T : notnull          // null ola bilməyən istənilən tip
+where T : new()            // public parametrsiz konstruktoru var
+where T : Animal           // Animal-dır və ya ondan törəyib
+where T : IComparable<T>   // interfeysi reallaşdırır
+where T : INumber<T>       // generik riyaziyyat (.NET 7+)
 ```
 
-Generic math lets one method work for every number type:
+Generik riyaziyyat bir metodun bütün ədəd tipləri üçün işləməsinə imkan verir:
 
 ```csharp
 static T Sum<T>(IEnumerable<T> xs) where T : INumber<T>
@@ -100,34 +100,34 @@ static T Sum<T>(IEnumerable<T> xs) where T : INumber<T>
 }
 ```
 
-### How .NET runs generics
+### .NET generikləri necə işlədir
 
-Generic types stay generic all the way into the compiled IL. At runtime the JIT creates **one shared copy** of the machine code for all reference types (they're all just pointers) and **a separate, specialised copy for each value type** (`List<int>`, `List<double>`). That's why generics with structs are as fast as hand-written code.
+Generik tiplər kompilyasiya olunmuş IL-də də generik qalır. İcra zamanı JIT bütün istinad tipləri üçün maşın kodunun **bir ortaq surətini** (onların hamısı sadəcə göstəricidir), hər dəyər tipi üçün isə **ayrıca, xüsusi surət** yaradır (`List<int>`, `List<double>`). Elə buna görə struct-larla generiklər əl ilə yazılmış kod qədər sürətlidir.
 
-### Variance: `in` and `out`
+### Variantlıq: `in` və `out`
 
 ```csharp
 IEnumerable<Dog> dogs = new List<Dog>();
-IEnumerable<Animal> animals = dogs;          // OK: covariant (out T)
+IEnumerable<Animal> animals = dogs;          // OK: kovariant (out T)
 
 Action<Animal> feedAny = a => {};
-Action<Dog> feedDog = feedAny;               // OK: contravariant (in T)
+Action<Dog> feedDog = feedAny;               // OK: kontravariant (in T)
 ```
 
-`out T` means the type only **produces** T, so a more specific T is safe. `in T` means it only **consumes** T, so a more general T is safe. Variance only works on interfaces and delegates, never on classes like `List<T>`.
+`out T` tipin yalnız T **istehsal etdiyini** bildirir, ona görə daha konkret T təhlükəsizdir. `in T` yalnız T **istehlak etdiyini** bildirir, ona görə daha ümumi T təhlükəsizdir. Variantlıq yalnız interfeyslərdə və delegatlarda işləyir, `List<T>` kimi siniflərdə heç vaxt.
 
 ### `default(T)`
 
-When you need "nothing" of an unknown type, use `default`: `null` for reference types, `0`/`false` for value types.
+Naməlum tipin "heç nə"si lazım olanda `default` istifadə edin: istinad tipləri üçün `null`, dəyər tipləri üçün `0`/`false`.
 
-## Common mistakes
+## Tipik səhvlər
 
-- **Using `object` or `ArrayList` instead of generics.** You lose type safety and box every value.
-- **Over-generic code.** `Processor<TInput, TOutput, TContext, TOptions>` that's only ever used with one set of types is harder to read for no gain.
-- **Expecting `List<Dog>` to be a `List<Animal>`.** Lists aren't variant. Use `IEnumerable<Animal>` or `IReadOnlyList<Animal>`.
-- **Forgetting a constraint**, then trying to call a method on `T`, or compare it with `<`. Add the right interface constraint.
-- **Static fields in generic classes.** Each closed type (`Cache<int>`, `Cache<string>`) gets **its own** copy of the static field.
+- **Generiklər əvəzinə `object` və ya `ArrayList` istifadə etmək.** Tip təhlükəsizliyini itirirsiniz və hər dəyəri box edirsiniz.
+- **Həddən artıq generik kod.** Yalnız bir tip dəsti ilə istifadə olunan `Processor<TInput, TOutput, TContext, TOptions>` heç bir qazanc olmadan oxunmağı çətinləşdirir.
+- **`List<Dog>`-un `List<Animal>` olacağını gözləmək.** Siyahılar variant deyil. `IEnumerable<Animal>` və ya `IReadOnlyList<Animal>` istifadə edin.
+- **Məhdudiyyəti unudub**, sonra `T` üzərində metod çağırmağa və ya onu `<` ilə müqayisə etməyə çalışmaq. Düzgün interfeys məhdudiyyətini əlavə edin.
+- **Generik siniflərdə statik sahələr.** Hər qapalı tip (`Cache<int>`, `Cache<string>`) statik sahənin **öz** surətini alır.
 
 <Quiz :questions="quiz" />
 
-**Next:** [Delegates, events & lambdas →](/data/delegates-events-lambdas)
+**Növbəti:** [Delegatlar, hadisələr və lambdalar →](/data/delegates-events-lambdas)

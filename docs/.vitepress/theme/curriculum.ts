@@ -3,13 +3,14 @@
 
 export type Level = 'beginner' | 'intermediate' | 'advanced'
 export interface Lesson { title: { en: string; az: string }; level: Level; min: number; link?: string; start?: boolean }
-export interface Module { title: { en: string; az: string }; blurb: { en: string; az: string }; lessons: Lesson[] }
+export interface Module { slug: string; title: { en: string; az: string }; blurb: { en: string; az: string }; lessons: Lesson[] }
 
 const L = (en: string, az: string, level: Level, min: number, link?: string, start = false): Lesson =>
   ({ title: { en, az }, level, min, link, start })
 
 export const modules: Module[] = [
   {
+    slug: 'foundations',
     title: { en: 'Foundations', az: 'Əsaslar' },
     blurb: {
       en: 'The mental model: how code becomes instructions, how data is stored, and how a program decides what to do next.',
@@ -24,6 +25,7 @@ export const modules: Module[] = [
     ]
   },
   {
+    slug: 'oop',
     title: { en: 'Object-oriented C#', az: 'Obyekt yönümlü C#' },
     blurb: {
       en: 'Model a domain with objects that protect their state, share behavior, and depend on contracts instead of concrete classes.',
@@ -39,6 +41,7 @@ export const modules: Module[] = [
     ]
   },
   {
+    slug: 'data',
     title: { en: 'Data & functional tools', az: 'Məlumat və funksional alətlər' },
     blurb: {
       en: 'Query collections, write reusable types, pass behavior around, and make decisions by shape.',
@@ -53,6 +56,7 @@ export const modules: Module[] = [
     ]
   },
   {
+    slug: 'memory-concurrency',
     title: { en: 'Memory & concurrency', az: 'Yaddaş və paralellik' },
     blurb: {
       en: 'Understand where data lives, how .NET cleans up, and how async code keeps threads free while work is waiting.',
@@ -67,6 +71,7 @@ export const modules: Module[] = [
     ]
   },
   {
+    slug: 'platform',
     title: { en: 'The .NET platform', az: '.NET platforması' },
     blurb: {
       en: 'Move from language features to the platform: projects, dependency injection, configuration and the ASP.NET Core request pipeline.',
@@ -81,6 +86,7 @@ export const modules: Module[] = [
     ]
   },
   {
+    slug: 'testing',
     title: { en: 'Testing & quality', az: 'Test və keyfiyyət' },
     blurb: {
       en: 'Prove your code works and keep it working: unit tests, test doubles, integration tests and debugging.',
@@ -94,6 +100,7 @@ export const modules: Module[] = [
     ]
   },
   {
+    slug: 'performance',
     title: { en: 'Performance & internals', az: 'Performans və daxili quruluş' },
     blurb: {
       en: 'Look under the hood: allocations, Span<T>, the JIT, and how to measure instead of guess.',
@@ -111,13 +118,41 @@ export const modules: Module[] = [
 
 export const lessonCount = modules.reduce((n, m) => n + m.lessons.length, 0)
 
-/** VitePress sidebar built from the modules (only written lessons are listed). */
-export function sidebar() {
-  return modules
-    .map((m, i) => ({
-      text: `${String(i + 1).padStart(2, '0')} · ${m.title.en}`,
+type Lang = 'en' | 'az'
+
+/** Lesson links are stored language-neutral; English lives under /en/. */
+export const localize = (link: string, lang: Lang) => (lang === 'en' ? '/en' + link : link)
+export const quizLink = (m: Module) => '/quiz/' + m.slug
+export const finalQuizLink = '/quiz/final'
+
+const label = {
+  en: { quiz: 'Module quiz', final: 'Final quiz', finalGroup: 'Wrap-up' },
+  az: { quiz: 'Modul testi', final: 'Yekun test', finalGroup: 'Yekun' }
+}
+const esc = (s: string) => s.replace(/</g, '&lt;').replace(/>/g, '&gt;')
+
+/** Every page in reading order: lessons, then each module's quiz, then the final quiz. */
+export function readingOrder(lang: Lang) {
+  const pages: { title: string; link: string }[] = []
+  for (const m of modules) {
+    for (const l of m.lessons) if (l.link) pages.push({ title: l.title[lang], link: localize(l.link, lang) })
+    pages.push({ title: `${label[lang].quiz}: ${m.title[lang]}`, link: localize(quizLink(m), lang) })
+  }
+  pages.push({ title: label[lang].final, link: localize(finalQuizLink, lang) })
+  return pages
+}
+
+/** VitePress sidebar built from the modules, one per language. */
+export function sidebar(lang: Lang) {
+  return [
+    ...modules.map((m, i) => ({
+      text: `${String(i + 1).padStart(2, '0')} · ${m.title[lang]}`,
       collapsed: false,
-      items: m.lessons.filter((l) => l.link).map((l) => ({ text: l.title.en.replace(/</g, '&lt;').replace(/>/g, '&gt;'), link: l.link! }))
-    }))
-    .filter((g) => g.items.length)
+      items: [
+        ...m.lessons.filter((l) => l.link).map((l) => ({ text: esc(l.title[lang]), link: localize(l.link!, lang) })),
+        { text: label[lang].quiz, link: localize(quizLink(m), lang) }
+      ]
+    })),
+    { text: label[lang].finalGroup, collapsed: false, items: [{ text: label[lang].final, link: localize(finalQuizLink, lang) }] }
+  ]
 }

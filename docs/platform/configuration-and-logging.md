@@ -1,58 +1,58 @@
-# Configuration, logging & options
+# Konfiqurasiya, loq və seçimlər
 
 <div class="tldr">
-<b>In one sentence</b> .NET merges settings from <b>layered sources</b> (JSON files, environment variables, secrets, command line) into one configuration, binds sections to <b>typed options classes</b>, and records what the app does through <b>structured logging</b>.
+<b>Bir cümlədə</b> .NET parametrləri <b>qat-qat mənbələrdən</b> (JSON faylları, mühit dəyişənləri, sirlər, komanda sətri) bir konfiqurasiyada birləşdirir, bölmələri <b>tipli seçim siniflərinə</b> bağlayır və tətbiqin nə etdiyini <b>strukturlu loq</b> vasitəsilə qeyd edir.
 </div>
 
-Hard-coding a connection string or an API URL means rebuilding the app for every environment. Configuration lets the **same build** run on your laptop, in testing and in production with different settings. Logging is how you find out what happened when something goes wrong at 3 a.m.
+Bağlantı sətrini və ya API URL-ni koda sərt yazmaq hər mühit üçün tətbiqi yenidən qurmaq deməkdir. Konfiqurasiya **eyni qurulmanın** fərqli parametrlərlə noutbukunuzda, test mühitində və istehsalda işləməsinə imkan verir. Loq isə gecə saat 3-də nəsə səhv gedəndə nə baş verdiyini öyrənmək üsuludur.
 
-## Real-life analogy
+## Həyatdan bənzətmə
 
 <div class="analogy">
 
-Configuration works like **layers of transparent sheets** on an overhead projector. The bottom sheet has the defaults (`appsettings.json`). On top goes a sheet for this environment (`appsettings.Production.json`), then environment variables, then command-line arguments. Where sheets overlap, **the top one wins**, and what you see is the combined picture.
+Konfiqurasiya proyektordakı **şəffaf təbəqələr** kimi işləyir. Ən alt təbəqədə standart dəyərlər var (`appsettings.json`). Üstünə bu mühit üçün təbəqə gəlir (`appsettings.Production.json`), sonra mühit dəyişənləri, sonra komanda sətri arqumentləri. Təbəqələr üst-üstə düşəndə **ən üstdəki qalib gəlir** və gördüyünüz birləşmiş şəkildir.
 
-Logging is the **flight recorder**: it constantly writes down what is happening, so investigators can replay events after an incident.
+Loq isə **uçuş qeydiyyatçısıdır** (qara qutu): baş verənləri daim yazır ki, müstəntiqlər hadisədən sonra onları təkrar izləyə bilsin.
 
 </div>
 
-## Watch it: which value wins?
+## İzlə: hansı dəyər qalib gəlir?
 
 <script setup>
 const stages = [
-  { title: 'appsettings.json', text: 'The base layer, committed to source control. It holds safe defaults for every environment.', sample: '{\n  "Email": { "Host": "localhost", "Port": 25 }\n}' },
-  { title: 'appsettings.{Env}.json', text: 'Loaded on top for the current environment (set by <code>ASPNETCORE_ENVIRONMENT</code> or <code>DOTNET_ENVIRONMENT</code>).', sample: '// appsettings.Production.json\n{ "Email": { "Host": "smtp.mail.com" } }' },
-  { title: 'User secrets', text: 'In Development only, secrets live outside the repository, in your user profile. Never commit passwords.', sample: 'dotnet user-secrets set "Email:Password" "s3cret"' },
-  { title: 'Environment variables', text: 'Common in containers and cloud hosting. A double underscore <code>__</code> means a nested section.', sample: 'Email__Port=587' },
-  { title: 'Command line', text: 'The last layer, so it overrides everything else. Handy for one-off runs.', sample: 'dotnet run --Email:Host=test.local' },
-  { title: 'Result', text: 'Each key comes from the highest layer that sets it.', sample: 'Email:Host     = smtp.mail.com   (Production json)\nEmail:Port     = 587             (env var)\nEmail:Password = s3cret          (user secrets)' }
+  { title: 'appsettings.json', text: 'Mənbə nəzarətinə commit olunan əsas təbəqə. Hər mühit üçün təhlükəsiz standart dəyərləri saxlayır.', sample: '{\n  "Email": { "Host": "localhost", "Port": 25 }\n}' },
+  { title: 'appsettings.{Env}.json', text: 'Cari mühit üçün üstə yüklənir (<code>ASPNETCORE_ENVIRONMENT</code> və ya <code>DOTNET_ENVIRONMENT</code> ilə təyin olunur).', sample: '// appsettings.Production.json\n{ "Email": { "Host": "smtp.mail.com" } }' },
+  { title: 'İstifadəçi sirləri', text: 'Yalnız Development-də sirlər repozitoriyadan kənarda, istifadəçi profilinizdə yaşayır. Parolları heç vaxt commit etməyin.', sample: 'dotnet user-secrets set "Email:Password" "s3cret"' },
+  { title: 'Mühit dəyişənləri', text: 'Konteynerlərdə və bulud hostinqində geniş yayılıb. İkiqat alt xətt <code>__</code> iç-içə bölmə deməkdir.', sample: 'Email__Port=587' },
+  { title: 'Komanda sətri', text: 'Son təbəqə, ona görə qalan hər şeyin üstündən yazır. Birdəfəlik işə salmalar üçün əlverişlidir.', sample: 'dotnet run --Email:Host=test.local' },
+  { title: 'Nəticə', text: 'Hər açar onu təyin edən ən yuxarı təbəqədən gəlir.', sample: 'Email:Host     = smtp.mail.com   (Production json)\nEmail:Port     = 587             (mühit dəyişəni)\nEmail:Password = s3cret          (istifadəçi sirləri)' }
 ]
 
 const quiz = [
-  { q: 'Both <code>appsettings.json</code> and an environment variable set <code>Email:Port</code>. Which wins?', options: ['appsettings.json', 'The environment variable', 'Whichever is larger', 'Startup fails'], answer: 1, why: 'Sources added later override earlier ones, and environment variables come after the JSON files.' },
-  { q: 'How do you write the key <code>Email:Port</code> as an environment variable?', options: ['<code>Email.Port</code>', '<code>Email__Port</code>', '<code>Email:Port</code> only', '<code>EMAIL-PORT</code>'], answer: 1, why: 'Colons aren\'t allowed in many shells, so a double underscore stands for the section separator.' },
-  { q: 'Why write <code>LogInformation("Order {Id} placed", id)</code> instead of <code>$"Order {id} placed"</code>?', options: ['It is shorter', 'The Id is stored as a separate searchable field, and no string is built when the level is disabled', 'Interpolation doesn\'t work in logs', 'No reason'], answer: 1, why: 'Message templates keep structured data, so you can query "all logs where Id = 42".' },
-  { q: 'Where should a production database password live?', options: ['appsettings.json in git', 'A secret store such as Key Vault, or an environment variable set by the platform', 'Hard-coded in a constant', 'In the log file'], answer: 1, why: 'Secrets must never be committed. Use the platform\'s secret store, and user-secrets locally.' }
+  { q: '<code>Email:Port</code>-u həm <code>appsettings.json</code>, həm də mühit dəyişəni təyin edir. Hansı qalib gəlir?', options: ['appsettings.json', 'Mühit dəyişəni', 'Hansı böyükdürsə', 'Başlanğıc uğursuz olur'], answer: 1, why: 'Sonra əlavə olunan mənbələr əvvəlkilərin üstündən yazır, mühit dəyişənləri isə JSON fayllarından sonra gəlir.' },
+  { q: '<code>Email:Port</code> açarını mühit dəyişəni kimi necə yazırsınız?', options: ['<code>Email.Port</code>', '<code>Email__Port</code>', 'Yalnız <code>Email:Port</code>', '<code>EMAIL-PORT</code>'], answer: 1, why: 'Bir çox shell-də iki nöqtəyə icazə verilmir, ona görə ikiqat alt xətt bölmə ayırıcısını əvəz edir.' },
+  { q: 'Niyə <code>$"Order {id} placed"</code> əvəzinə <code>LogInformation("Order {Id} placed", id)</code> yazmalı?', options: ['Daha qısadır', 'Id ayrıca axtarıla bilən sahə kimi saxlanılır və səviyyə söndürülübsə, sətir qurulmur', 'İnterpolyasiya loqlarda işləmir', 'Heç bir səbəb yoxdur'], answer: 1, why: 'Mesaj şablonları strukturlu məlumatı saxlayır, ona görə "Id = 42 olan bütün loqları" sorğulaya bilərsiniz.' },
+  { q: 'İstehsaldakı verilənlər bazası parolu harada saxlanılmalıdır?', options: ['git-dəki appsettings.json-da', 'Key Vault kimi sirlər anbarında və ya platformanın təyin etdiyi mühit dəyişənində', 'Sabit kimi koda sərt yazılmış', 'Loq faylında'], answer: 1, why: 'Sirlər heç vaxt commit olunmamalıdır. Platformanın sirlər anbarından, lokalda isə user-secrets-dən istifadə edin.' }
 ]
 </script>
 
-<FlowAnim title="Configuration layers, bottom to top" :stages="stages" />
+<FlowAnim title="Konfiqurasiya təbəqələri, aşağıdan yuxarı" :stages="stages" />
 
-## Deep dive
+## Dərinə
 
-### Reading configuration
+### Konfiqurasiyanı oxumaq
 
 ```csharp
-var builder = WebApplication.CreateBuilder(args);   // sets up all the default layers
+var builder = WebApplication.CreateBuilder(args);   // bütün standart təbəqələri hazırlayır
 
 string host = builder.Configuration["Email:Host"]!;
 int port    = builder.Configuration.GetValue<int>("Email:Port");
 string db   = builder.Configuration.GetConnectionString("Shop")!;   // "ConnectionStrings:Shop"
 ```
 
-Reading raw strings works, but typos fail silently. That's why you use **options**.
+Xam sətirləri oxumaq işləyir, amma yazı səhvləri səssizcə uğursuz olur. Elə buna görə **seçimlərdən** (options) istifadə edirsiniz.
 
-### The options pattern
+### Seçimlər şablonu
 
 ```csharp
 public class EmailOptions
@@ -66,7 +66,7 @@ builder.Services
     .AddOptions<EmailOptions>()
     .BindConfiguration(EmailOptions.Section)
     .ValidateDataAnnotations()
-    .ValidateOnStart();          // a bad config fails at startup, not at the first email
+    .ValidateOnStart();          // pis konfiqurasiya ilk e-poçtda yox, başlanğıcda uğursuz olur
 ```
 
 ```csharp
@@ -76,13 +76,13 @@ public class EmailSender(IOptions<EmailOptions> options)
 }
 ```
 
-| Interface | Behavior |
+| İnterfeys | Davranış |
 |---|---|
-| `IOptions<T>` | read once, a singleton. Changes need a restart |
-| `IOptionsSnapshot<T>` | re-read per request (scoped) |
-| `IOptionsMonitor<T>` | always current, with a change notification |
+| `IOptions<T>` | bir dəfə oxunur, singleton. Dəyişikliklər yenidən başlatma tələb edir |
+| `IOptionsSnapshot<T>` | hər sorğuda yenidən oxunur (scoped) |
+| `IOptionsMonitor<T>` | həmişə aktualdır, dəyişiklik bildirişi ilə |
 
-### Logging basics
+### Loqun əsasları
 
 ```csharp
 public class OrderService(ILogger<OrderService> logger)
@@ -100,19 +100,19 @@ public class OrderService(ILogger<OrderService> logger)
 }
 ```
 
-`ILogger<T>` uses the class name as the **category**, so you can filter logs by class.
+`ILogger<T>` sinfin adını **kateqoriya** kimi istifadə edir, ona görə loqları sinfə görə filtrləyə bilərsiniz.
 
-### Log levels
+### Loq səviyyələri
 
-| Level | Use for |
+| Səviyyə | Nə üçün |
 |---|---|
-| `Trace` / `Debug` | detailed diagnostics, normally off in production |
-| `Information` | normal milestones: "order placed", "app started" |
-| `Warning` | something odd but handled: a retry, a slow query |
-| `Error` | an operation failed |
-| `Critical` | the app is in trouble: out of disk, can't reach the database |
+| `Trace` / `Debug` | ətraflı diaqnostika, istehsalda adətən söndürülüb |
+| `Information` | normal mərhələlər: "sifariş verildi", "tətbiq başladı" |
+| `Warning` | qəribə, amma idarə olunan hal: təkrar cəhd, yavaş sorğu |
+| `Error` | əməliyyat uğursuz oldu |
+| `Critical` | tətbiq çətinlikdədir: disk dolub, verilənlər bazasına çatmaq olmur |
 
-Set minimum levels per category in configuration:
+Hər kateqoriya üçün minimum səviyyələri konfiqurasiyada təyin edin:
 
 ```json
 {
@@ -126,9 +126,9 @@ Set minimum levels per category in configuration:
 }
 ```
 
-### Structured logging
+### Strukturlu loq
 
-`{OrderId}` in a message template is a **named property**, not just text. Log providers such as Serilog, Seq, Application Insights or OpenTelemetry store it as a field, so you can search `OrderId = 42` across millions of lines. For hot paths, the `[LoggerMessage]` source generator produces allocation-free logging methods:
+Mesaj şablonundakı `{OrderId}` sadəcə mətn yox, **adlı xassədir**. Serilog, Seq, Application Insights və ya OpenTelemetry kimi loq provayderləri onu sahə kimi saxlayır, ona görə milyonlarla sətir arasında `OrderId = 42` axtara bilərsiniz. Qaynar yollar üçün `[LoggerMessage]` mənbə generatoru yaddaş ayırmayan loq metodları yaradır:
 
 ```csharp
 public static partial class Log
@@ -138,14 +138,14 @@ public static partial class Log
 }
 ```
 
-## Common mistakes
+## Tipik səhvlər
 
-- **Secrets in `appsettings.json`.** They end up in git history forever. Use user-secrets locally and a secret store in production.
-- **String interpolation in log calls.** You lose structure and pay for formatting even when the level is off.
-- **Logging sensitive data:** passwords, tokens, full card numbers, personal data.
-- **Reading `IConfiguration` everywhere.** Bind to options classes and validate them at startup.
-- **Too much at `Information`.** Logging every loop iteration buries the signal and costs money. Use `Debug` for that.
+- **`appsettings.json`-da sirlər.** Onlar əbədi olaraq git tarixçəsində qalır. Lokalda user-secrets, istehsalda isə sirlər anbarı istifadə edin.
+- **Loq çağırışlarında sətir interpolyasiyası.** Strukturu itirirsiniz və səviyyə söndürülsə belə formatlamanın xərcini ödəyirsiniz.
+- **Həssas məlumatı loqa yazmaq:** parollar, tokenlər, tam kart nömrələri, şəxsi məlumatlar.
+- **Hər yerdə `IConfiguration` oxumaq.** Seçim siniflərinə bağlayın və onları başlanğıcda yoxlayın.
+- **`Information` səviyyəsində həddən artıq çox.** Hər döngü dövrəsini loqa yazmaq siqnalı basdırır və pula başa gəlir. Bunun üçün `Debug` istifadə edin.
 
 <Quiz :questions="quiz" />
 
-**Next:** [ASP.NET Core pipeline →](/platform/aspnet-core-pipeline)
+**Növbəti:** [ASP.NET Core konveyeri →](/platform/aspnet-core-pipeline)

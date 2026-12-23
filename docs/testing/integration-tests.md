@@ -1,55 +1,55 @@
-# Integration tests
+# İnteqrasiya testləri
 
 <div class="tldr">
-<b>In one sentence</b> Integration tests run <b>several real pieces together</b> (your API, its DI setup, middleware, a real database) to prove they actually work as a whole, which unit tests with fakes can't show.
+<b>Bir cümlədə</b> İnteqrasiya testləri <b>bir neçə real hissəni birlikdə</b> (API-niz, onun DI quraşdırması, middleware, real verilənlər bazası) işə salır və onların bütöv halda həqiqətən işlədiyini sübut edir. Fake-lərlə yazılmış unit testlər bunu göstərə bilməz.
 </div>
 
-Unit tests prove each part works on its own. But plenty of bugs live **between** the parts: a missing DI registration, a wrong route, an EF query that can't be translated to SQL, a middleware in the wrong order. Integration tests catch those by running the real thing, in memory, with a real (throwaway) database.
+Unit testlər hər hissənin ayrılıqda işlədiyini sübut edir. Amma çoxlu səhv hissələrin **arasında** yaşayır: çatışmayan DI qeydiyyatı, səhv marşrut, SQL-ə çevrilə bilməyən EF sorğusu, səhv yerdə olan middleware. İnteqrasiya testləri real şeyi yaddaşda, real (birdəfəlik) verilənlər bazası ilə işə salaraq bunları tutur.
 
-## Real-life analogy
+## Həyatdan bənzətmə
 
 <div class="analogy">
 
-Unit tests are checking that each **car part** works on the bench: the engine runs, the brakes squeeze, the radio plays. An integration test is the **test drive**: you put it all together and drive around the block. That's how you find out the brake pedal isn't actually connected to the brakes.
+Unit testlər hər **avtomobil hissəsinin** stend üzərində işlədiyini yoxlamaqdır: mühərrik işləyir, əyləclər sıxır, radio oxuyur. İnteqrasiya testi isə **sınaq sürüşüdür**: hamısını bir yerə yığıb məhəllədə bir dövrə vurursunuz. Əyləc pedalının əslində əyləclərə bağlı olmadığını belə öyrənirsiniz.
 
 </div>
 
-## Watch it: a test request through the real app
+## İzlə: real tətbiqdən keçən test sorğusu
 
 <script setup>
 const stages = [
-  { title: 'Start the database', text: 'Testcontainers starts a <b>real</b> SQL Server or PostgreSQL in a Docker container, just for this test run. It\'s thrown away afterwards.', sample: 'var db = new PostgreSqlBuilder().Build();\nawait db.StartAsync();' },
-  { title: 'Boot the app in memory', text: '<code>WebApplicationFactory&lt;Program&gt;</code> runs your <b>real</b> <code>Program.cs</code>: the same DI, middleware and endpoints, but with an in-memory server instead of a network port.', sample: 'var factory = new WebApplicationFactory<Program>()\n    .WithWebHostBuilder(b => b.UseSetting(\n        "ConnectionStrings:Shop", db.GetConnectionString()));' },
-  { title: 'Swap only the edges', text: 'You replace only what you can\'t use in a test, such as the external payment API, and keep everything else real.', sample: 'b.ConfigureTestServices(s =>\n    s.AddSingleton<IPaymentGateway, FakeGateway>());' },
-  { title: 'Send a request', text: 'An <code>HttpClient</code> sends a request that goes through routing, model binding, validation, your service and EF Core to the real database.', sample: 'var res = await client.PostAsJsonAsync("/orders",\n    new { customerId = 1, total = 40 });' },
-  { title: 'Assert end to end', text: 'Check the HTTP status, the JSON body, and even what was actually written to the database.', sample: 'Assert.Equal(HttpStatusCode.Created, res.StatusCode);\nvar saved = await dbContext.Orders.SingleAsync();\nAssert.Equal(40, saved.Total);' }
+  { title: 'Verilənlər bazasını başlat', text: 'Testcontainers yalnız bu test işi üçün Docker konteynerində <b>real</b> SQL Server və ya PostgreSQL başladır. Sonra o, atılır.', sample: 'var db = new PostgreSqlBuilder().Build();\nawait db.StartAsync();' },
+  { title: 'Tətbiqi yaddaşda başlat', text: '<code>WebApplicationFactory&lt;Program&gt;</code> sizin <b>real</b> <code>Program.cs</code>-inizi işə salır: eyni DI, middleware və endpoint-lər, amma şəbəkə portu əvəzinə yaddaşdaxili serverlə.', sample: 'var factory = new WebApplicationFactory<Program>()\n    .WithWebHostBuilder(b => b.UseSetting(\n        "ConnectionStrings:Shop", db.GetConnectionString()));' },
+  { title: 'Yalnız kənarları dəyiş', text: 'Yalnız testdə istifadə edə bilmədiyinizi, məsələn, xarici ödəniş API-ni əvəz edirsiniz və qalan hər şeyi real saxlayırsınız.', sample: 'b.ConfigureTestServices(s =>\n    s.AddSingleton<IPaymentGateway, FakeGateway>());' },
+  { title: 'Sorğu göndər', text: '<code>HttpClient</code> marşrutlaşdırma, model bağlama, yoxlama, servisiniz və EF Core vasitəsilə real verilənlər bazasına gedən sorğu göndərir.', sample: 'var res = await client.PostAsJsonAsync("/orders",\n    new { customerId = 1, total = 40 });' },
+  { title: 'Başdan-sona yoxla', text: 'HTTP statusunu, JSON gövdəsini və hətta verilənlər bazasına həqiqətən nə yazıldığını yoxlayın.', sample: 'Assert.Equal(HttpStatusCode.Created, res.StatusCode);\nvar saved = await dbContext.Orders.SingleAsync();\nAssert.Equal(40, saved.Total);' }
 ]
 
 const quiz = [
-  { q: 'What does <code>WebApplicationFactory&lt;Program&gt;</code> do?', options: ['Mocks every service', 'Boots your real app in memory and gives you an HttpClient for it', 'Deploys to a server', 'Generates unit tests'], answer: 1, why: 'It runs your real startup code, DI and middleware against an in-memory test server.' },
-  { q: 'Why prefer a real database (for example Testcontainers) over the EF Core InMemory provider?', options: ['It is faster', 'The InMemory provider doesn\'t behave like SQL: no constraints, no transactions, different query translation', 'InMemory is deprecated for everything', 'No reason'], answer: 1, why: 'Tests pass against InMemory but fail against the real database. Test against what you run in production.' },
-  { q: 'Which bug is an integration test most likely to catch that a unit test misses?', options: ['A wrong if condition', 'A service that was never registered in DI', 'An off-by-one in a loop', 'A typo in a variable name'], answer: 1, why: 'Unit tests construct classes by hand, so a missing registration only shows up when the real container builds the graph.' },
-  { q: 'How should integration tests avoid affecting each other through the database?', options: ['Run them in a random order', 'Reset the data between tests (transactions, Respawn, or a fresh database)', 'Never write data', 'Use one test only'], answer: 1, why: 'Shared data makes tests order-dependent and flaky. Give each test a clean, known starting state.' }
+  { q: '<code>WebApplicationFactory&lt;Program&gt;</code> nə edir?', options: ['Hər servisi mock edir', 'Real tətbiqinizi yaddaşda başladır və onun üçün sizə HttpClient verir', 'Serverə yerləşdirir', 'Unit testlər yaradır'], answer: 1, why: 'O, real başlanğıc kodunuzu, DI-ni və middleware-i yaddaşdaxili test serverinə qarşı işə salır.' },
+  { q: 'Niyə EF Core InMemory provayderi əvəzinə real verilənlər bazası (məsələn, Testcontainers) üstündür?', options: ['Daha sürətlidir', 'InMemory provayderi SQL kimi davranmır: məhdudiyyət yoxdur, tranzaksiya yoxdur, sorğu çevrilməsi fərqlidir', 'InMemory hər şey üçün köhnəlib', 'Heç bir səbəb yoxdur'], answer: 1, why: 'Testlər InMemory-də keçir, amma real verilənlər bazasında uğursuz olur. İstehsalda işlətdiyinizə qarşı test edin.' },
+  { q: 'Unit testin buraxdığı hansı səhvi inteqrasiya testi daha çox ehtimalla tutur?', options: ['Səhv if şərti', 'DI-də heç vaxt qeydiyyatdan keçməmiş servis', 'Döngüdə bir artıq/bir əskik səhvi', 'Dəyişən adında yazı səhvi'], answer: 1, why: 'Unit testlər sinifləri əl ilə qurur, ona görə çatışmayan qeydiyyat yalnız real konteyner qrafiki quranda üzə çıxır.' },
+  { q: 'İnteqrasiya testləri verilənlər bazası vasitəsilə bir-birinə təsir etməməsi üçün nə etməlidir?', options: ['Təsadüfi ardıcıllıqla işləmək', 'Testlər arasında məlumatı sıfırlamaq (tranzaksiyalar, Respawn və ya təzə verilənlər bazası)', 'Heç vaxt məlumat yazmamaq', 'Yalnız bir test istifadə etmək'], answer: 1, why: 'Ortaq məlumat testləri ardıcıllıqdan asılı və etibarsız edir. Hər testə təmiz, məlum başlanğıc vəziyyəti verin.' }
 ]
 </script>
 
-<FlowAnim title="An end-to-end test, in memory" :stages="stages" />
+<FlowAnim title="Yaddaşda başdan-sona test" :stages="stages" />
 
-## Deep dive
+## Dərinə
 
-### The test pyramid
+### Test piramidası
 
 ```text
-        /\        few   end-to-end / UI tests (slow, brittle, high confidence)
+        /\        az      başdan-sona / UI testləri (yavaş, kövrək, yüksək inam)
        /  \
-      /----\      some  integration tests (real app + real database)
+      /----\      bir qədər  inteqrasiya testləri (real tətbiq + real verilənlər bazası)
      /      \
-    /--------\    many  unit tests (fast, isolated)
+    /--------\    çox     unit testlər (sürətli, təcrid olunmuş)
 ```
 
-Lots of fast unit tests for logic, a solid layer of integration tests for wiring and data access, and a handful of end-to-end tests for critical user journeys.
+Məntiq üçün çoxlu sürətli unit test, bağlantılar və məlumata giriş üçün möhkəm inteqrasiya testləri qatı və kritik istifadəçi yolları üçün bir neçə başdan-sona test.
 
-### A complete API test
+### Tam API testi
 
 ```csharp
 public class OrdersApiTests(ShopApiFactory factory) : IClassFixture<ShopApiFactory>
@@ -75,9 +75,9 @@ public class OrdersApiTests(ShopApiFactory factory) : IClassFixture<ShopApiFacto
 }
 ```
 
-`IClassFixture` shares **one** factory (one booted app and one database container) across all tests in the class, because starting them is the slow part.
+`IClassFixture` sinifdəki bütün testlər arasında **bir** factory-ni (bir başladılmış tətbiq və bir verilənlər bazası konteyneri) paylaşır, çünki onları başlatmaq yavaş hissədir.
 
-### The factory
+### Factory
 
 ```csharp
 public class ShopApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
@@ -105,32 +105,32 @@ public class ShopApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 }
 ```
 
-If `Program` uses top-level statements, add `public partial class Program;` at the bottom of `Program.cs` so the test project can reference it.
+`Program` üst səviyyəli ifadələrdən istifadə edirsə, test layihəsi ona istinad edə bilsin deyə `Program.cs`-in sonuna `public partial class Program;` əlavə edin.
 
-### Authentication in tests
+### Testlərdə autentifikasiya
 
-Register a test authentication handler that signs in a fixed user, so protected endpoints can be called without real tokens. Then add tests for both the "allowed" and the "forbidden" case.
+Sabit istifadəçini daxil edən test autentifikasiya idarəedicisini qeydiyyatdan keçirin ki, qorunan endpoint-ləri real tokenlər olmadan çağırmaq mümkün olsun. Sonra həm "icazəli", həm də "qadağan" halı üçün testlər əlavə edin.
 
-### Keeping tests independent
+### Testləri müstəqil saxlamaq
 
-- Wrap each test in a transaction and roll it back, or
-- reset tables between tests with a tool like **Respawn**, or
-- create unique data per test (new customer IDs) and never assume an empty table.
+- Hər testi tranzaksiyaya bükün və geri qaytarın, və ya
+- **Respawn** kimi alətlə testlər arasında cədvəlləri sıfırlayın, və ya
+- hər test üçün unikal məlumat yaradın (yeni müştəri ID-ləri) və heç vaxt cədvəlin boş olduğunu fərz etməyin.
 
-### What to integration-test
+### Nəyi inteqrasiya testi ilə yoxlamalı
 
-- Every endpoint's **happy path** and its most important failure codes (400, 401, 404, 409).
-- **Repository queries**: they're where SQL translation surprises live.
-- **Startup**: one test that simply boots the app catches missing configuration and registrations.
+- Hər endpoint-in **uğurlu yolu** və onun ən vacib uğursuzluq kodları (400, 401, 404, 409).
+- **Repozitoriya sorğuları**: SQL çevrilməsi sürprizləri orada yaşayır.
+- **Başlanğıc**: sadəcə tətbiqi başladan bir test çatışmayan konfiqurasiya və qeydiyyatları tutur.
 
-## Common mistakes
+## Tipik səhvlər
 
-- **Using the EF InMemory provider** and believing the queries work on SQL Server.
-- **Tests that depend on each other's data** or on execution order.
-- **Booting a new app per test.** Share the factory with fixtures. It's often 10× faster.
-- **Replacing too much.** If you fake the database, the services and the repositories, it's a slow unit test, not an integration test.
-- **Only end-to-end tests.** They're slow and brittle. Keep most logic covered by unit tests.
+- **EF InMemory provayderindən istifadə edib** sorğuların SQL Server-də işlədiyinə inanmaq.
+- Bir-birinin məlumatından və ya icra ardıcıllığından **asılı olan testlər**.
+- **Hər test üçün yeni tətbiq başlatmaq.** Factory-ni fixture-lərlə paylaşın. Bu, çox vaxt 10 dəfə sürətlidir.
+- **Həddən artıq çox şeyi əvəz etmək.** Verilənlər bazasını, servisləri və repozitoriyaları saxta etsəniz, bu, inteqrasiya testi yox, yavaş unit testdir.
+- **Yalnız başdan-sona testlər.** Onlar yavaş və kövrəkdir. Məntiqin çoxunu unit testlərlə əhatə edin.
 
 <Quiz :questions="quiz" />
 
-**Next:** [Debugging & diagnostics →](/testing/debugging-and-diagnostics)
+**Növbəti:** [Sazlama və diaqnostika →](/testing/debugging-and-diagnostics)
