@@ -56,7 +56,10 @@ const reset = () => { picked.value = props.questions.map(() => null) }
 .q-text b { font-family: var(--k-mono); color: var(--k-purple); margin-right: 4px; }
 .opts { display: grid; gap: 8px; }
 .opts button { text-align: left; border: 1px solid var(--k-line-2); background: var(--k-bg); padding: 12px 16px; border-radius: 14px; cursor: pointer; transition: all .2s; font-family: var(--k-sans); font-size: 15.5px; color: var(--k-ink); }
-.opts button:hover:not(.locked) { border-color: var(--k-purple); background: #fff; }
+@media (hover: hover) { .opts button:hover:not(.locked) { border-color: var(--k-purple); background: #fff; } }
+.opts button:active:not(.locked) { transform: scale(.98); background: #fff; }
+.opts button { min-height: 48px; line-height: 1.45; }
+@media (max-width: 767px) { .quiz { padding: 20px 18px; border-radius: 22px; margin: 26px -8px; } .q-text { font-size: 17px; } }
 .opts button.locked { cursor: default; }
 .opts button.right { border-color: #5b8f1f; background: #eef8d6; }
 .opts button.wrong { border-color: #b3363f; background: #fbe9ea; animation: shake .35s; }

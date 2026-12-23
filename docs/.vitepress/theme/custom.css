@@ -162,3 +162,52 @@
 .VPNavBar .content { flex-grow: 1; }
 .VPNavBar .content-body { width: 100%; }
 .VPNavBarSearch { flex-grow: 0 !important; margin-left: auto; }
+
+/* ==========================================================================
+   App feel: touch, motion and small screens
+   ========================================================================== */
+html { -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { overflow-x: clip; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+button, a, summary, [role='button'], label { touch-action: manipulation; }
+::selection { background: var(--k-lime); color: var(--k-ink); }
+
+/* Press feedback, like a native button */
+.VPButton, .k-btn, .VPNavBarHamburger, .VPLocalNav .menu, .VPSidebarItem .item { transition-property: transform, background-color, border-color, color, opacity; transition-duration: .15s; }
+.VPButton:active, .k-btn:active, .VPNavBarHamburger:active, .VPLocalNav .menu:active { transform: scale(.96); }
+
+/* Things that scroll sideways keep the swipe to themselves (no accidental "back" gesture) */
+.vp-doc div[class*='language-'] pre, .vp-doc table { overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; }
+
+/* Each new page eases in instead of popping */
+@media (prefers-reduced-motion: no-preference) {
+  html.k-page-enter .VPContent { animation: k-page-in .32s cubic-bezier(.2, .7, .2, 1) both; }
+}
+@keyframes k-page-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+/* Touch screens: bigger targets, no sticky hover */
+@media (max-width: 959px) {
+  .VPLocalNav .menu, .VPLocalNav .VPLocalNavOutlineDropdown > button { min-height: 48px; padding-top: 0; padding-bottom: 0; }
+  .VPSidebarItem .item { min-height: 40px; align-items: center; }
+  .VPSidebar { overscroll-behavior: contain; }
+}
+@media (hover: none) {
+  .VPSidebarItem .item:hover .text, .VPLink:hover { color: inherit; }
+}
+
+/* Small screens: wide tables scroll inside their frame instead of squeezing the text */
+@media (max-width: 768px) {
+  .vp-doc table { display: block; overflow-x: auto; width: auto; max-width: 100%; }
+  .vp-doc th, .vp-doc td { min-width: 120px; }
+  .vp-doc div[class*='language-'] { border-radius: 16px !important; margin-left: -8px; margin-right: -8px; }
+  .tldr, .analogy { margin-left: -8px; margin-right: -8px; padding: 18px; }
+  .tldr { font-size: 17.5px; }
+}
+
+/* Notches and rounded corners when installed to the home screen */
+.VPNav, .VPLocalNav { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); }
+.VPContent { padding-bottom: env(safe-area-inset-bottom); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}

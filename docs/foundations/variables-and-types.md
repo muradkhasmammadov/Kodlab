@@ -66,7 +66,7 @@ const quiz = [
 | `decimal` | `System.Decimal` | 16 bayt | `9.99m` | dəqiqdir, pul üçün istifadə edin |
 | `bool` | `System.Boolean` | 1 bayt | `true` | |
 | `char` | `System.Char` | 2 bayt | `'A'` | bir UTF-16 simvolu |
-| `string` | `System.String` | dəyişir | `"hi"` | reference type, dəyişməzdir |
+| `string` | `System.String` | dəyişir | `"hi"` | reference type, immutable-dır |
 
 `int` sadəcə `System.Int32`-nin **ləqəbidir** (alias). Bunlar tamamilə eyni şeydir.
 

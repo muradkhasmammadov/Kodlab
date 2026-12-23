@@ -4,7 +4,7 @@
 <b>Bir cümlədə</b> <b>Inheritance</b> bir class-a başqa class-ı təkrar istifadə etməyə və genişləndirməyə imkan verir ("İt bir Heyvandır"); <b>polymorphism</b> isə baza tip üçün yazılmış kodun ona həqiqətən hansı object verilibsə, avtomatik olaraq <b>düzgün override</b>-ı işə salması deməkdir.
 </div>
 
-Inheritance **paylaşmaq** haqqındadır: ümumi kodu baza class-da bir dəfə yazırsınız. Polymorphism **çeviklik** haqqındadır: `Animal` qəbul edən method itlərlə, pişiklərlə və gələn il əlavə olunacaq istənilən heyvanla bir sətir də dəyişmədən işləyir.
+Inheritance **paylaşmaq** haqqındadır: ümumi kodu base class-da bir dəfə yazırsınız. Polymorphism **çeviklik** haqqındadır: `Animal` qəbul edən method itlərlə, pişiklərlə və gələn il əlavə olunacaq istənilən heyvanla bir sətir də dəyişmədən işləyir.
 
 ## Həyatdan bənzətmə
 
@@ -54,16 +54,16 @@ const steps = [
 
 const vStages = [
   { title: 'Çağırış yeri', text: 'Compiler <code>a</code>-nın <code>Animal</code> olduğu <code>a.Speak()</code> görür. <code>Speak</code> virtual olduğu üçün sabit keçid əvəzinə <b>virtual çağırış</b> yaradır.', sample: 'callvirt Animal.Speak()' },
-  { title: 'Object-i tap', text: 'İcra zamanı prosessor reference-in arxasınca heap-dəki object-ə gedir. Hər object öz <b>tip məlumatına</b> göstərici ilə başlayır.', sample: 'a → [ type: Dog | Name: "Rex" ]' },
+  { title: 'Object-i tap', text: 'İcra zamanı prosessor reference-in arxasınca heap-dəki object-ə gedir. Hər object öz <b>tip məlumatına</b> pointer ilə başlayır.', sample: 'a → [ type: Dog | Name: "Rex" ]' },
   { title: 'Method cədvəli', text: 'Hər tipin hər virtual method üçün hansı kodun işləyəcəyini göstərən <b>method cədvəli</b> (v-table) var. Dog-un cədvəlində Speak → <code>Dog.Speak</code>.', sample: 'Dog v-table:\n  ToString → Object.ToString\n  Speak    → Dog.Speak' },
   { title: 'Keçid', text: 'Çağırış cədvəldə tapılan ünvana keçir. Bu, bir əlavə axtarış deməkdir, çox kiçik xərcdir və polymorphism-in bütün sirri budur.', sample: '→ Dog.Speak() "Woof" qaytarır' }
 ]
 
 const quiz = [
   { q: '<code>Animal a = new Dog(); a.Speak();</code> <code>Speak</code> <code>virtual</code> elan olunub və Dog-da override olunub. Hansı işləyir?', options: ['<code>Animal.Speak</code>', '<code>Dog.Speak</code>', 'Hər ikisi', 'Compilation xətası'], answer: 1, why: 'Virtual çağırışlar object-in icra zamanı tipindən istifadə edir, yəni Dog-dan.' },
-  { q: 'Eyni nümunə, amma Dog <code>override</code> əvəzinə <code>public new string Speak()</code> elan edir. Hansı işləyir?', options: ['<code>Animal.Speak</code>', '<code>Dog.Speak</code>', 'Hər ikisi', 'Compilation xətası'], answer: 0, why: '<code>new</code> baza method-u override etmir, onu <b>gizlədir</b>, ona görə Animal variable-ı vasitəsilə çağırış yenə Animal.Speak-ə gedir. Demək olar ki, heç vaxt istədiyiniz bu deyil.' },
+  { q: 'Eyni nümunə, amma Dog <code>override</code> əvəzinə <code>public new string Speak()</code> elan edir. Hansı işləyir?', options: ['<code>Animal.Speak</code>', '<code>Dog.Speak</code>', 'Hər ikisi', 'Compilation xətası'], answer: 0, why: '<code>new</code> base method-u override etmir, onu <b>gizlədir</b>, ona görə Animal variable-ı vasitəsilə çağırış yenə Animal.Speak-ə gedir. Demək olar ki, heç vaxt istədiyiniz bu deyil.' },
   { q: 'C# class-ı birbaşa neçə class-dan miras ala bilər?', options: ['İstənilən sayda', 'İki', 'Bir', 'Heç biri'], answer: 2, why: 'C#-da class-lar üçün tək inheritance var. Amma class istənilən sayda interface reallaşdıra bilər.' },
-  { q: 'Class üzərində <code>sealed</code> nə edir?', options: ['Onu dəyişməz edir', 'Digər class-ların ondan miras almasını qadağan edir', 'Bütün method-ları virtual edir', 'Onu digər layihələrdən gizlədir'], answer: 1, why: 'Sealed class baza class ola bilməz. Bu, həmçinin bəzi hallarda JIT-ə virtual axtarışları atlamağa imkan verir.' }
+  { q: 'Class üzərində <code>sealed</code> nə edir?', options: ['Onu immutable edir', 'Digər class-ların ondan miras almasını qadağan edir', 'Bütün method-ları virtual edir', 'Onu digər layihələrdən gizlədir'], answer: 1, why: 'Sealed class base class ola bilməz. Bu, həmçinin bəzi hallarda JIT-ə virtual axtarışları atlamağa imkan verir.' }
 ]
 </script>
 
@@ -92,17 +92,17 @@ public class Motorbike : Vehicle          // ':' "miras alır" deməkdir
 }
 ```
 
-Törəmə class bazanın private olmayan bütün member-lərini alır. Constructor-lar miras **alınmır**. Hər class `: base(...)` ilə baza constructor-u çağırmalıdır (və ya parameter-siz constructor avtomatik çağırılır).
+Derived class bazanın private olmayan bütün member-lərini alır. Constructor-lar miras **alınmır**. Hər class `: base(...)` ilə baza constructor-u çağırmalıdır (və ya parameter-siz constructor avtomatik çağırılır).
 
 ### `virtual`, `override`, `abstract`, `sealed`, `new`
 
 | Keyword | Harada | Mənası |
 |---|---|---|
-| `virtual` | baza method | "törəmə class-lar bunu əvəz **edə bilər**" |
-| `override` | törəmə method | "baza versiyanı əvəz et" |
-| `abstract` | baza method | "törəmə class-lar bunu **mütləq** təmin etməlidir" (gövdəsi yoxdur) |
-| `sealed override` | törəmə method | "burada əvəz et, məndən aşağıda heç kim bir daha dəyişə bilməsin" |
-| `new` | törəmə method | "baza versiyanı gizlət" (polymorphism yoxdur, adətən səhvdir) |
+| `virtual` | base method | "derived class-lar bunu əvəz **edə bilər**" |
+| `override` | derived method | "baza versiyanı əvəz et" |
+| `abstract` | base method | "derived class-lar bunu **mütləq** təmin etməlidir" (gövdəsi yoxdur) |
+| `sealed override` | derived method | "burada əvəz et, məndən aşağıda heç kim bir daha dəyişə bilməsin" |
+| `new` | derived method | "baza versiyanı gizlət" (polymorphism yoxdur, adətən səhvdir) |
 
 C#-da method-lar Java-dan fərqli olaraq **standart olaraq virtual deyil**. Bu, qəsdəndir: genişlənməyə harada icazə verəcəyinizi siz seçirsiniz.
 
@@ -132,7 +132,7 @@ public override string ToString() => $"Dog {Name}";
 
 ### Inheritance əvəzinə kompozisiyaya üstünlük verin
 
-Inheritance güclü və daimi bağlantıdır. Onu yalnız törəmə class-ın baza gözlənilən **hər yerdə** istifadə oluna biləcəyi real "is-a" münasibətləri üçün istifadə edin (*Liskov əvəzetmə prinsipi*). Sadəcə kodu təkrar istifadə etmək istəyirsinizsə, başqa object-i **saxlayın** ("Maşının mühərriki var"):
+Inheritance güclü və daimi bağlantıdır. Onu yalnız derived class-ın baza gözlənilən **hər yerdə** istifadə oluna biləcəyi real "is-a" münasibətləri üçün istifadə edin (*Liskov əvəzetmə prinsipi*). Sadəcə kodu təkrar istifadə etmək istəyirsinizsə, başqa object-i **saxlayın** ("Maşının mühərriki var"):
 
 ```csharp
 class Car { private readonly Engine _engine = new(); public void Start() => _engine.Start(); }
@@ -143,7 +143,7 @@ class Car { private readonly Engine _engine = new(); public void Start() => _eng
 - **`virtual`-ı unutmaq.** Onsuz `override` compile olunmur, `new` isə əvəz etmək yerinə səssizcə gizlədir.
 - **Dərin iyerarxiyalar.** `Animal → Mammal → Pet → Dog → Puppy → ...` tez sərtləşir. Adətən iki-üç səviyyə kifayətdir.
 - **Yalnız kodu təkrar istifadə etmək üçün miras almaq.** `Stack : List` stack-in ortasına `Insert` imkanı açır. Kompozisiyadan istifadə edin.
-- **Constructor-dan virtual method çağırmaq.** Törəmə override törəmə constructor field-lərini təyin etməzdən əvvəl işləyir.
+- **Constructor-dan virtual method çağırmaq.** Derived override derived constructor field-lərini təyin etməzdən əvvəl işləyir.
 - **Baza müqaviləsini pozmaq.** `Width` setter-i `Height`-i də dəyişən `Square : Rectangle` düzbucaqlı gözləyən kodu təəccübləndirir.
 
 <Quiz :questions="quiz" />

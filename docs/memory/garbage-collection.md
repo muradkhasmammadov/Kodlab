@@ -62,7 +62,7 @@ GC **köklərdən** başlayır və hər oxun arxasınca gedir. Çata bilmədiyi 
 
 1. **İşarələ:** köklərdən başla və çata bildiyin hər object-i işarələ.
 2. **Süpür:** işarələnməyən hər şey garbage-dir, onun yaddaşı boşdur.
-3. **Sıxlaşdır:** sağ qalanları bir-birinə yaxınlaşdır ki, boş yaddaş bir böyük blok olsun. Yeni allocation-lar sonra sadəcə "göstəricini irəli çəkir", bu da stack qədər sürətlidir.
+3. **Sıxlaşdır:** sağ qalanları bir-birinə yaxınlaşdır ki, boş yaddaş bir böyük blok olsun. Yeni allocation-lar sonra sadəcə "pointer-i irəli çəkir", bu da stack qədər sürətlidir.
 
 Collection-ın bəzi hissələrində thread-ləriniz **dayandırılır** ("stop-the-world" fasiləsi). Gen 0 collection-ları adətən bir millisaniyədən az çəkir.
 
@@ -82,7 +82,7 @@ Collection-ın bəzi hissələrində thread-ləriniz **dayandırılır** ("stop-
 
 ### İdarə olunmayan resurslar ≠ yaddaş
 
-GC yalnız **yaddaşı** azad edir və yalnız özü qərar verəndə. Fayl dəstəyi, soket, verilənlər bazası bağlantısı və ya əməliyyat sisteminin saxladığı lock yaddaş yox, **resursdur**. Onun sahibi olan object-i GC-nin azad etməsini gözləsəniz, fayl dəqiqələrlə lock olunmuş qala və ya bağlantı hovuzu tükənə bilər. Belə tiplər `IDisposable` reallaşdırır, bu da "işin bitəndə `Dispose()` çağır" deməkdir.
+GC yalnız **yaddaşı** azad edir və yalnız özü qərar verəndə. Fayl dəstəyi, soket, verilənlər bazası bağlantısı və ya əməliyyat sisteminin saxladığı lock yaddaş yox, **resursdur**. Onun sahibi olan object-i GC-nin azad etməsini gözləsəniz, fayl dəqiqələrlə lock olunmuş qala və ya connection pool tükənə bilər. Belə tiplər `IDisposable` reallaşdırır, bu da "işin bitəndə `Dispose()` çağır" deməkdir.
 
 ### `using`: zəmanətli Dispose
 

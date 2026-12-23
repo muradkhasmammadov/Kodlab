@@ -1,7 +1,7 @@
 # Interface-lər və abstract class-lar
 
 <div class="tldr">
-<b>Bir cümlədə</b> <b>Interface</b> tipin <i>necə</i> etdiyini yox, <i>nə</i> edə bildiyini deyən müqavilədir; <b>abstract class</b> isə kodu paylaşan, amma özü yaradıla bilməyən yarımçıq baza class-dır.
+<b>Bir cümlədə</b> <b>Interface</b> tipin <i>necə</i> etdiyini yox, <i>nə</i> edə bildiyini deyən müqavilədir; <b>abstract class</b> isə kodu paylaşan, amma özü yaradıla bilməyən yarımçıq base class-dır.
 </div>
 
 Interface-lər dəyişdirilməsi və test edilməsi asan kod yazmaq üçün ən faydalı alətdir. Kodunuz `SmtpEmailSender` yerinə `IEmailSender`-dən asılı olanda, onu istifadə edən koda toxunmadan real göndəricini testlərdə saxta biri ilə, gələn il isə başqa provayderlə əvəz edə bilərsiniz.
@@ -54,7 +54,7 @@ const steps = [
 
 const quiz = [
   { q: '<code>new INotifier()</code> yaza bilərsinizmi?', options: ['Bəli', 'Xeyr: interface-dən instance yaratmaq olmur', 'Yalnız standart method-ları varsa', 'Yalnız eyni fayl daxilində'], answer: 1, why: 'Interface müqavilədir, əşya deyil. Onu reallaşdıran class yaradırsınız.' },
-  { q: 'Bir class neçə interface reallaşdıra bilər?', options: ['Bir', 'İki', 'İstənilən sayda', 'Baza class-ı varsa, heç biri'], answer: 2, why: '<code>class Duck : Animal, IFly, ISwim, IQuack</code> tamam qaydasındadır: bir baza class, çoxlu interface.' },
+  { q: 'Bir class neçə interface reallaşdıra bilər?', options: ['Bir', 'İki', 'İstənilən sayda', 'Base class-ı varsa, heç biri'], answer: 2, why: '<code>class Duck : Animal, IFly, ISwim, IQuack</code> tamam qaydasındadır: bir base class, çoxlu interface.' },
   { q: 'Abstract class nə vaxt interface-dən daha uyğundur?', options: ['Heç vaxt', 'Əlaqəli tiplərin field-ləri, constructor-ları və ya ümumi kodu paylaşması lazım olanda', 'Çoxlu inheritance lazım olanda', 'Method-lar public olmalı olanda'], answer: 1, why: 'Abstract class-lar vəziyyət və constructor saxlaya bilir, ona görə ortaq reallaşdırması olan sıx əlaqəli tiplərə uyğundur.' },
   { q: 'Interface-lər kodun test edilməsini niyə asanlaşdırır?', options: ['Daha sürətli işləyirlər', 'Real asılılığın yerinə saxta reallaşdırma ötürə bilərsiniz', 'Compiler sizin üçün test yazır', 'Exception-ların qarşısını alırlar'], answer: 1, why: '<code>IEmailSender</code>-dən asılı olan kodu heç nə göndərməyən saxta göndərici ilə test etmək olar.' }
 ]
@@ -105,7 +105,7 @@ public class SalesReport : Report
 }
 ```
 
-Yuxarıdakı şablon, yəni bir addımı alt class-lara saxlanan sabit alqoritm, **template method** adlanır.
+Yuxarıdakı şablon, yəni bir addımı subclass-lara saxlanan sabit alqoritm, **template method** adlanır.
 
 ### Hansını seçməli?
 

@@ -1,7 +1,7 @@
 # Delegate-lər, event-lər və lambda-lar
 
 <div class="tldr">
-<b>Bir cümlədə</b> <b>Delegate</b> <b>method</b> saxlayan variable-dır; <b>lambda</b> (<code>x =&gt; x * 2</code>) həmin method-u yerindəcə yazmağın qısa yoludur; <b>event</b> isə kənardakıların yalnız abunə ola bildiyi, amma işə sala bilmədiyi delegate-dir.
+<b>Bir cümlədə</b> <b>Delegate</b> <b>method</b> saxlayan variable-dır; <b>lambda</b> (<code>x =&gt; x * 2</code>) həmin method-u yerindəcə yazmağın qısa yoludur; <b>event</b> isə kənardakıların yalnız subscribe ola bildiyi, amma işə sala bilmədiyi delegate-dir.
 </div>
 
 Bəzən məlumatı yox, **davranışı** ötürmək istəyirsiniz: "bunları qiymətə görə sırala", "yükləmə bitəndə mənə xəbər ver", "yalnız ... olan elementləri saxla". Delegate-lər funksiyaları saxlaya, ötürə və sonra çağıra biləcəyiniz dəyərlərə çevirir. LINQ, event-lər, callback-lər və ASP.NET Core-un minimal API-ləri hamısı bu bir ideyaya söykənir.
@@ -12,7 +12,7 @@ Bəzən məlumatı yox, **davranışı** ötürmək istəyirsiniz: "bunları qiy
 
 Delegate restorana **telefon nömrənizi** verməyə bənzəyir. Restoran kim olduğunuzu və nə edəcəyinizi bilmir. Sadəcə "masa hazır olanda zəng ediləcək nömrə" saxlayır və düzgün anda zəng edir.
 
-Event isə **xəbər bülleteninə abunədir**: hər kəs ünvanını əlavə edə və ya silə bilər, amma bülleteni yalnız naşir göndərə bilər.
+Event isə **xəbər bülleteninə abunədir**: hər kəs ünvanını əlavə edə və ya silə bilər, amma bülleteni yalnız publisher göndərə bilər.
 
 </div>
 
@@ -49,24 +49,24 @@ const steps = [
 ]
 
 const evStages = [
-  { title: 'Elan et', text: 'Naşir <code>event</code> elan edir. Kənardan yalnız <code>+=</code> və <code>-=</code> icazəlidir.', sample: 'class Downloader\n{\n    public event EventHandler<int>? Progress;\n}' },
-  { title: 'Abunə ol', text: 'Abunəçilər handler-lər əlavə edir. Event delegate-lərin siyahısını saxlayır (<b>multicast</b> delegate).', sample: 'dl.Progress += (s, pct) => bar.Value = pct;\ndl.Progress += (s, pct) => log.Write(pct);' },
-  { title: 'İşə sal', text: 'Onu yalnız naşir işə sala bilər. <code>?.Invoke</code> heç kimin abunə olmadığı halı idarə edir.', sample: 'Progress?.Invoke(this, 50);' },
-  { title: 'Hər handler işləyir', text: 'Handler-lər bir-birinin ardınca, sinxron olaraq, naşirin thread-ində, abunə ardıcıllığı ilə işləyir.', sample: '→ bar.Value = 50\n→ log.Write(50)' },
-  { title: 'Abunəni ləğv et', text: 'Abunəçinin işi bitəndə handler-ləri silin. Naşir hər abunəçiyə reference saxlayır və bu, onu yaşadır.', sample: 'dl.Progress -= handler;' }
+  { title: 'Elan et', text: 'Publisher <code>event</code> elan edir. Kənardan yalnız <code>+=</code> və <code>-=</code> icazəlidir.', sample: 'class Downloader\n{\n    public event EventHandler<int>? Progress;\n}' },
+  { title: 'Subscribe ol', text: 'Subscriber-lər handler-lər əlavə edir. Event delegate-lərin siyahısını saxlayır (<b>multicast</b> delegate).', sample: 'dl.Progress += (s, pct) => bar.Value = pct;\ndl.Progress += (s, pct) => log.Write(pct);' },
+  { title: 'İşə sal', text: 'Onu yalnız publisher işə sala bilər. <code>?.Invoke</code> heç kimin subscribe olmadığı halı idarə edir.', sample: 'Progress?.Invoke(this, 50);' },
+  { title: 'Hər handler işləyir', text: 'Handler-lər bir-birinin ardınca, sinxron olaraq, publisher-in thread-ində, abunə ardıcıllığı ilə işləyir.', sample: '→ bar.Value = 50\n→ log.Write(50)' },
+  { title: 'Unsubscribe et', text: 'Subscriber-in işi bitəndə handler-ləri silin. Publisher hər subscriber-ə reference saxlayır və bu, onu yaşadır.', sample: 'dl.Progress -= handler;' }
 ]
 
 const quiz = [
   { q: '<code>bool IsValid(string s)</code> method-una hansı delegate tipi uyğundur?', options: ['<code>Action&lt;string&gt;</code>', '<code>Func&lt;string, bool&gt;</code>', '<code>Func&lt;bool, string&gt;</code>', 'Tipsiz <code>Predicate</code>'], answer: 1, why: 'Func əvvəlcə parameter tiplərini, sonda qaytarılan tipi sadalayır. Action void qaytaran method-lar üçündür.' },
   { q: 'Bu nə çap edir? <code>var fs = new List&lt;Func&lt;int&gt;&gt;(); for (int i = 0; i &lt; 3; i++) fs.Add(() =&gt; i); Console.Write(fs[0]());</code>', options: ['0', '2', '3', 'Compile olunmur'], answer: 2, why: '<code>for</code> loop-unda bütün lambdaların paylaşdığı bir <code>i</code> variable-ı var və onlar işləyəndə o, 3-dür. (<code>foreach</code> hər dövrədə yeni variable yaradır, ona görə bu problem orada yoxdur.)' },
-  { q: 'Class-dan <b>kənardakı</b> kod onun <code>event</code>-i ilə nə edə bilər?', options: ['İşə salmaq və abunə olmaq', 'Yalnız abunə olmaq və abunəni ləğv etmək', '<code>=</code> ilə bütün handler-ləri əvəz etmək', 'Heç nə'], answer: 1, why: '<code>event</code> keyword kənardakıları <code>+=</code> və <code>-=</code> ilə məhdudlaşdırır. Onu yalnız elan edən class çağıra və ya sıfırlaya bilər.' },
-  { q: 'Uzunömürlü naşirin heç vaxt abunəni ləğv etməyən qısaömürlü abunəçisi var. Nə baş verir?', options: ['Heç nə', 'Abunəçi garbage collector tərəfindən yığıla bilmir: memory leak', 'Exception atılır', 'Handler çağırılmağı dayandırır'], answer: 1, why: 'Event abunəçiyə reference edən delegate saxlayır və naşir yaşadıqca onu əlçatan saxlayır.' }
+  { q: 'Class-dan <b>kənardakı</b> kod onun <code>event</code>-i ilə nə edə bilər?', options: ['İşə salmaq və subscribe olmaq', 'Yalnız subscribe olmaq və unsubscribe etmək', '<code>=</code> ilə bütün handler-ləri əvəz etmək', 'Heç nə'], answer: 1, why: '<code>event</code> keyword kənardakıları <code>+=</code> və <code>-=</code> ilə məhdudlaşdırır. Onu yalnız elan edən class çağıra və ya sıfırlaya bilər.' },
+  { q: 'Uzunömürlü publisher-in heç vaxt unsubscribe etməyən qısaömürlü subscriber-i var. Nə baş verir?', options: ['Heç nə', 'Subscriber garbage collector tərəfindən yığıla bilmir: memory leak', 'Exception atılır', 'Handler çağırılmağı dayandırır'], answer: 1, why: 'Event subscriber-ə reference edən delegate saxlayır və publisher yaşadıqca onu əlçatan saxlayır.' }
 ]
 </script>
 
 <Stepper title="Lambdalar, delegate-lər və closure-lar" :code="code" :steps="steps" />
 
-## Event-lər: dərc et və abunə ol
+## Event-lər: publish et və subscribe ol
 
 <FlowAnim title="Event-in həyatı" :stages="evStages" />
 
@@ -139,9 +139,9 @@ Qayda `EventHandler<TArgs>`-dir: `sender` və event məlumatı.
 
 ## Tipik səhvlər
 
-- Uzunömürlü naşirlərdən **abunəni ləğv etməyi unutmaq**: klassik .NET memory leak.
+- Uzunömürlü publisher-lərdən **unsubscribe etməyi unutmaq**: klassik .NET memory leak.
 - **`for` loop-unda loop variable-ını tutmaq.** Əvvəlcə onu lokal variable-a kopyalayın (`int copy = i;`).
-- **Event-i null yoxlaması olmadan işə salmaq.** Heç kim abunə olmayanda `Progress(this, 5)` exception atır. `Progress?.Invoke(...)` istifadə edin.
+- **Event-i null yoxlaması olmadan işə salmaq.** Heç kim subscribe olmayanda `Progress(this, 5)` exception atır. `Progress?.Invoke(...)` istifadə edin.
 - **`Action`-a ötürülən async lambdalar.** `Action` kimi `async () => await ...` `async void` olur: exception-lar prosesi çökdürür. `Func<Task>` istifadə edin.
 - **Uzun lambdalar.** Bir-iki sətirdən uzundursa, ona ad verin və adi method edin.
 

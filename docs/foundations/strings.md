@@ -1,10 +1,10 @@
 # String-lər və mətn
 
 <div class="tldr">
-<b>Bir cümlədə</b> <code>string</code> simvolların <b>dəyişməz</b> ardıcıllığıdır: hər "dəyişiklik" <b>tamamilə yeni string</b> yaradır, ona görə loop-da çoxlu dəyişiklik üçün <code>StringBuilder</code> istifadə olunur.
+<b>Bir cümlədə</b> <code>string</code> simvolların <b>immutable</b> ardıcıllığıdır: hər "dəyişiklik" <b>tamamilə yeni string</b> yaradır, ona görə loop-da çoxlu dəyişiklik üçün <code>StringBuilder</code> istifadə olunur.
 </div>
 
-Demək olar ki, hər proqram mətnlə işləyir: adlar, mesajlar, fayl yolları, JSON. C# string-lərini istifadə etmək asandır, amma bir detal, **dəyişməzlik**, həm onların təhlükəsizliyini, həm də ən çox rast gəlinən performans tələsini izah edir.
+Demək olar ki, hər proqram mətnlə işləyir: adlar, mesajlar, fayl yolları, JSON. C# string-lərini istifadə etmək asandır, amma bir detal, **immutability**, həm onların təhlükəsizliyini, həm də ən çox rast gəlinən performans tələsini izah edir.
 
 ## Həyatdan bənzətmə
 
@@ -36,7 +36,7 @@ const steps = [
 const sbStages = [
   { title: '+= ilə loop', text: 'Hər <code>+=</code> <b>indiyə qədərki hər şeyi</b> yeni, bir az daha uzun string-ə kopyalayır. 10 000 dövrədə bu, təxminən 50 milyon simvol kopyalamaq və 10 000 garbage object deməkdir.', sample: 'string s = "";\nfor (int i = 0; i < 10_000; i++)\n    s += i;   // hər dövrədə yeni string' },
   { title: 'StringBuilder', text: '<code>StringBuilder</code> böyüyə bilən <b>buffer</b> saxlayır. <code>Append</code> boş yerə yazır və buffer yalnız dolanda böyüyür (iki dəfə).', sample: 'var sb = new StringBuilder();\nfor (int i = 0; i < 10_000; i++)\n    sb.Append(i);' },
-  { title: 'Bir dəfə ToString', text: 'Sonda son, dəyişməz string-i almaq üçün <code>ToString()</code>-i <b>bir dəfə</b> çağırırsınız.', sample: 'string result = sb.ToString();' },
+  { title: 'Bir dəfə ToString', text: 'Sonda son, immutable string-i almaq üçün <code>ToString()</code>-i <b>bir dəfə</b> çağırırsınız.', sample: 'string result = sb.ToString();' },
   { title: 'Və ya: Join', text: 'Artıq collection-ınız varsa, <code>string.Join</code> eyni işi bir çağırışla görür.', sample: 'string csv = string.Join(", ", names);' }
 ]
 
@@ -105,7 +105,7 @@ foreach (char ch in w) { }
 
 ### Interning
 
-Kodunuzdakı eyni string **literalları** bir object-i paylaşır (*intern pool*). Bu, məhz string-lər dəyişməz olduğu üçün təhlükəsizdir. İcra zamanı qurulan string-lər avtomatik intern olunmur.
+Kodunuzdakı eyni string **literalları** bir object-i paylaşır (*intern pool*). Bu, məhz string-lər immutable olduğu üçün təhlükəsizdir. İcra zamanı qurulan string-lər avtomatik intern olunmur.
 
 ## Tipik səhvlər
 

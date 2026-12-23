@@ -86,7 +86,7 @@ const quiz = [
   { q: '<code>int a = 5; int b = a; b = 10;</code>: <code>a</code> nədir?', options: ['5', '10', '0', 'Compilation xətası'], answer: 0, why: '<code>int</code> value type-dir, ona görə <code>b</code> öz surətini aldı.' },
   { q: '<code>var l1 = new List&lt;int&gt;(); var l2 = l1; l2.Add(1);</code>: <code>l1.Count</code> nədir?', options: ['0', '1', '2', 'Exception atır'], answer: 1, why: '<code>List</code> class-dır. Hər iki variable eyni siyahıya işarə edir.' },
   { q: '"Value type-ləri həmişə stack-də yaşayır" doğrudurmu?', options: ['Bəli, həmişə', 'Xeyr: onlar container-ləri harada yaşayırsa, orada yaşayır (məsələn, heap-dəki object-in içində)', 'Xeyr: həmişə heap-də yaşayırlar', 'Yalnız Release rejimində'], answer: 1, why: 'Class-ın value type-li <b>field-i</b> həmin object-in içində, heap-də yaşayır. "Dəyər" <i>stack-də saxlanılır</i> yox, <i>dəyərlə kopyalanır</i> deməkdir.' },
-  { q: 'Bunlardan hansı reference type-dir?', options: ['<code>DateTime</code>', '<code>int</code>', '<code>string</code>', '<code>bool</code>'], answer: 2, why: '<code>string</code> class-dır. O, <b>dəyişməz</b> olduğu üçün bir az dəyər kimi davranır: string object-ini heç vaxt dəyişə bilməzsiniz, yalnız yenisinə işarə edə bilərsiniz.' }
+  { q: 'Bunlardan hansı reference type-dir?', options: ['<code>DateTime</code>', '<code>int</code>', '<code>string</code>', '<code>bool</code>'], answer: 2, why: '<code>string</code> class-dır. O, <b>immutable</b> olduğu üçün bir az dəyər kimi davranır: string object-ini heç vaxt dəyişə bilməzsiniz, yalnız yenisinə işarə edə bilərsiniz.' }
 ]
 </script>
 
@@ -109,7 +109,7 @@ Bu, bir çox proqramçını təəccübləndirir:
 | | **Stack** | **Heap** |
 |---|---|---|
 | Orada nə yaşayır | Method çərçivələri: lokal variable-lar, parameter-lər, qayıdış ünvanları | `new` ilə yaradılan object-lər (class-lar üçün), array-lər, string-lər |
-| Sürət | Son dərəcə sürətli: sadəcə göstəricini hərəkət etdirmək | Allocate etmək sürətlidir, amma **garbage collection** tələb olunur |
+| Sürət | Son dərəcə sürətli: sadəcə pointer-i hərəkət etdirmək | Allocate etmək sürətlidir, amma **garbage collection** tələb olunur |
 | Ömür | Method qayıdanda avtomatik azad olunur | Heç nə ona reference etməyənə qədər yaşayır, sonra GC onu azad edir |
 | Ölçü | Kiçik (hər thread üçün ≈1 MB) | Böyük (yaddaşla məhdudlaşır) |
 
@@ -132,7 +132,7 @@ class Order
 
 ### Reference əslində nədir
 
-Reference əsasən **yaddaş ünvanıdır** (64-bitdə 8 bayt). C/C++ göstəricilərindən fərqli olaraq onunla hesab əməliyyatı etmək olmur. GC-yə həmçinin **object-ləri köçürməyə** və onlara olan hər reference-i səssizcə yeniləməyə icazə verilir. Yaddaşı belə sıxlaşdırır.
+Reference əsasən **yaddaş ünvanıdır** (64-bitdə 8 bayt). C/C++ pointer-lərindən fərqli olaraq onunla hesab əməliyyatı etmək olmur. GC-yə həmçinin **object-ləri köçürməyə** və onlara olan hər reference-i səssizcə yeniləməyə icazə verilir. Yaddaşı belə sıxlaşdırır.
 
 ### `null`
 
@@ -140,7 +140,7 @@ Reference variable-ı `null` saxlaya bilər, bu da **"ox yoxdur, heç yerə işa
 
 ### Nə vaxt `struct` yaratmalı
 
-Tip **kiçik** (təxminən 16 bayt və ya az), **dəyişməz** olanda və **tək dəyəri** təmsil edəndə onu `struct` edin: `Point`, `Money`, `Color`, `DateTime`. Qalan hər şey `class` olmalıdır. Böyük struct-lar yavaşdır, çünki hər təyinat hər baytı kopyalayır.
+Tip **kiçik** (təxminən 16 bayt və ya az), **immutable** olanda və **tək dəyəri** təmsil edəndə onu `struct` edin: `Point`, `Money`, `Color`, `DateTime`. Qalan hər şey `class` olmalıdır. Böyük struct-lar yavaşdır, çünki hər təyinat hər baytı kopyalayır.
 
 ## Tipik səhvlər
 

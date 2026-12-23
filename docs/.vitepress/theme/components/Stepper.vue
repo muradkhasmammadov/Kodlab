@@ -18,6 +18,7 @@
  */
 import { ref, computed, watch, onBeforeUnmount } from 'vue'
 import { t, useLang } from '../i18n'
+import { useSwipe } from '../swipe'
 const { lang } = useLang()
 const u = computed(() => t[lang.value].ui)
 
@@ -76,6 +77,7 @@ const play = () => {
   }, props.speed)
 }
 const toggle = () => (playing.value ? stop() : play())
+const swipe = useSwipe(() => { stop(); next() }, () => { stop(); back() })
 onBeforeUnmount(stop)
 
 const onKey = (e) => {
@@ -105,7 +107,7 @@ watch(() => props.steps, () => go(0))
 </script>
 
 <template>
-  <div class="stepper" tabindex="0" @keydown="onKey">
+  <div class="stepper" tabindex="0" @keydown="onKey" @touchstart.passive="swipe.onTouchstart" @touchend.passive="swipe.onTouchend">
     <div v-if="title" class="st-title">{{ title }}</div>
 
     <div class="st-grid" :class="{ 'no-mem': !showStack && !showHeap }">
@@ -178,9 +180,9 @@ watch(() => props.steps, () => go(0))
 
     <div class="st-controls">
       <button class="ghost" @click="reset" :title="u.restart" :aria-label="u.restart">↺</button>
-      <button @click="stop(); back()" :disabled="i === 0" title="Back (←)" class="ghost">{{ u.back }}</button>
+      <button @click="stop(); back()" :disabled="i === 0" title="Back (←)" :aria-label="u.back" class="ghost nav"><span class="full">{{ u.back }}</span><span class="short" aria-hidden="true">←</span></button>
       <button class="primary" @click="toggle" title="Play / pause (space)">{{ playing ? u.pause : u.play }}</button>
-      <button @click="stop(); next()" :disabled="i === steps.length - 1" title="Next (→)" class="ghost">{{ u.next }}</button>
+      <button @click="stop(); next()" :disabled="i === steps.length - 1" title="Next (→)" :aria-label="u.next" class="ghost nav"><span class="full">{{ u.next }}</span><span class="short" aria-hidden="true">→</span></button>
       <div class="progress">
         <div class="bar" :style="{ width: ((i + 1) / steps.length) * 100 + '%' }"></div>
       </div>
@@ -242,14 +244,41 @@ watch(() => props.steps, () => go(0))
 .badge { display: inline-block; font-family: var(--k-mono); font-size: 11.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--k-lime); border: 1px solid rgba(215,242,125,.35); padding: 2px 10px; border-radius: 999px; margin-right: 10px; }
 
 .st-controls { display: flex; align-items: center; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
-.st-controls button { font-family: var(--k-sans); font-size: 14.5px; font-weight: 600; border-radius: 999px; padding: 9px 18px; cursor: pointer; transition: border-color .2s, background .2s; }
+.st-controls button { font-family: var(--k-sans); font-size: 14.5px; font-weight: 600; border-radius: 999px; padding: 9px 18px; min-height: 40px; cursor: pointer; transition: border-color .2s, background .2s, transform .12s; }
+.st-controls button:active:not(:disabled) { transform: scale(.94); }
+.st-controls .short { display: none; }
 .st-controls button.ghost { border: 1px solid rgba(255,255,255,.16); background: transparent; color: #e9e7f2; }
-.st-controls button.ghost:hover:not(:disabled) { border-color: rgba(255,255,255,.4); }
+@media (hover: hover) { .st-controls button.ghost:hover:not(:disabled) { border-color: rgba(255,255,255,.4); } }
 .st-controls button:disabled { opacity: .35; cursor: default; }
 .st-controls button.primary { background: var(--k-lime); color: var(--k-ink); border: 1px solid var(--k-lime); min-width: 84px; }
 .progress { flex: 1; min-width: 80px; height: 4px; background: rgba(255,255,255,.1); border-radius: 2px; overflow: hidden; }
 .bar { height: 100%; background: var(--k-lime); transition: width .35s; }
 .count { font-family: var(--k-mono); font-size: 12px; color: #8e8a9e; font-variant-numeric: tabular-nums; }
+
+/* Phones: explanation right under the code, memory below it, and a floating control
+   bar that stays at the bottom of the screen while the animation is in view. */
+@media (max-width: 767px) {
+  .stepper { display: flex; flex-direction: column; padding: 18px 16px; border-radius: 24px; margin: 22px -8px; }
+  .st-title { order: 0; font-size: 12px; margin-bottom: 14px; }
+  .st-grid { display: contents; }
+  .st-code { order: 1; }
+  .st-text { order: 2; margin-top: 12px; padding-top: 12px; font-size: 16px; min-height: 0; }
+  .st-mem { order: 3; margin-top: 14px; }
+  .st-console { order: 4; }
+  .st-code pre { font-size: 12.5px; line-height: 1.85; overscroll-behavior-x: contain; }
+  .st-stack, .st-heap { min-height: 0; }
+  .st-controls { order: 5; position: sticky; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 6; flex-wrap: nowrap; gap: 6px;
+    margin: 16px -6px 0; padding: 7px; border-radius: 999px; background: rgba(28, 26, 36, .88);
+    -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4);
+    border: 1px solid rgba(255,255,255,.1); box-shadow: 0 14px 30px -12px rgba(0,0,0,.6); }
+  .st-controls button { min-height: 44px; min-width: 44px; padding: 0 12px; display: inline-flex; align-items: center; justify-content: center; }
+  .st-controls button.nav { padding: 0; width: 44px; }
+  .st-controls button.nav .full { display: none; }
+  .st-controls .short { display: inline; font-size: 17px; }
+  .st-controls button.primary { flex: 1; }
+  .progress { position: absolute; left: 22px; right: 22px; bottom: 2px; height: 2px; min-width: 0; background: transparent; }
+  .count { padding: 0 8px 0 4px; }
+}
 
 .pop-enter-active, .pop-leave-active { transition: all .35s ease; }
 .pop-enter-from { opacity: 0; transform: translateY(-6px); }

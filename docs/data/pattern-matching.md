@@ -125,7 +125,7 @@ Switch expression mümkün hər girişi əhatə etmədikdə (məsələn, `null` 
 
 - **Qolların səhv ardıcıllığı.** `int n => ...`-ni `int n when n > 0 => ...`-dən əvvəl yazmaq ikinci qolu əlçatmaz edir. Konkret qolları əvvələ qoyun.
 - **Hər şeyi tutan qol yoxdur.** Uyğun gəlməyən dəyər icra zamanı `SwitchExpressionException` atır. `_` əlavə edin (və ya hər halı əhatə edin).
-- **Polymorphism-in əvəzinə pattern-lər.** Hər yeni tiplə böyüyən 12 alt class üzərində switch davranışın virtual method olmalı olduğuna işarədir.
+- **Polymorphism-in əvəzinə pattern-lər.** Hər yeni tiplə böyüyən 12 subclass üzərində switch davranışın virtual method olmalı olduğuna işarədir.
 - **Həddən artıq iç-içə pattern-lər.** Tək pattern üç səviyyə fiqurlu mötərizə tələb edirsə, onu bölün və ya şərtə adlı method verin.
 - **`and` və `&&`.** Pattern-lərin içində `and`/`or`/`not` ilə birləşdirirsiniz. `&&` və `||` adi məntiqi ifadələr üçündür.
 

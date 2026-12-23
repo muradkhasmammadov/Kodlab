@@ -23,7 +23,7 @@ const stages = [
   { title: 'C# → IL', text: 'Build zamanı Roslyn C#-ı <b>IL</b>-ə (intermediate language) compile edir. Bu, DLL-də saxlanılan prosessordan asılı olmayan bytecode-dur.', sample: 'static int Add(int a, int b) => a + b;\n\n// IL\nldarg.0\nldarg.1\nadd\nret' },
   { title: 'İlk çağırış: tier 0', text: 'İlk çağırış JIT-i işə salan stub-a düşür. JIT method-u başlanğıc tez olsun deyə <b>sürətlə, az optimallaşdırma ilə</b> compile edir. (Method ReadyToRun şəklindədirsə, əvəzinə əvvəlcədən compile olunmuş kod istifadə olunur.)', sample: 'Add → JIT (tier 0) → machine code (~tez hazırlanır)' },
   { title: 'Çağırışları saymaq', text: 'Runtime çağırışları (və loop dövrələrini) sayır. Təxminən <b>30 çağırışdan</b> sonra method qaynar sayılır.', sample: 'Add 30 dəfə çağırıldı → tier 1 növbəsinə' },
-  { title: 'Tier 1 (PGO ilə)', text: 'Arxa fon thread-i qaynar method-u işlədiyi müddətdə toplanan profil məlumatından (Dynamic PGO) istifadə edərək <b>tam optimallaşdırma ilə</b> yenidən compile edir: inlining, ümumi halın devirtualizasiyası və qaynar yolların birinci yerləşdirilməsi.', sample: 'Add → JIT (tier 1, optimallaşdırılmış) → çağıranlara inline olunur' },
+  { title: 'Tier 1 (PGO ilə)', text: 'Arxa fon thread-i qaynar method-u işlədiyi müddətdə toplanan profil məlumatından (Dynamic PGO) istifadə edərək <b>tam optimallaşdırma ilə</b> yenidən compile edir: inlining, ümumi halın devirtualization-ı və qaynar yolların birinci yerləşdirilməsi.', sample: 'Add → JIT (tier 1, optimallaşdırılmış) → çağıranlara inline olunur' },
   { title: 'Yamaq və icra', text: 'Method-un giriş nöqtəsi yeni koda dəyişdirilir. Gələcək çağırışlar optimallaşdırılmış versiyanı işə salır, yenidən başlatma lazım deyil.', sample: 'çağırışlar indi tier 1 koduna keçir' }
 ]
 
@@ -44,12 +44,12 @@ const quiz = [
 | Optimallaşdırma | Mənası |
 |---|---|
 | **Inlining** | kiçik method-un gövdəsini çağırana kopyalamaq: çağırış xərci olmur və əlavə optimallaşdırmalar mümkün olur |
-| **Devirtualizasiya** | tip məlum olanda (və ya PGO ilə adətən eyni olanda) interface və ya virtual çağırışı birbaşa çağırışa çevirmək |
+| **Devirtualization** | tip məlum olanda (və ya PGO ilə adətən eyni olanda) interface və ya virtual çağırışı birbaşa çağırışa çevirmək |
 | **Bounds-check elimination** | loop `i`-nin həmişə keçərli olduğunu sübut edəndə `array[i]` aralıq yoxlamalarını atmaq |
 | **Loop optimallaşdırmaları** | dəyişməyən işi loop-dan çıxarmaq, loop-u açmaq, klonlamaq |
-| **Vektorlaşdırma** | çoxlu dəyər üçün eyni anda SIMD təlimatlarından (AVX, NEON) istifadə |
+| **Vectorization** | çoxlu dəyər üçün eyni anda SIMD təlimatlarından (AVX, NEON) istifadə |
 | **Constant folding** | `60 * 60 * 24`-ü compile zamanı hesablamaq |
-| **Struct-ın yüksəldilməsi** | struct field-lərini yaddaş əvəzinə prosessor registrlərində saxlamaq |
+| **Struct promotion** | struct field-lərini yaddaş əvəzinə prosessor registrlərində saxlamaq |
 
 Sadə kod yazaraq ona kömək edə bilərsiniz: `sealed` class-lar, kiçik method-lar, array-lər və span-lar üzərində `for` loop-ları və `static readonly` dəyərlər (tier 1 onlara sabit kimi yanaşır).
 
@@ -77,7 +77,7 @@ DOTNET_JitDisasm="Add" dotnet run -c Release
 DOTNET_TieredCompilation=0 dotnet run -c Release
 ```
 
-sharplab.io kimi saytlar kod parçası üçün IL və assembler kodunu birbaşa brauzerdə göstərir.
+sharplab.io kimi saytlar kod parçası üçün IL və assembly kodunu birbaşa brauzerdə göstərir.
 
 ### Bu, benchmark-lar üçün nə deməkdir
 

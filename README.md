@@ -83,6 +83,8 @@ const quiz = [
 
 A reference variable uses `ref: '#1'` instead of `value`. The heap object with `id: '#1'` gets the same colour. Mark unreachable objects with `garbage: true`.
 
+On Azerbaijani pages, keep programming terms in their original English form and attach the Azerbaijani suffix with a hyphen: `class-lar`, `stack-də`, `thread-in`, `property-ni`. Only plain words are translated.
+
 Two Markdown traps: write generic types as `` `List<T>` `` or `List&lt;T&gt;` (a bare `<T>` is read as an HTML tag), and don't use `{{` outside code blocks.
 
 4. To add questions to a module quiz, edit `quizzes.ts`. Each question has `en` and `az` text.

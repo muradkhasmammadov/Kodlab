@@ -108,7 +108,7 @@ public class CleanupWorker(IServiceScopeFactory scopes, ILogger<CleanupWorker> l
 
 ```csharp
 services.AddKeyedSingleton<IStorage, S3Storage>("s3");           // açara görə bir neçə reallaşdırma
-services.AddHttpClient<IWeatherClient, WeatherClient>();         // tipli HttpClient, hovuzlanmış handler-lər
+services.AddHttpClient<IWeatherClient, WeatherClient>();         // tipli HttpClient, pool olunmuş handler-lər
 services.TryAddSingleton<IClock, SystemClock>();                 // yalnız hələ heç nə qeydiyyatda deyilsə
 services.AddSingleton<IRule, MaxAmountRule>();                   // eyni interface-in
 services.AddSingleton<IRule, BlockedCountryRule>();              // bir neçə reallaşdırması

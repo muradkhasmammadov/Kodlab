@@ -131,7 +131,7 @@ Parameter-lər **avtomatik bağlanır**: route dəyərləri (`id`), JSON gövdə
 5. CORS
 6. Autentifikasiya
 7. Avtorizasiya
-8. Sürət məhdudiyyəti, çıxış cache-i
+8. Rate limiting, çıxış cache-i
 9. Endpoint-lər
 
 ### `HttpContext`

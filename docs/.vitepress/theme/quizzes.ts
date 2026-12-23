@@ -31,7 +31,7 @@ export const quizzes: Record<string, Question[]> = {
       { q: 'Hər method çağırışı call stack-ə ___ əlavə edir və method qayıdanda o silinir.', options: ['heap object-i', 'thread', 'stack frame', 'DLL'], why: 'Çərçivə method-un parameter-lərini və lokal variable-larını saxlayır və method qayıdanda yox olur.' }),
     Q(1,
       { q: 'Why is <code>s += x</code> inside a 100,000-round loop slow?', options: ['Strings are value types', 'Every round builds a brand-new, longer string and copies everything so far', '+= is not allowed for strings', 'The GC is disabled'], why: 'Strings are immutable. Use <code>StringBuilder</code> or <code>string.Join</code>.' },
-      { q: 'Niyə 100 000 dövrlük loop daxilində <code>s += x</code> yavaşdır?', options: ['String-lər value type-dir', 'Hər dövrdə tamamilə yeni, daha uzun string qurulur və əvvəlki hər şey kopyalanır', 'String-lər üçün += qadağandır', 'GC söndürülüb'], why: 'Sətirlər dəyişməzdir. <code>StringBuilder</code> və ya <code>string.Join</code> istifadə edin.' })
+      { q: 'Niyə 100 000 dövrlük loop daxilində <code>s += x</code> yavaşdır?', options: ['String-lər value type-dir', 'Hər dövrdə tamamilə yeni, daha uzun string qurulur və əvvəlki hər şey kopyalanır', 'String-lər üçün += qadağandır', 'GC söndürülüb'], why: 'Sətirlər immutable-dır. <code>StringBuilder</code> və ya <code>string.Join</code> istifadə edin.' })
   ],
 
   oop: [
@@ -52,13 +52,13 @@ export const quizzes: Record<string, Question[]> = {
       { q: '<code>record Point(int X, int Y);</code> <code>p with { X = 5 }</code> nə edir?', options: ['p-ni dəyişir', 'Exception atır', 'p-ni dəyişmədən qaytarır', 'X = 5 olan p surətini qaytarır'], why: '<code>with</code> orijinalı dəyişmir: əsl record toxunulmaz qalır.' }),
     Q(1,
       { q: 'Which is the best fit for a <code>struct</code>?', options: ['An Order with a list of lines', 'A small immutable Money value', 'A service with dependencies', 'A base class for animals'], why: 'Structs are copied on assignment, so they suit small immutable values.' },
-      { q: 'Hansı <code>struct</code> üçün ən uyğundur?', options: ['Sətirlər siyahısı olan Order', 'Kiçik, dəyişməz Money dəyəri', 'Dependency-ləri olan service', 'Heyvanlar üçün baza class-ı'], why: 'Struct-lar təyin zamanı kopyalanır, ona görə kiçik dəyişməz dəyərlərə uyğundur.' }),
+      { q: 'Hansı <code>struct</code> üçün ən uyğundur?', options: ['Sətirlər siyahısı olan Order', 'Kiçik, immutable Money dəyəri', 'Dependency-ləri olan service', 'Heyvanlar üçün base class-ı'], why: 'Struct-lar təyin zamanı kopyalanır, ona görə kiçik immutable dəyərlərə uyğundur.' }),
     Q(2,
       { q: 'A <code>static</code> field in a class is...', options: ['Copied into each object', 'Read-only', 'Shared by the whole type, one copy for everyone', 'Stored on the stack'], why: 'Static members belong to the type itself, not to any instance.' },
       { q: 'Class-dakı <code>static</code> field...', options: ['Hər object-ə kopyalanır', 'Yalnız oxunandır', 'Bütün tip üçün ortaqdır, hamı üçün bir surət', 'Stack-də saxlanılır'], why: 'Static member-lər hər hansı nümunəyə deyil, tipin özünə aiddir.' }),
     Q(0,
       { q: 'How does the compiler treat <code>"hi".Shout()</code> where <code>Shout</code> is an extension method?', options: ['As <code>StringExtensions.Shout("hi")</code>', 'It adds a method to string at runtime', 'It uses reflection', 'It creates a subclass of string'], why: 'Extension methods are ordinary static calls with nicer syntax.' },
-      { q: '<code>Shout</code> extension method-udursa, compiler <code>"hi".Shout()</code> çağırışını necə emal edir?', options: ['<code>StringExtensions.Shout("hi")</code> kimi', 'İcra zamanı string-ə method əlavə edir', 'Reflection-dan istifadə edir', 'string-in alt class-ını yaradır'], why: 'Extension method-ları daha gözəl sintaksisli adi static çağırışlardır.' })
+      { q: '<code>Shout</code> extension method-udursa, compiler <code>"hi".Shout()</code> çağırışını necə emal edir?', options: ['<code>StringExtensions.Shout("hi")</code> kimi', 'İcra zamanı string-ə method əlavə edir', 'Reflection-dan istifadə edir', 'string-in subclass-ını yaradır'], why: 'Extension method-ları daha gözəl sintaksisli adi static çağırışlardır.' })
   ],
 
   data: [
@@ -73,7 +73,7 @@ export const quizzes: Record<string, Question[]> = {
       { q: '<code>(string s) =&gt; s.Length</code> üçün hansı delegate tipi uyğundur?', options: ['<code>Func&lt;string, int&gt;</code>', '<code>Action&lt;string&gt;</code>', '<code>Func&lt;int, string&gt;</code>', '<code>Predicate&lt;string&gt;</code>'], why: 'Func əvvəlcə parameter tiplərini, sonda qaytarılan tipi yazır.' }),
     Q(1,
       { q: 'Why should a subscriber unsubscribe (<code>-=</code>) from a long-lived publisher\'s event?', options: ['Events are slow', 'Otherwise the publisher keeps the subscriber alive: a memory leak', 'It is required by the compiler', 'To raise the event'], why: 'The event holds a delegate referencing the subscriber.' },
-      { q: 'Niyə abunəçi uzunömürlü nəşriyyatçının event-indən çıxmalıdır (<code>-=</code>)?', options: ['Event-lər yavaşdır', 'Əks halda nəşriyyatçı abunəçini yaşadır: memory leak', 'Compiler tələb edir', 'Event-i işə salmaq üçün'], why: 'Event abunəçiyə reference edən delegate-i saxlayır.' }),
+      { q: 'Niyə subscriber uzunömürlü nəşriyyatçının event-indən çıxmalıdır (<code>-=</code>)?', options: ['Event-lər yavaşdır', 'Əks halda nəşriyyatçı subscriber-i yaşadır: memory leak', 'Compiler tələb edir', 'Event-i işə salmaq üçün'], why: 'Event subscriber-ə reference edən delegate-i saxlayır.' }),
     Q(2,
       { q: 'What does <code>n switch { &lt; 0 =&gt; "neg", 0 =&gt; "zero", _ =&gt; "pos" }</code> return for <code>n = 0</code>?', options: ['"neg"', '"pos"', '"zero"', 'It throws'], why: 'Arms are tried in order; <code>&lt; 0</code> fails, the constant 0 matches.' },
       { q: '<code>n = 0</code> üçün <code>n switch { &lt; 0 =&gt; "neg", 0 =&gt; "zero", _ =&gt; "pos" }</code> nə qaytarır?', options: ['"neg"', '"pos"', '"zero"', 'Exception atır'], why: 'Qollar ardıcıllıqla yoxlanılır; <code>&lt; 0</code> uyğun gəlmir, 0 sabiti uyğun gəlir.' }),
@@ -175,7 +175,7 @@ export const quizzes: Record<string, Question[]> = {
       { q: 'Hansı kod boxing edir?', options: ['<code>int x = 5; long y = x;</code>', '<code>var list = new List&lt;int&gt; { 5 };</code>', '<code>object o = 5;</code>', '<code>int[] a = { 5 };</code>'], why: 'Value type-i <code>object</code>-ə təyin etmək heap-də qutu allocate edir.' }),
     Q(1,
       { q: 'What does <code>text.AsSpan(0, 5)</code> allocate?', options: ['A new 5-char string', 'Nothing: it is a view over the existing text', 'A char array', 'A list'], why: 'A span is a pointer and a length over existing memory.' },
-      { q: '<code>text.AsSpan(0, 5)</code> nə allocate edir?', options: ['5 simvollu yeni string', 'Heç nə: mövcud mətn üzərində pəncərədir', 'Char array-i', 'Siyahı'], why: 'Span mövcud yaddaş üzərində göstərici və uzunluqdur.' }),
+      { q: '<code>text.AsSpan(0, 5)</code> nə allocate edir?', options: ['5 simvollu yeni string', 'Heç nə: mövcud mətn üzərində pəncərədir', 'Char array-i', 'Siyahı'], why: 'Span mövcud yaddaş üzərində pointer və uzunluqdur.' }),
     Q(3,
       { q: 'Why can\'t <code>Span&lt;T&gt;</code> be used across an <code>await</code>?', options: ['It is too slow', 'It is a class', 'await doesn\'t support structs', 'It is a ref struct that must stay on the stack'], why: 'Use <code>Memory&lt;T&gt;</code> when the data must survive an await.' },
       { q: 'Niyə <code>Span&lt;T&gt;</code>-ni <code>await</code> boyunca istifadə etmək olmaz?', options: ['Çox yavaşdır', 'Class-dır', 'await struct-ları dəstəkləmir', 'Stack-də qalmalı olan ref struct-dır'], why: 'Məlumat await-dən sonra da lazımdırsa, <code>Memory&lt;T&gt;</code> istifadə edin.' }),
@@ -208,10 +208,10 @@ export const quizzes: Record<string, Question[]> = {
       { q: 'Method-un lokal variable-ı nə vaxt məhv olur?', options: ['Method qayıdıb çərçivəsi stack-dən çıxanda', 'Növbəti garbage collection-da', 'Proqram bitəndə', 'Heç vaxt'], why: 'Lokal variable-lar method-un stack frame-də yaşayır.' }),
     Q(1,
       { q: '<code>string s = "a"; s.ToUpper(); Console.Write(s);</code> prints...', options: ['A', 'a', 'Nothing', 'It throws'], why: 'Strings are immutable; ToUpper returns a new string that was thrown away.' },
-      { q: '<code>string s = "a"; s.ToUpper(); Console.Write(s);</code> nə çap edir?', options: ['A', 'a', 'Heç nə', 'Exception atır'], why: 'String-lər dəyişməzdir; ToUpper yeni string qaytarır, o da atıldı.' }),
+      { q: '<code>string s = "a"; s.ToUpper(); Console.Write(s);</code> nə çap edir?', options: ['A', 'a', 'Heç nə', 'Exception atır'], why: 'String-lər immutable-dır; ToUpper yeni string qaytarır, o da atıldı.' }),
     Q(3,
       { q: 'Which keyword lets a derived class replace a base method polymorphically?', options: ['<code>new</code>', '<code>static</code>', '<code>sealed</code>', '<code>override</code>'], why: 'The base method must be virtual or abstract, and the derived one says override.' },
-      { q: 'Hansı keyword törəmə class-a baza method-unu polimorf şəkildə əvəzləməyə imkan verir?', options: ['<code>new</code>', '<code>static</code>', '<code>sealed</code>', '<code>override</code>'], why: 'Baza method virtual və ya abstract olmalı, törəmə method isə override yazmalıdır.' }),
+      { q: 'Hansı keyword derived class-a base method-unu polimorf şəkildə əvəzləməyə imkan verir?', options: ['<code>new</code>', '<code>static</code>', '<code>sealed</code>', '<code>override</code>'], why: 'Base method virtual və ya abstract olmalı, derived method isə override yazmalıdır.' }),
     Q(1,
       { q: 'Your class takes an <code>IEmailSender</code> instead of <code>SmtpEmailSender</code>. The main benefit?', options: ['It runs faster', 'You can swap the implementation, e.g. a fake in tests', 'It uses less memory', 'It is required by C#'], why: 'Depending on an abstraction decouples the class from one concrete choice.' },
       { q: 'Class-ınız <code>SmtpEmailSender</code> əvəzinə <code>IEmailSender</code> qəbul edir. Əsas fayda?', options: ['Daha sürətli işləyir', 'Reallaşdırmanı dəyişə bilərsiniz, məsələn testdə fake ilə', 'Az yaddaş istifadə edir', 'C# tələb edir'], why: 'Abstraksiyadan asılı olmaq class-ı konkret seçimdən allocate edir.' }),
@@ -220,7 +220,7 @@ export const quizzes: Record<string, Question[]> = {
       { q: 'Property-ləri bərabər olan iki record <code>==</code> ilə müqayisə olunur. Nəticə?', options: ['True', 'False', 'Compilation xətası', 'Ardıcıllıqdan asılıdır'], why: 'Record-larda dəyərə əsaslanan bərabərlik var.' }),
     Q(2,
       { q: 'Why is <code>List&lt;int&gt;</code> better than <code>List&lt;object&gt;</code> for numbers?', options: ['It is sorted', 'It allows null', 'Type safety and no boxing', 'It is immutable'], why: 'Generics keep the real type, so ints are stored directly.' },
-      { q: 'Rəqəmlər üçün <code>List&lt;int&gt;</code> niyə <code>List&lt;object&gt;</code>-dən yaxşıdır?', options: ['Sıralanmışdır', 'null-a icazə verir', 'Tip təhlükəsizliyi və boxing yoxdur', 'Dəyişməzdir'], why: 'Generic-lər real tipi saxlayır, ona görə int-lər birbaşa saxlanılır.' }),
+      { q: 'Rəqəmlər üçün <code>List&lt;int&gt;</code> niyə <code>List&lt;object&gt;</code>-dən yaxşıdır?', options: ['Sıralanmışdır', 'null-a icazə verir', 'Tip təhlükəsizliyi və boxing yoxdur', 'Immutable-dır'], why: 'Generic-lər real tipi saxlayır, ona görə int-lər birbaşa saxlanılır.' }),
     Q(1,
       { q: 'A lambda captures a local variable that later changes. The lambda sees...', options: ['The old value', 'The current value: it captured the variable', 'null', 'A compile error'], why: 'Closures capture variables, not snapshots of values.' },
       { q: 'Lambda sonradan variable lokal variable-ı tutur. Lambda nəyi görür?', options: ['Köhnə dəyəri', 'Cari dəyəri: variable-ın özünü tutub', 'null', 'Compilation xətası'], why: 'Closure-lar dəyərlərin surətini yox, variable-ların özünü tutur.' }),

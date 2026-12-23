@@ -53,7 +53,7 @@ const quiz = [
   { q: '<code>public string Name { get; private set; }</code> nə deməkdir?', options: ['Hər kəs Name-i oxuya və yaza bilər', 'Hər kəs Name-i oxuya bilər, yalnız class onu dəyişə bilər', 'Yalnız class Name-i oxuya bilər', 'Name heç vaxt dəyişə bilməz'], answer: 1, why: '<code>get</code> public-dir, <code>set</code> isə class üçün private-dir.' },
   { q: '<code>init</code> ilə <code>set</code> arasında fərq nədir?', options: ['Fərq yoxdur', '<code>init</code> yalnız object yaradılarkən istifadə oluna bilər', '<code>init</code> daha sürətlidir', '<code>init</code> static property-lər üçündür'], answer: 1, why: '<code>init</code> təyini constructor-da və ya object inisializatorunda icazə verir, sonra isə heç vaxt.' },
   { q: 'Niyə public field əvəzinə property açmalı?', options: ['Property-lər az yaddaş istifadə edir', 'Sonradan çağıranları sındırmadan yoxlama və ya məntiq əlavə edə bilərsiniz', 'Field-lər string ola bilməz', 'Compiler property tələb edir'], answer: 1, why: 'Property field-ə bənzəyən sintaksisin arxasındakı bir cüt method-dur, ona görə nəzarət class-da qalır və reallaşdırmanı istədiyiniz kimi dəyişə bilərsiniz.' },
-  { q: 'Class <code>public List&lt;Item&gt; Items { get; }</code> açır. Siyahı qorunurmu?', options: ['Bəli, setter yoxdur', 'Xeyr: çağıranlar yenə də <code>Items.Add</code> və ya <code>Items.Clear()</code> çağıra bilər', 'Bəli, siyahılar dəyişməzdir', 'Yalnız Release build-ində'], answer: 1, why: 'Setter olmaması yalnız siyahının əvəzlənməsini dayandırır. Siyahı object-inin özü dəyişkən qalır. Bunun əvəzinə <code>IReadOnlyList&lt;Item&gt;</code> açın.' }
+  { q: 'Class <code>public List&lt;Item&gt; Items { get; }</code> açır. Siyahı qorunurmu?', options: ['Bəli, setter yoxdur', 'Xeyr: çağıranlar yenə də <code>Items.Add</code> və ya <code>Items.Clear()</code> çağıra bilər', 'Bəli, siyahılar immutable-dır', 'Yalnız Release build-ində'], answer: 1, why: 'Setter olmaması yalnız siyahının əvəzlənməsini dayandırır. Siyahı object-inin özü dəyişkən qalır. Bunun əvəzinə <code>IReadOnlyList&lt;Item&gt;</code> açın.' }
 ]
 </script>
 
@@ -69,8 +69,8 @@ const quiz = [
 | `private` | yalnız eyni class-dakı kod (member-lər üçün standart) |
 | `protected` | class və ondan törəyən class-lar |
 | `internal` | eyni layihədəki (assembly) istənilən kod. Class-lar üçün standartdır |
-| `protected internal` | eyni layihə **və ya** törəmə class-lar |
-| `private protected` | **eyni layihədəki** törəmə class-lar |
+| `protected internal` | eyni layihə **və ya** derived class-lar |
+| `private protected` | **eyni layihədəki** derived class-lar |
 
 Əsas qayda: `private` ilə başlayın və yalnız çağıranlara həqiqətən lazım olanı açın.
 

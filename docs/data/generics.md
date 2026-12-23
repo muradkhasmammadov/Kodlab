@@ -35,9 +35,9 @@ const steps = [
 ]
 
 const quiz = [
-  { q: '<code>where T : class</code> nə deməkdir?', options: ['T adlı class olmalıdır', 'T reference type olmalıdır', 'T-nin constructor-u olmalıdır', 'T sealed olmalıdır'], answer: 1, why: '<code>class</code> məhdudiyyəti T-ni reference type-ləri ilə məhdudlaşdırır. <code>struct</code> isə null ola bilməyən value type-ləri ilə.' },
+  { q: '<code>where T : class</code> nə deməkdir?', options: ['T adlı class olmalıdır', 'T reference type olmalıdır', 'T-nin constructor-u olmalıdır', 'T sealed olmalıdır'], answer: 1, why: '<code>class</code> constraint-i T-ni reference type-ləri ilə məhdudlaşdırır. <code>struct</code> isə null ola bilməyən value type-ləri ilə.' },
   { q: 'Ədədlər üçün <code>List&lt;int&gt;</code> köhnə <code>ArrayList</code>-dən niyə sürətlidir?', options: ['Daha az kod istifadə edir', 'int-ləri hər birini object-ə box etmədən birbaşa saxlayır', 'Sıralanıb', 'GPU istifadə edir'], answer: 1, why: 'ArrayList <code>object</code> saxlayırdı, ona görə hər int heap-ə box olunurdu. List&lt;int&gt; adi int array-i saxlayır.' },
-  { q: 'Hansı məhdudiyyət <code>new T()</code> yazmağa imkan verir?', options: ['<code>where T : class</code>', '<code>where T : new()</code>', '<code>where T : struct</code>', 'Heç biri lazım deyil'], answer: 1, why: '<code>new()</code> public parameter-siz constructor tələb edir, ona görə compiler <code>new T()</code>-nin keçərli olduğunu bilir.' },
+  { q: 'Hansı constraint <code>new T()</code> yazmağa imkan verir?', options: ['<code>where T : class</code>', '<code>where T : new()</code>', '<code>where T : struct</code>', 'Heç biri lazım deyil'], answer: 1, why: '<code>new()</code> public parameter-siz constructor tələb edir, ona görə compiler <code>new T()</code>-nin keçərli olduğunu bilir.' },
   { q: '<code>IEnumerable&lt;Animal&gt;</code> gözlənilən yerə <code>List&lt;Dog&gt;</code> ötürmək olarmı?', options: ['Bəli, çünki IEnumerable&lt;out T&gt; kovariantdır', 'Xeyr, heç vaxt', 'Yalnız çevirmə ilə', 'Yalnız Dog struct-dırsa'], answer: 0, why: 'IEnumerable yalnız element verir, ona görə itlər ardıcıllığı təhlükəsiz şəkildə heyvanlar ardıcıllığıdır. <code>List&lt;Animal&gt;</code> isə qəbul etməzdi, çünki ona Cat əlavə etmək olardı.' }
 ]
 </script>
@@ -75,9 +75,9 @@ Bir neçə tip parameter-i ola bilər: `Dictionary<TKey, TValue>`, `Func<T, TRes
 | `IEnumerable<T>` | "üzərində dövrə vura biləcəyim bir şey" |
 | `IReadOnlyList<T>` | çağıranların oxuya bildiyi, amma dəyişə bilmədiyi siyahı |
 
-### Məhdudiyyətlər
+### Constraint-lər
 
-Məhdudiyyətsiz `T` ilə yalnız **hər** tip üçün işləyən şeyləri edə bilərsiniz (ötürmək, `ToString` çağırmaq). Məhdudiyyətlər daha çox imkan açır:
+Constraint-siz `T` ilə yalnız **hər** tip üçün işləyən şeyləri edə bilərsiniz (ötürmək, `ToString` çağırmaq). Constraint-lər daha çox imkan açır:
 
 ```csharp
 where T : class            // reference type
@@ -102,7 +102,7 @@ static T Sum<T>(IEnumerable<T> xs) where T : INumber<T>
 
 ### .NET generic-ləri necə işlədir
 
-Generic tiplər compile olunmuş IL-də də generic qalır. İcra zamanı JIT bütün reference type-ləri üçün machine code-un **bir ortaq surətini** (onların hamısı sadəcə göstəricidir), hər value type üçün isə **ayrıca, xüsusi surət** yaradır (`List<int>`, `List<double>`). Elə buna görə struct-larla generic-lər əl ilə yazılmış kod qədər sürətlidir.
+Generic tiplər compile olunmuş IL-də də generic qalır. İcra zamanı JIT bütün reference type-ləri üçün machine code-un **bir ortaq surətini** (onların hamısı sadəcə pointer-dir), hər value type üçün isə **ayrıca, xüsusi surət** yaradır (`List<int>`, `List<double>`). Elə buna görə struct-larla generic-lər əl ilə yazılmış kod qədər sürətlidir.
 
 ### Variantlıq: `in` və `out`
 
@@ -125,7 +125,7 @@ Naməlum tipin "heç nə"si lazım olanda `default` istifadə edin: reference ty
 - **Generic-lər əvəzinə `object` və ya `ArrayList` istifadə etmək.** Tip təhlükəsizliyini itirirsiniz və hər dəyəri box edirsiniz.
 - **Həddən artıq generic kod.** Yalnız bir tip dəsti ilə istifadə olunan `Processor<TInput, TOutput, TContext, TOptions>` heç bir qazanc olmadan oxunmağı çətinləşdirir.
 - **`List<Dog>`-un `List<Animal>` olacağını gözləmək.** Siyahılar variant deyil. `IEnumerable<Animal>` və ya `IReadOnlyList<Animal>` istifadə edin.
-- **Məhdudiyyəti unudub**, sonra `T` üzərində method çağırmağa və ya onu `<` ilə müqayisə etməyə çalışmaq. Düzgün interface məhdudiyyətini əlavə edin.
+- **Constraint-i unudub**, sonra `T` üzərində method çağırmağa və ya onu `<` ilə müqayisə etməyə çalışmaq. Düzgün interface constraint-ini əlavə edin.
 - **Generic class-larda static field-lər.** Hər qapalı tip (`Cache<int>`, `Cache<string>`) static field-in **öz** surətini alır.
 
 <Quiz :questions="quiz" />

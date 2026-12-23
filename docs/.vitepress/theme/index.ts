@@ -13,7 +13,16 @@ import './custom.css'
 export default {
   extends: DefaultTheme,
   Layout,
-  enhanceApp({ app }) {
+  enhanceApp({ app, router }) {
+    // Replay a short fade-in on every page change, so navigation feels like an app.
+    if (typeof window !== 'undefined') {
+      router.onAfterRouteChange = () => {
+        const el = document.documentElement
+        el.classList.remove('k-page-enter')
+        void el.offsetWidth
+        el.classList.add('k-page-enter')
+      }
+    }
     // Registered globally so every lesson (Markdown file) can use them directly.
     app.component('HomePage', HomePage)
     app.component('CurriculumList', CurriculumList)

@@ -31,7 +31,7 @@ const stages = [
   },
   {
     title: '.dll daxilində IL',
-    text: 'Nəticə <code>.dll</code> faylında (<b>assembly</b>) saxlanılan <b>IL (Intermediate Language)</b> olur. IL xəyali prosessor üçün assembler dilinə bənzəyir. .dll faylında həmçinin <b>metadata</b> da var: hər tipin və method-un təsviri.',
+    text: 'Nəticə <code>.dll</code> faylında (<b>assembly</b>) saxlanılan <b>IL (Intermediate Language)</b> olur. IL xəyali prosessor üçün assembly dilinə bənzəyir. .dll faylında həmçinin <b>metadata</b> da var: hər tipin və method-un təsviri.',
     sample: 'ldarg.1   // a-nı hesablama stack-inə qoy\nldarg.2   // b-ni qoy\nadd       // ikisini götür, a + b qoy\nret       // yuxarıdakı dəyəri qaytar'
   },
   {

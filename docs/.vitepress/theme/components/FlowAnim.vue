@@ -7,6 +7,7 @@
  */
 import { ref, computed, watch, nextTick, onBeforeUnmount } from 'vue'
 import { t, useLang } from '../i18n'
+import { useSwipe } from '../swipe'
 const { lang } = useLang()
 const u = computed(() => t[lang.value].ui)
 
@@ -30,6 +31,7 @@ const play = () => {
   }, props.speed)
 }
 const pick = (n) => { stop(); active.value = n }
+const swipe = useSwipe(() => pick(Math.min(props.stages.length - 1, active.value + 1)), () => pick(Math.max(0, active.value - 1)))
 onBeforeUnmount(stop)
 
 // Keep the active stage visible when the row is wider than the page.
@@ -42,7 +44,7 @@ watch(active, async () => {
 </script>
 
 <template>
-  <div class="flow">
+  <div class="flow" @touchstart.passive="swipe.onTouchstart" @touchend.passive="swipe.onTouchend">
     <div v-if="title" class="f-title">{{ title }}</div>
     <div class="track" ref="track">
       <template v-for="(s, n) in stages" :key="n">
@@ -80,7 +82,9 @@ watch(active, async () => {
   background-size: 34px 34px; box-shadow: 0 30px 60px -36px rgba(23, 21, 31, .6); }
 .f-title { font-family: var(--k-mono); font-size: 13px; letter-spacing: .2em; text-transform: uppercase; color: #d9d6e4; margin-bottom: 18px; display: flex; align-items: center; gap: 12px; }
 .f-title::before { content: ''; width: 10px; height: 10px; border-radius: 50%; background: var(--k-lime-dot); box-shadow: 0 0 0 4px rgba(155,219,77,.18); }
-.track { position: relative; display: flex; align-items: center; overflow-x: auto; padding: 6px 2px 14px; }
+.track { position: relative; display: flex; align-items: center; overflow-x: auto; padding: 6px 2px 14px; scroll-snap-type: x proximity; overscroll-behavior-x: contain; scrollbar-width: none; }
+.track::-webkit-scrollbar { display: none; }
+.stage { scroll-snap-align: center; }
 .stage { flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; gap: 6px; width: 96px; padding: 12px 6px; border-radius: 16px; border: 1px solid rgba(255,255,255,.1); background: rgba(255,255,255,.03); color: #d9d6e4; cursor: pointer; transition: all .3s; }
 .stage .icon { font-family: var(--k-mono); font-size: 13px; color: var(--k-lime); transition: transform .3s; }
 .stage .name { font-family: var(--k-sans); font-size: 12px; font-weight: 600; text-align: center; line-height: 1.25; }
@@ -99,7 +103,14 @@ watch(active, async () => {
 .d-sample { margin: 12px 0 0; background: rgba(215,242,125,.06); border: 1px solid rgba(215,242,125,.12); color: #e9e7f2; padding: 10px 14px; border-radius: 12px; font-family: var(--k-mono); font-size: 12.5px; overflow-x: auto; }
 .ctl { display: flex; gap: 8px; align-items: center; margin-top: 16px; flex-wrap: wrap; }
 .ctl button { font-family: var(--k-sans); font-size: 14.5px; font-weight: 600; border-radius: 999px; padding: 9px 18px; cursor: pointer; border: 1px solid rgba(255,255,255,.16); background: transparent; color: #e9e7f2; }
-.ctl button:hover:not(:disabled) { border-color: rgba(255,255,255,.4); }
+@media (hover: hover) { .ctl button:hover:not(:disabled) { border-color: rgba(255,255,255,.4); } }
+.ctl button { min-height: 40px; transition: border-color .2s, background .2s, transform .12s; }
+.ctl button:active:not(:disabled) { transform: scale(.94); }
+@media (max-width: 767px) {
+  .flow { padding: 18px 16px; border-radius: 24px; margin: 22px -8px; }
+  .ctl button { min-height: 44px; min-width: 44px; padding: 0 16px; }
+}
+
 .ctl button:disabled { opacity: .35; cursor: default; }
 .ctl button.primary { background: var(--k-lime); color: var(--k-ink); border-color: var(--k-lime); min-width: 84px; }
 .count { font-family: var(--k-mono); font-size: 12px; color: #8e8a9e; margin-left: auto; }

@@ -10,7 +10,15 @@ export default defineConfig({
   cleanUrls: true,
   appearance: false,
   head: [
-    ['link', { rel: 'icon', href: '/Kodlab/logo.svg' }],
+    ['link', { rel: 'icon', href: '/Kodlab/logo.svg', type: 'image/svg+xml' }],
+    ['link', { rel: 'apple-touch-icon', href: '/Kodlab/apple-touch-icon.png' }],
+    ['link', { rel: 'manifest', href: '/Kodlab/manifest.webmanifest' }],
+    ['meta', { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' }],
+    ['meta', { name: 'theme-color', content: '#f3f2ee' }],
+    ['meta', { name: 'apple-mobile-web-app-capable', content: 'yes' }],
+    ['meta', { name: 'mobile-web-app-capable', content: 'yes' }],
+    ['meta', { name: 'apple-mobile-web-app-title', content: 'Kodlab' }],
+    ['meta', { name: 'apple-mobile-web-app-status-bar-style', content: 'default' }],
     ['link', { rel: 'preconnect', href: 'https://fonts.googleapis.com' }],
     ['link', { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' }],
     ['link', { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap' }]

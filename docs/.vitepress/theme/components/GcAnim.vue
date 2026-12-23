@@ -5,6 +5,7 @@
  */
 import { ref, computed, onBeforeUnmount } from 'vue'
 import { t as i18n, useLang } from '../i18n'
+import { useSwipe } from '../swipe'
 const { lang } = useLang()
 const u = computed(() => i18n[lang.value].ui)
 
@@ -13,7 +14,7 @@ const o = (id, live = true) => ({ id, live })
 
 const steps = [
   { text: { en: 'The program starts. The <b>managed heap</b> is empty. New objects are always born in <b>Generation 0</b>.', az: 'Proqram başlayır. <b>İdarə olunan heap</b> boşdur. Yeni object-lər həmişə <b>Generation 0</b>-da yaranır.' }, g0: [], g1: [], g2: [] },
-  { text: { en: 'The program creates objects with <code>new</code>. Each one is placed in <b>Gen 0</b>. Allocation is extremely fast: the runtime just moves a pointer forward.', az: 'Proqram <code>new</code> ilə object-lər yaradır. Hər biri <b>Gen 0</b>-a yerləşdirilir. Allocation çox sürətlidir: runtime sadəcə göstəricini irəli çəkir.' }, g0: [o('A'), o('B'), o('C'), o('D'), o('E')], g1: [], g2: [] },
+  { text: { en: 'The program creates objects with <code>new</code>. Each one is placed in <b>Gen 0</b>. Allocation is extremely fast: the runtime just moves a pointer forward.', az: 'Proqram <code>new</code> ilə object-lər yaradır. Hər biri <b>Gen 0</b>-a yerləşdirilir. Allocation çox sürətlidir: runtime sadəcə pointer-i irəli çəkir.' }, g0: [o('A'), o('B'), o('C'), o('D'), o('E')], g1: [], g2: [] },
   { text: { en: 'Time passes. Some objects are no longer used: no variable points to them any more (<b>B</b>, <b>D</b>). They turn red: they are <b>garbage</b>. Nothing is freed yet.', az: 'Vaxt keçir. Bəzi object-lər artıq istifadə olunmur: heç bir variable onlara işarə etmir (<b>B</b>, <b>D</b>). Onlar qırmızı olur: bu, <b>garbage-dir</b>. Hələ heç nə azad edilməyib.' }, g0: [o('A'), o('B', false), o('C'), o('D', false), o('E')], g1: [], g2: [] },
   { text: { en: '<b>Gen 0 is full → a Gen 0 collection starts.</b> The GC starts from the <b>roots</b> (local variables, static fields…) and <i>marks</i> every object it can reach.', az: '<b>Gen 0 doldu → Gen 0 collection-ı başlayır.</b> GC <b>köklərdən</b> (lokal variable-lar, static field-lər…) başlayır və çata bildiyi hər object-i <i>işarələyir</i>.' }, g0: [o('A'), o('B', false), o('C'), o('D', false), o('E')], g1: [], g2: [], gc: 0, mark: true },
   { text: { en: '<b>Sweep &amp; compact:</b> the garbage is removed and the <b>survivors are promoted to Gen 1</b>. Gen 0 is empty again, ready for new objects.', az: '<b>Təmizləmə və sıxlaşdırma:</b> garbage silinir, <b>sağ qalanlar Gen 1-ə keçirilir</b>. Gen 0 yenidən boşdur və yeni object-lərə hazırdır.' }, g0: [], g1: [o('A'), o('C'), o('E')], g2: [] },
@@ -28,6 +29,7 @@ const s = computed(() => steps[i.value])
 const playing = ref(false)
 let t = null
 const stop = () => { playing.value = false; clearInterval(t) }
+const swipe = useSwipe(() => { stop(); if (i.value < steps.length - 1) i.value++ }, () => { stop(); if (i.value > 0) i.value-- })
 const play = () => {
   if (i.value >= steps.length - 1) i.value = 0
   playing.value = true
@@ -42,7 +44,7 @@ const gens = computed(() => [
 </script>
 
 <template>
-  <div class="gc">
+  <div class="gc" @touchstart.passive="swipe.onTouchstart" @touchend.passive="swipe.onTouchend">
     <div class="gens">
       <div v-for="g in gens" :key="g.name" class="gen" :class="{ collecting: s.gc !== undefined && g.n <= s.gc }">
         <div class="g-name">{{ g.name }}</div>
@@ -98,7 +100,14 @@ const gens = computed(() => [
 .text :deep(code) { background: rgba(255,255,255,.08); color: #fff; padding: 1px 6px; border-radius: 6px; font-size: .88em; }
 .ctl { display: flex; gap: 8px; align-items: center; margin-top: 16px; flex-wrap: wrap; }
 .ctl button { font-family: var(--k-sans); font-size: 14.5px; font-weight: 600; border-radius: 999px; padding: 9px 18px; cursor: pointer; border: 1px solid rgba(255,255,255,.16); background: transparent; color: #e9e7f2; }
-.ctl button:hover:not(:disabled) { border-color: rgba(255,255,255,.4); }
+@media (hover: hover) { .ctl button:hover:not(:disabled) { border-color: rgba(255,255,255,.4); } }
+.ctl button { min-height: 40px; transition: border-color .2s, background .2s, transform .12s; }
+.ctl button:active:not(:disabled) { transform: scale(.94); }
+@media (max-width: 767px) {
+  .gc { padding: 18px 16px; border-radius: 24px; margin: 22px -8px; }
+  .ctl button { min-height: 44px; min-width: 44px; padding: 0 16px; }
+}
+
 .ctl button:disabled { opacity: .35; cursor: default; }
 .ctl button.primary { background: var(--k-lime); color: var(--k-ink); border-color: var(--k-lime); min-width: 84px; }
 .count { font-family: var(--k-mono); font-size: 12px; color: #8e8a9e; margin-left: auto; }

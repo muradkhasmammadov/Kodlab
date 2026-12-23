@@ -35,13 +35,13 @@ const P = [{ id: '#2', type: 'string[]', fields: [{ name: '[0]', ref: '#3' }, { 
 const steps = [
   { line: 1, text: 'Heap-də bir string.', stack: [{ frame: 'Main', vars: [{ name: 'line', ref: '#1' }] }], heap: [L], output: [] },
   { line: 4, badge: '4 allocation', text: '<code>Split</code> hər parçanı <b>yeni string-ə</b> kopyalayır, üstəlik onları saxlamaq üçün yeni array yaradır. Bir dəfə problem deyil, amma saniyədə milyon dəfə bahadır.', stack: [{ frame: 'Main', vars: [{ name: 'line', ref: '#1' }, { name: 'parts', ref: '#2' }] }], heap: [L, ...P], output: [] },
-  { line: 7, badge: '0 allocation', text: '<code>ReadOnlySpan&lt;char&gt;</code> stack-də saxlanılan sadəcə <b>göstərici + uzunluqdur</b>. O, mövcud sətrin <b>içinə</b> işarə edir.', stack: [{ frame: 'Main', vars: [{ name: 'line', ref: '#1' }, { name: 'parts', ref: '#2' }, { name: 's', type: 'Span', value: '#1 [0..17]' }] }], heap: [L, ...P], output: [] },
+  { line: 7, badge: '0 allocation', text: '<code>ReadOnlySpan&lt;char&gt;</code> stack-də saxlanılan sadəcə <b>pointer + uzunluqdur</b>. O, mövcud sətrin <b>içinə</b> işarə edir.', stack: [{ frame: 'Main', vars: [{ name: 'line', ref: '#1' }, { name: 'parts', ref: '#2' }, { name: 's', type: 'Span', value: '#1 [0..17]' }] }], heap: [L, ...P], output: [] },
   { line: 9, badge: '0 allocation', text: 'Dilimləmə <b>eyni simvollar</b> üzərində daha bir kiçik pəncərə, <code>[0..10]</code>, yaradır. Heç nə kopyalanmır.', stack: [{ frame: 'Main', vars: [{ name: 'line', ref: '#1' }, { name: 'parts', ref: '#2' }, { name: 's', type: 'Span', value: '#1 [0..17]' }, { name: 'date', type: 'Span', value: '#1 [0..10]' }] }], heap: [L, ...P], output: [] },
   { line: 10, badge: '0 allocation', text: '<code>int.Parse</code> span-ı birbaşa qəbul edir, ona görə ədəd birbaşa orijinal mətndən oxunur. Heap-ə heç nə əlavə olunmadı.', stack: [{ frame: 'Main', vars: [{ name: 'line', ref: '#1' }, { name: 'parts', ref: '#2' }, { name: 'date', type: 'Span', value: '#1 [0..10]' }, { name: 'age', type: 'int', value: '42' }] }], heap: [L, ...P], output: [] }
 ]
 
 const quiz = [
-  { q: '<code>array.AsSpan(2, 3)</code> nə allocate edir?', options: ['Yeni 3 elementli array', 'Heç nə: bu, mövcud array üzərində görünüşdür', 'Stack-də surət', 'String'], answer: 1, why: 'Span göstərici və uzunluqdur. Dilimləmə heç vaxt məlumatı kopyalamır.' },
+  { q: '<code>array.AsSpan(2, 3)</code> nə allocate edir?', options: ['Yeni 3 elementli array', 'Heç nə: bu, mövcud array üzərində görünüşdür', 'Stack-də surət', 'String'], answer: 1, why: 'Span pointer və uzunluqdur. Dilimləmə heç vaxt məlumatı kopyalamır.' },
   { q: '<code>Span&lt;T&gt;</code> niyə class-ın field-i ola bilməz?', options: ['Çox böyükdür', 'O, stack-də qalmalı olan ref struct-dır, ona görə işarə etdiyi yaddaşdan çox yaşaya bilməz', 'Class-lar struct saxlaya bilməz', 'Compiler səhvidir'], answer: 1, why: 'Span stack yaddaşına işarə edə bilər. Onu heap-də saxlamaq azad olunmuş yaddaşa işarə etməsinə səbəb ola bilər. Saxlamaq üçün <code>Memory&lt;T&gt;</code> istifadə edin.' },
   { q: '<code>await</code> boyunca və ya class field-ində hansı tipdən istifadə edirsiniz?', options: ['<code>Span&lt;T&gt;</code>', '<code>Memory&lt;T&gt;</code>', '<code>stackalloc</code>', '<code>ref T</code>'], answer: 1, why: 'Memory&lt;T&gt; heap-də yaşaya bilən adi struct-dır. Onun üzərində sinxron işləmək lazım olanda <code>.Span</code> çağırın.' },
   { q: '<code>var span = arr.AsSpan();</code> üzərində <code>span[0] = 9</code> nəyi dəyişir?', options: ['Yalnız span-ı', 'Orijinal array-i', 'Heç nəyi', 'Surəti'], answer: 1, why: 'Span array-in yaddaşına açılan pəncərədir, ona görə yazılar array-ə gedir.' }
@@ -107,7 +107,7 @@ finally
 
 ### Qazanc harada realdır
 
-Span-lar **qaynar yollarda** parlayır: təhlilçilər, serializer-lər, şəbəkə protokolları, log, milyonlarla dəfə işləyən hər şey. ASP.NET Core, `System.Text.Json` və Kestrel onlardan elə orada geniş istifadə edir. Hər request-də bir dəfə işləyən adi biznes kodu üçün daha aydın versiya (`Split`, `Substring`) adətən kifayətdir. **Əvvəlcə ölçün** (bax: [Benchmark](/performance/benchmarking)).
+Span-lar **qaynar yollarda** parlayır: parser-lər, serializer-lər, şəbəkə protokolları, log, milyonlarla dəfə işləyən hər şey. ASP.NET Core, `System.Text.Json` və Kestrel onlardan elə orada geniş istifadə edir. Hər request-də bir dəfə işləyən adi biznes kodu üçün daha aydın versiya (`Split`, `Substring`) adətən kifayətdir. **Əvvəlcə ölçün** (bax: [Benchmark](/performance/benchmarking)).
 
 ### Əlaqəli alətlər
 

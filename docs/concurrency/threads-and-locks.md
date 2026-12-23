@@ -1,7 +1,7 @@
 # Thread-lər, lock-lar və thread safety
 
 <div class="tldr">
-<b>Bir cümlədə</b> Bir neçə thread eyni anda <b>eyni məlumata</b> toxunanda onların addımları bir-birinə qarışıb məlumatı poza bilər (<b>yarış vəziyyəti</b>); lock-lar, atomik əməliyyatlar və dəyişməz məlumat bunun qarşısını alır.
+<b>Bir cümlədə</b> Bir neçə thread eyni anda <b>eyni məlumata</b> toxunanda onların addımları bir-birinə qarışıb məlumatı poza bilər (<b>yarış vəziyyəti</b>); lock-lar, atomik əməliyyatlar və immutable məlumat bunun qarşısını alır.
 </div>
 
 Müasir prosessorların çoxlu nüvəsi var və .NET kodu məmnuniyyətlə eyni anda bir neçə thread-də işlədir: paralel loop-lar, çoxlu request-i idarə edən ASP.NET Core, arxa fon tapşırıqları. Bu, sürət üçün əladır, amma proqramlaşdırmanın ən çətin səhvlərini yaradır. Onlar yalnız bəzən, çox vaxt yalnız istehsalda üzə çıxır və breakpoint qoyanda yox olur.
@@ -132,7 +132,7 @@ public async Task SaveAsync()
 
 ### Ən yaxşı lock: heç lock olmaması
 
-Ən təhlükəsiz ortaq məlumat **heç vaxt dəyişməyən** məlumatdır. Dəyişməz object-ləri (record-lar, `readonly` field-lər, dəyişməz collection-lar) istənilən sayda thread heç bir lock olmadan oxuya bilər. Dəyişkən vəziyyəti paylaşmaq əvəzinə hər thread-ə öz məlumatını verib nəticələri sonda birləşdirməyə üstünlük verin.
+Ən təhlükəsiz ortaq məlumat **heç vaxt dəyişməyən** məlumatdır. Immutable object-ləri (record-lar, `readonly` field-lər, immutable collection-lar) istənilən sayda thread heç bir lock olmadan oxuya bilər. Dəyişkən vəziyyəti paylaşmaq əvəzinə hər thread-ə öz məlumatını verib nəticələri sonda birləşdirməyə üstünlük verin.
 
 ### Deadlock-lar
 
@@ -144,7 +144,7 @@ Deadlock thread-lər dairəvi şəkildə bir-birini gözləyəndə baş verir. O
 
 ## Tipik səhvlər
 
-- **Yalnız yazmaları lock etmək.** Oxuyanlar yarı yenilənmiş vəziyyəti görə bilər. Oxuyanlara da lock lazımdır, ya da məlumat dəyişməz olmalıdır.
+- **Yalnız yazmaları lock etmək.** Oxuyanlar yarı yenilənmiş vəziyyəti görə bilər. Oxuyanlara da lock lazımdır, ya da məlumat immutable olmalıdır.
 - **`Parallel.ForEach`-dən `List<T>` istifadə etmək.** Təsadüfi exception-lar və itən elementlər. Eyni vaxtlı collection istifadə edin və ya nəticələri hər thread üçün ayrıca toplayın.
 - **`lock (this)`** kənar koda sizin lock-unuzu götürüb sizi deadlock-a salmağa imkan verir.
 - **Task-lar üzərində `.Result` və ya `.Wait()`.** Thread-i bloklayır və deadlock yarada bilər. Əvəzinə `await` edin.
