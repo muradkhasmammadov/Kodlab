@@ -19,6 +19,8 @@ The site is in **Azerbaijani by default**, with a full **English** version under
 | **Common mistakes** | the traps everyone falls into |
 | **Quiz** | check that it stuck |
 
+Around each lesson the theme adds a step strip (Read → Watch it run → Test yourself), a reading-progress line, a floating "test yourself" button and an end-of-lesson card with the next lesson. Progress, XP, best quiz scores and the day streak are kept in the reader's browser (`localStorage`, see `theme/progress.ts`); nothing is sent anywhere.
+
 ## Run it locally
 
 ```bash

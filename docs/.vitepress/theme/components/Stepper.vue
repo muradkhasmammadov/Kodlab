@@ -19,6 +19,7 @@
 import { ref, computed, watch, onBeforeUnmount } from 'vue'
 import { t, useLang } from '../i18n'
 import { useSwipe } from '../swipe'
+import { useWatched } from '../progress'
 const { lang } = useLang()
 const u = computed(() => t[lang.value].ui)
 
@@ -104,6 +105,7 @@ const highlight = (src) => {
 }
 
 watch(() => props.steps, () => go(0))
+useWatched(() => i.value, () => props.steps.length - 1)
 </script>
 
 <template>

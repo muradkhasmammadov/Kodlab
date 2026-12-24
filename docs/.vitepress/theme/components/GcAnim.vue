@@ -6,6 +6,7 @@
 import { ref, computed, onBeforeUnmount } from 'vue'
 import { t as i18n, useLang } from '../i18n'
 import { useSwipe } from '../swipe'
+import { useWatched } from '../progress'
 const { lang } = useLang()
 const u = computed(() => i18n[lang.value].ui)
 
@@ -41,6 +42,7 @@ const gens = computed(() => [
   { name: 'Gen 1', sub: u.value.gc.gen1, items: s.value.g1, n: 1 },
   { name: 'Gen 2', sub: u.value.gc.gen2, items: s.value.g2, n: 2 }
 ])
+useWatched(() => i.value, () => steps.length - 1)
 </script>
 
 <template>

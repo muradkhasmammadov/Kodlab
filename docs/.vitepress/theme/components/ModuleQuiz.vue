@@ -14,7 +14,7 @@ const { lang, href } = useLang()
 
 const text = {
   en: {
-    intro: (n, m) => `${n} questions about the <b>${m}</b> module. Pick an answer to see the explanation straight away. Nothing is saved, so try as often as you like.`,
+    intro: (n, m) => `${n} questions about the <b>${m}</b> module. Pick an answer to see the explanation straight away. Your best score is saved in this browser, so try as often as you like.`,
     finalIntro: (n) => `${n} questions from <b>every module</b> of the course. If one catches you out, the explanation tells you which idea to revisit.`,
     review: 'Lessons in this module',
     next: 'Next module',
@@ -24,7 +24,7 @@ const text = {
     finalTitle: 'Final quiz'
   },
   az: {
-    intro: (n, m) => `<b>${m}</b> modulu üzrə ${n} sual. Cavab seçən kimi izahı görəcəksən. Heç nə yadda saxlanılmır, istədiyin qədər cəhd et.`,
+    intro: (n, m) => `<b>${m}</b> modulu üzrə ${n} sual. Cavab seçən kimi izahı görəcəksən. Ən yaxşı nəticən bu brauzerdə saxlanılır, istədiyin qədər cəhd et.`,
     finalIntro: (n) => `Kursun <b>bütün modullarından</b> ${n} sual. Səhv etsən, izah hansı mövzunu təkrarlamalı olduğunu göstərəcək.`,
     review: 'Bu modulun dərsləri',
     next: 'Növbəti modul',

@@ -2,8 +2,15 @@
 // The module-by-module lesson map (home page "The path" section).
 import { withBase } from 'vitepress'
 import { modules, quizLink, finalQuizLink } from '../curriculum'
+import { onMounted } from 'vue'
 import { t, useLang } from '../i18n'
+import { progress, ready, loadProgress, isDone, isStarted } from '../progress'
 const { lang, href } = useLang()
+onMounted(loadProgress)
+const done = (l) => ready.value && !!l.link && isDone(l.link)
+const started = (l) => ready.value && !!l.link && !isDone(l.link) && isStarted(l.link)
+const modDone = (m) => (ready.value ? m.lessons.filter((l) => l.link && isDone(l.link)).length : 0)
+const quizBest = (m) => (ready.value ? progress.pages[quizLink(m)]?.quiz : undefined)
 const pad = (n) => String(n).padStart(2, '0')
 </script>
 
@@ -12,18 +19,19 @@ const pad = (n) => String(n).padStart(2, '0')
     <section v-for="(m, i) in modules" :key="i" class="mod">
       <div class="mod-info">
         <div class="mod-meta"><span class="num">{{ pad(i + 1) }}</span><span class="rule"></span><span>{{ m.lessons.length }} {{ t[lang].path.lessons }}</span></div>
+        <div v-if="modDone(m)" class="mod-prog"><span class="trk"><i :style="{ width: (modDone(m) / m.lessons.length) * 100 + '%' }"></i></span><span>{{ modDone(m) }}/{{ m.lessons.length }}</span></div>
         <h3>{{ m.title[lang] }}</h3>
         <p>{{ m.blurb[lang] }}</p>
-        <a class="mod-quiz" :href="href(quizLink(m))">{{ t[lang].path.quiz }} <span aria-hidden="true">→</span></a>
+        <a class="mod-quiz" :href="href(quizLink(m))">{{ t[lang].path.quiz }} <span v-if="quizBest(m)" class="qbest">{{ quizBest(m).best }}/{{ quizBest(m).total }}</span> <span aria-hidden="true">→</span></a>
       </div>
       <div class="lessons">
         <component
           :is="l.link ? 'a' : 'div'"
           v-for="(l, j) in m.lessons" :key="j"
-          class="lesson" :class="{ soon: !l.link }"
+          class="lesson" :class="{ soon: !l.link, done: done(l), started: started(l) }"
           :href="l.link ? href(l.link) : undefined"
         >
-          <span class="badge">{{ pad(j + 1) }}</span>
+          <span class="badge"><svg v-if="done(l)" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 8.5 L7 11.5 L12.5 5" /></svg><template v-else>{{ pad(j + 1) }}</template></span>
           <span class="body">
             <span class="title">{{ l.title[lang] }}<span v-if="l.start" class="start">{{ t[lang].path.startHere }}</span></span>
             <span class="meta">{{ l.link ? t[lang].path.level[l.level] + ' · ' + l.min + ' ' + t[lang].ui.min : t[lang].path.soon }}</span>
@@ -70,4 +78,11 @@ a.lesson:hover .go { color: var(--k-purple); }
 .start { font-family: var(--k-mono); font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; background: var(--k-lime); color: var(--k-ink); padding: 3px 9px; border-radius: 999px; }
 .go { color: var(--k-muted); margin-top: 4px; transition: color .2s; }
 .lesson.soon { opacity: .55; }
+.lesson.done .badge { background: var(--k-lime); color: var(--k-ink); }
+.lesson.started .badge { box-shadow: inset 0 0 0 2px #cdbfe6; }
+.badge svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.mod-prog { display: flex; align-items: center; gap: 10px; margin: 12px 0 2px; font-family: var(--k-mono); font-size: 12px; color: #3d6a10; }
+.trk { width: 140px; height: 6px; border-radius: 3px; background: var(--k-line); overflow: hidden; }
+.trk i { display: block; height: 100%; background: var(--k-lime-dot); transition: width .4s; }
+.qbest { font-family: var(--k-mono); font-size: 12px; font-weight: 600; color: #3d6a10; background: #eef8d6; padding: 1px 8px; border-radius: 999px; }
 </style>

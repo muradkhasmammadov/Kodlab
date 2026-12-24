@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import ProgramPanel from './ProgramPanel.vue'
 import LabPanel from './LabPanel.vue'
 import CurriculumList from './CurriculumList.vue'
+import ResumeCard from './ResumeCard.vue'
 import SiteBrand from './SiteBrand.vue'
 import HeaderNav from './HeaderNav.vue'
 import { modules, lessonCount } from '../curriculum'
@@ -41,6 +42,7 @@ const first = computed(() => href('/foundations/how-csharp-runs'))
           <p class="hero-caption">{{ t[lang].hero.caption }}</p>
         </div>
       </div>
+      <div class="k-wrap"><ResumeCard /></div>
     </section>
 
     <!-- THE PATH -->

@@ -23,6 +23,18 @@ export const t = {
       quiz: { title: 'Check yourself', correct: 'Correct!', wrong: 'Not quite.', score: 'Score', perfect: 'Perfect!', again: 'Try again', answered: 'answered', review: 'Review this lesson' },
       gc: { gen0: 'new & young · collected often', gen1: 'buffer · collected sometimes', gen2: 'long-lived · collected rarely', collecting: 'collecting', reachable: 'reachable', garbage: 'garbage', marked: 'marked by GC' }
     },
+    eng: {
+      journey: ['Read', 'Watch it run', 'Test yourself'], questions: (n: number) => `${n} questions`, xpOn: (n: number) => `+${n} XP`,
+      pill: (n: number) => `Test yourself · ${n} questions`, toQuiz: 'Go to the test', minLeft: (n: number) => `${n} min left`,
+      q: 'Question', of: 'of', nextQ: 'Next question', finish: 'See my result', review: 'Review answers', hideReview: 'Hide review',
+      result: { perfect: 'Perfect score!', good: 'Nicely done.', low: 'Worth another look.' }, earned: (n: number) => `+${n} XP earned`,
+      best: (n: number, t: number) => `Best: ${n}/${t}`, yourAnswer: 'Your answer', rightAnswer: 'Correct answer', keys: 'Keys 1–4 pick an answer',
+      endTitle: 'Lesson checklist', did: { read: 'Read the lesson', watched: 'Stepped through an animation', quiz: 'Finished the test' },
+      quizScore: (s: number, t: number) => `${s}/${t} correct`, notYet: 'not yet', takeQuiz: 'Take the test',
+      module: (d: number, t: number) => `Module progress: ${d} of ${t} lessons`, streak: (n: number) => n === 1 ? '1 day in a row' : `${n} days in a row`,
+      next: 'Next', xpTotal: 'XP', resume: 'Continue where you left off', resumeEmpty: 'Your progress is saved in this browser', done: 'done',
+      lessonsDone: (d: number, t: number) => `${d} / ${t} lessons done`
+    },
     tagline: 'C# & .NET field guide',
     nav: { curriculum: 'Curriculum', lab: 'Visual lab', how: 'How it works' },
     startLearning: 'Start learning',
@@ -75,6 +87,18 @@ export const t = {
       noRefs: 'reference yoxdur · garbage', min: 'dəq',
       quiz: { title: 'Özünü yoxla', correct: 'Düzdür!', wrong: 'Tam deyil.', score: 'Nəticə', perfect: 'Əla!', again: 'Yenidən cəhd et', answered: 'cavablandı', review: 'Bu dərsi təkrarla' },
       gc: { gen0: 'yeni və gənc · tez-tez yığılır', gen1: 'buffer · bəzən yığılır', gen2: 'uzunömürlü · nadir hallarda yığılır', collecting: 'yığılır', reachable: 'əlçatan', garbage: 'garbage', marked: 'GC tərəfindən işarələndi' }
+    },
+    eng: {
+      journey: ['Oxu', 'İşləməsinə bax', 'Özünü yoxla'], questions: (n: number) => `${n} sual`, xpOn: (n: number) => `+${n} XP`,
+      pill: (n: number) => `Özünü yoxla · ${n} sual`, toQuiz: 'Testə keç', minLeft: (n: number) => `${n} dəq qaldı`,
+      q: 'Sual', of: '/', nextQ: 'Növbəti sual', finish: 'Nəticəni gör', review: 'Cavablara bax', hideReview: 'Gizlət',
+      result: { perfect: 'Tam bal!', good: 'Yaxşı nəticə.', low: 'Bir daha baxmağa dəyər.' }, earned: (n: number) => `+${n} XP qazandın`,
+      best: (n: number, t: number) => `Ən yaxşı: ${n}/${t}`, yourAnswer: 'Sənin cavabın', rightAnswer: 'Düzgün cavab', keys: '1–4 düymələri ilə seç',
+      endTitle: 'Dərsin yekunu', did: { read: 'Dərsi oxudun', watched: 'Animasiyanı sona qədər izlədin', quiz: 'Testi bitirdin' },
+      quizScore: (s: number, t: number) => `${s}/${t} düz`, notYet: 'hələ yox', takeQuiz: 'Testi həll et',
+      module: (d: number, t: number) => `Modul: ${t} dərsdən ${d}-i bitib`, streak: (n: number) => `${n} gün ardıcıl`,
+      next: 'Növbəti', xpTotal: 'XP', resume: 'Qaldığın yerdən davam et', resumeEmpty: 'İrəliləyişin bu brauzerdə saxlanılır', done: 'bitib',
+      lessonsDone: (d: number, t: number) => `${d} / ${t} dərs bitib`
     },
     tagline: 'C# və .NET bələdçisi',
     nav: { curriculum: 'Proqram', lab: 'Laboratoriya', how: 'Necə işləyir' },

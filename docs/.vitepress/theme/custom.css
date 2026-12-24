@@ -211,3 +211,12 @@ button, a, summary, [role='button'], label { touch-action: manipulation; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }
+
+/* ---------- Progress & engagement ---------- */
+.vp-doc .k-md-next { display: none; }
+.VPSidebar a.VPLink.k-done .text, .VPSidebar a.VPLink.k-started .text { position: relative; }
+.VPSidebar a.VPLink.k-done::after, .VPSidebar a.VPLink.k-started::after { content: ''; flex: none; margin-left: 8px; align-self: center; }
+.VPSidebar a.VPLink.k-done::after { width: 16px; height: 16px; border-radius: 50%;
+  background: var(--k-lime) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.5 8.3 L7 10.8 L11.5 5.6' fill='none' stroke='%2317151f' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 14px no-repeat; }
+.VPSidebar a.VPLink.k-started::after { width: 7px; height: 7px; margin-right: 4px; border-radius: 50%; background: #cdbfe6; }
+.VPSidebar a.VPLink { display: flex; }

@@ -8,6 +8,7 @@
 import { ref, computed, watch, nextTick, onBeforeUnmount } from 'vue'
 import { t, useLang } from '../i18n'
 import { useSwipe } from '../swipe'
+import { useWatched } from '../progress'
 const { lang } = useLang()
 const u = computed(() => t[lang.value].ui)
 
@@ -41,6 +42,7 @@ watch(active, async () => {
   const el = track.value?.querySelector('.stage.on')
   if (el) track.value.scrollTo({ left: el.offsetLeft - track.value.clientWidth / 2 + el.clientWidth / 2, behavior: 'smooth' })
 })
+useWatched(() => active.value, () => props.stages.length - 1)
 </script>
 
 <template>

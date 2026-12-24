@@ -4,6 +4,9 @@ import DefaultTheme from 'vitepress/theme'
 import SiteBrand from './components/SiteBrand.vue'
 import HeaderNav from './components/HeaderNav.vue'
 import HeaderActions from './components/HeaderActions.vue'
+import LessonHud from './components/LessonHud.vue'
+import LessonJourney from './components/LessonJourney.vue'
+import LessonEnd from './components/LessonEnd.vue'
 const { Layout } = DefaultTheme
 </script>
 
@@ -13,5 +16,8 @@ const { Layout } = DefaultTheme
     <template #nav-bar-content-before><HeaderNav class="k-center-nav" /></template>
     <template #nav-bar-content-after><HeaderActions /></template>
     <template #nav-screen-content-before><HeaderNav screen /></template>
+    <template #doc-before><LessonJourney /></template>
+    <template #doc-footer-before><LessonEnd /></template>
+    <template #layout-bottom><LessonHud /></template>
   </Layout>
 </template>
