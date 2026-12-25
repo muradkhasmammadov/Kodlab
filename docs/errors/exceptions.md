@@ -43,14 +43,18 @@ static int LoadAge(string text)
 
 static int Parse(string s) => int.Parse(s);`
 
+// Memory: "abc" is a string object; the exception is an ordinary object created at the throw.
+const STR = { id: '#1', type: 'string', value: '"abc"' }
+const EXC = { id: '#2', type: 'FormatException', fields: [{ name: 'Message', value: '"The input string \'abc\' was not in a correct format."' }, { name: 'StackTrace', value: 'Parse ← LoadAge ← Main' }] }
+
 const steps = [
-  { line: 5, text: '<code>Main</code> <code>try</code> blokuna girir və <code>LoadAge</code>-i çağırır.', stack: [{ frame: 'Main', vars: [] }], output: [] },
-  { line: 17, text: '<code>LoadAge</code>-in <code>finally</code>-si olan öz <code>try</code>-ı var və <code>Parse</code>-ı çağırır.', stack: [{ frame: 'Main', vars: [] }, { frame: 'LoadAge', vars: [{ name: 'text', value: '"abc"' }] }], output: [] },
-  { line: 25, badge: 'throw', text: '<code>int.Parse("abc")</code> uğurlu ola bilməz, ona görə <code>FormatException</code> <b>atır</b>. Normal icra elə burada dayanır.', stack: [{ frame: 'Main', vars: [] }, { frame: 'LoadAge', vars: [{ name: 'text', value: '"abc"' }] }, { frame: 'Parse', vars: [{ name: 's', value: '"abc"' }] }], output: [] },
-  { line: 25, badge: 'catch axtarışı', text: '.NET uyğun <code>catch</code> axtarır. <code>Parse</code>-da yoxdur, ona görə onun çərçivəsi <b>götürülür</b>.', stack: [{ frame: 'Main', vars: [] }, { frame: 'LoadAge', vars: [{ name: 'text', value: '"abc"' }] }], output: [] },
-  { line: 21, badge: 'finally işləyir', text: '<code>LoadAge</code>-də də <code>catch</code> yoxdur, amma <b>həmişə</b>, hətta indi də işləyən <code>finally</code> var. "cleanup" çap olunur. Sonra bu çərçivə də götürülür və <code>return</code> heç vaxt baş vermir.', stack: [{ frame: 'Main', vars: [] }, { frame: 'LoadAge', vars: [{ name: 'text', value: '"abc"' }] }], output: ['cleanup'] },
-  { line: 7, badge: 'tutuldu', text: '<code>Main</code>-də uyğun gələn <code>catch (FormatException ex)</code> var. Exception object-i <code>ex</code>-ə verilir.', stack: [{ frame: 'Main', vars: [{ name: 'ex', type: 'FormatException', value: '{ Message, StackTrace }' }] }], output: ['cleanup'] },
-  { line: 9, text: 'Handler işləyir və proqram <code>catch</code>-dən sonra adi qaydada davam edir. Heç nə çökmədi.', stack: [{ frame: 'Main', vars: [{ name: 'ex', type: 'FormatException', value: '{ Message, StackTrace }' }] }], output: ['cleanup', "Bad input: The input string 'abc' was not in a correct format."] }
+  { line: 5, text: '<code>Main</code> <code>try</code> blokuna girir və <code>LoadAge</code>-i çağırır.', stack: [{ frame: 'Main', vars: [] }], heap: [STR], output: [] },
+  { line: 17, text: '<code>LoadAge</code>-in <code>finally</code>-si olan öz <code>try</code>-ı var və <code>Parse</code>-ı çağırır.', stack: [{ frame: 'Main', vars: [] }, { frame: 'LoadAge', vars: [{ name: 'text', type: 'string', ref: '#1' }] }], heap: [STR], output: [] },
+  { line: 25, badge: 'throw', text: '<code>int.Parse("abc")</code> uğurlu ola bilməz, ona görə <code>FormatException</code> <b>atır</b>. Normal icra elə burada dayanır. Exception da adi object-dir: <code>throw</code> anında heap-də yaranır və mesajı, stack trace-i saxlayır.', stack: [{ frame: 'Main', vars: [] }, { frame: 'LoadAge', vars: [{ name: 'text', type: 'string', ref: '#1' }] }, { frame: 'Parse', vars: [{ name: 's', type: 'string', ref: '#1' }] }], heap: [STR, EXC], output: [] },
+  { line: 25, badge: 'catch axtarışı', text: '.NET uyğun <code>catch</code> axtarır. <code>Parse</code>-da yoxdur, ona görə onun çərçivəsi <b>götürülür</b>.', stack: [{ frame: 'Main', vars: [] }, { frame: 'LoadAge', vars: [{ name: 'text', type: 'string', ref: '#1' }] }], heap: [STR, EXC], output: [] },
+  { line: 21, badge: 'finally işləyir', text: '<code>LoadAge</code>-də də <code>catch</code> yoxdur, amma <b>həmişə</b>, hətta indi də işləyən <code>finally</code> var. "cleanup" çap olunur. Sonra bu çərçivə də götürülür və <code>return</code> heç vaxt baş vermir.', stack: [{ frame: 'Main', vars: [] }, { frame: 'LoadAge', vars: [{ name: 'text', type: 'string', ref: '#1' }] }], heap: [STR, EXC], output: ['cleanup'] },
+  { line: 7, badge: 'tutuldu', text: '<code>Main</code>-də uyğun gələn <code>catch (FormatException ex)</code> var. Exception object-i <code>ex</code>-ə verilir. <code>ex</code> sadəcə heap-dəki həmin exception object-inə reference-dir.', stack: [{ frame: 'Main', vars: [{ name: 'ex', type: 'FormatException', ref: '#2' }] }], heap: [STR, EXC], output: ['cleanup'] },
+  { line: 9, text: 'Handler işləyir və proqram <code>catch</code>-dən sonra adi qaydada davam edir. Heç nə çökmədi.', stack: [{ frame: 'Main', vars: [{ name: 'ex', type: 'FormatException', ref: '#2' }] }], heap: [STR, EXC], output: ['cleanup', "Bad input: The input string 'abc' was not in a correct format."] }
 ]
 
 const quiz = [
@@ -61,7 +65,7 @@ const quiz = [
 ]
 </script>
 
-<Stepper title="Ən yaxın catch-ə qədər açılma" :code="code" :steps="steps" :showHeap="false" />
+<Stepper title="Ən yaxın catch-ə qədər açılma" :code="code" :steps="steps" />
 
 ## Dərinə
 

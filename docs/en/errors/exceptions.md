@@ -43,14 +43,18 @@ static int LoadAge(string text)
 
 static int Parse(string s) => int.Parse(s);`
 
+// Memory: "abc" is a string object; the exception is an ordinary object created at the throw.
+const STR = { id: '#1', type: 'string', value: '"abc"' }
+const EXC = { id: '#2', type: 'FormatException', fields: [{ name: 'Message', value: '"The input string \'abc\' was not in a correct format."' }, { name: 'StackTrace', value: 'Parse ← LoadAge ← Main' }] }
+
 const steps = [
-  { line: 5, text: '<code>Main</code> enters a <code>try</code> block and calls <code>LoadAge</code>.', stack: [{ frame: 'Main', vars: [] }], output: [] },
-  { line: 17, text: '<code>LoadAge</code> has its own <code>try</code>, with a <code>finally</code>, and calls <code>Parse</code>.', stack: [{ frame: 'Main', vars: [] }, { frame: 'LoadAge', vars: [{ name: 'text', value: '"abc"' }] }], output: [] },
-  { line: 25, badge: 'throw', text: '<code>int.Parse("abc")</code> can\'t succeed, so it <b>throws</b> a <code>FormatException</code>. Normal execution stops right here.', stack: [{ frame: 'Main', vars: [] }, { frame: 'LoadAge', vars: [{ name: 'text', value: '"abc"' }] }, { frame: 'Parse', vars: [{ name: 's', value: '"abc"' }] }], output: [] },
-  { line: 25, badge: 'search for a catch', text: '.NET looks for a matching <code>catch</code>. <code>Parse</code> has none, so its frame is <b>popped</b>.', stack: [{ frame: 'Main', vars: [] }, { frame: 'LoadAge', vars: [{ name: 'text', value: '"abc"' }] }], output: [] },
-  { line: 21, badge: 'finally runs', text: '<code>LoadAge</code> has no <code>catch</code> either, but it has a <code>finally</code>, which <b>always</b> runs, even now. "cleanup" is printed. Then this frame is popped too, and the <code>return</code> never happens.', stack: [{ frame: 'Main', vars: [] }, { frame: 'LoadAge', vars: [{ name: 'text', value: '"abc"' }] }], output: ['cleanup'] },
-  { line: 7, badge: 'caught', text: '<code>Main</code> has <code>catch (FormatException ex)</code>, which matches. The exception object is handed to <code>ex</code>.', stack: [{ frame: 'Main', vars: [{ name: 'ex', type: 'FormatException', value: '{ Message, StackTrace }' }] }], output: ['cleanup'] },
-  { line: 9, text: 'The handler runs and the program carries on normally after the <code>catch</code>. Nothing crashed.', stack: [{ frame: 'Main', vars: [{ name: 'ex', type: 'FormatException', value: '{ Message, StackTrace }' }] }], output: ['cleanup', "Bad input: The input string 'abc' was not in a correct format."] }
+  { line: 5, text: '<code>Main</code> enters a <code>try</code> block and calls <code>LoadAge</code>.', stack: [{ frame: 'Main', vars: [] }], heap: [STR], output: [] },
+  { line: 17, text: '<code>LoadAge</code> has its own <code>try</code>, with a <code>finally</code>, and calls <code>Parse</code>.', stack: [{ frame: 'Main', vars: [] }, { frame: 'LoadAge', vars: [{ name: 'text', type: 'string', ref: '#1' }] }], heap: [STR], output: [] },
+  { line: 25, badge: 'throw', text: '<code>int.Parse("abc")</code> can\'t succeed, so it <b>throws</b> a <code>FormatException</code>. Normal execution stops right here. The exception is an ordinary object: it is created on the heap at the <code>throw</code> and carries the message and the stack trace.', stack: [{ frame: 'Main', vars: [] }, { frame: 'LoadAge', vars: [{ name: 'text', type: 'string', ref: '#1' }] }, { frame: 'Parse', vars: [{ name: 's', type: 'string', ref: '#1' }] }], heap: [STR, EXC], output: [] },
+  { line: 25, badge: 'search for a catch', text: '.NET looks for a matching <code>catch</code>. <code>Parse</code> has none, so its frame is <b>popped</b>.', stack: [{ frame: 'Main', vars: [] }, { frame: 'LoadAge', vars: [{ name: 'text', type: 'string', ref: '#1' }] }], heap: [STR, EXC], output: [] },
+  { line: 21, badge: 'finally runs', text: '<code>LoadAge</code> has no <code>catch</code> either, but it has a <code>finally</code>, which <b>always</b> runs, even now. "cleanup" is printed. Then this frame is popped too, and the <code>return</code> never happens.', stack: [{ frame: 'Main', vars: [] }, { frame: 'LoadAge', vars: [{ name: 'text', type: 'string', ref: '#1' }] }], heap: [STR, EXC], output: ['cleanup'] },
+  { line: 7, badge: 'caught', text: '<code>Main</code> has <code>catch (FormatException ex)</code>, which matches. The exception object is handed to <code>ex</code>. <code>ex</code> is just a reference to that exception object on the heap.', stack: [{ frame: 'Main', vars: [{ name: 'ex', type: 'FormatException', ref: '#2' }] }], heap: [STR, EXC], output: ['cleanup'] },
+  { line: 9, text: 'The handler runs and the program carries on normally after the <code>catch</code>. Nothing crashed.', stack: [{ frame: 'Main', vars: [{ name: 'ex', type: 'FormatException', ref: '#2' }] }], heap: [STR, EXC], output: ['cleanup', "Bad input: The input string 'abc' was not in a correct format."] }
 ]
 
 const quiz = [
@@ -61,7 +65,7 @@ const quiz = [
 ]
 </script>
 
-<Stepper title="Unwinding to the nearest catch" :code="code" :steps="steps" :showHeap="false" />
+<Stepper title="Unwinding to the nearest catch" :code="code" :steps="steps" />
 
 ## Deep dive
 

@@ -27,6 +27,45 @@ const stages = [
   { title: 'Report', text: 'Mean, error, standard deviation, and with <code>[MemoryDiagnoser]</code> the bytes allocated and GC counts per operation.', sample: '| Method  | N    | Mean       | Allocated |\n| Concat  | 1000 | 377,532 ns | 2840456 B |\n| Builder | 1000 |   6,526 ns |   14712 B |' }
 ]
 
+// Memory animation
+const memTitle = 'What [MemoryDiagnoser] counts'
+const memCode = `[MemoryDiagnoser]
+public class JoinBench
+{
+    string[] words = { "a", "b", "c" };
+
+    [Benchmark]
+    public string Concat()
+    {
+        string s = ">";
+        foreach (var w in words) s += w;
+        return s;
+    }
+
+    [Benchmark]
+    public string Builder()
+    {
+        var sb = new StringBuilder(">");
+        foreach (var w in words) sb.Append(w);
+        return sb.ToString();
+    }
+}`
+const yWords = { id: '#1', type: 'string[]', value: '{ "a", "b", "c" }' }
+const yLit = { id: '#2', type: 'string', value: '">" (literal)' }
+const yStr = (id, v, g) => ({ id, type: 'string', value: v, garbage: g })
+const yC = (s, w) => [{ frame: 'Concat', vars: [{ name: 's', type: 'string', ref: s }, ...(w ? [{ name: 'w', value: w }] : [])] }]
+const yB = (len, buf, res) => [{ frame: 'Builder', vars: [{ name: 'sb', ref: '#6' }] }]
+const ySb = (len, buf) => [{ id: '#6', type: 'StringBuilder', fields: [{ name: 'chunk', ref: '#7' }, { name: 'Length', value: len }] }, { id: '#7', type: 'char[16]', value: buf }]
+const memSteps = [
+  { line: 9, badge: 'Concat', text: '<code>s</code> points to a literal. Literals are created once and the measurement does not count them.', stack: yC('#2'), heap: [yWords, yLit] },
+  { line: 10, badge: 'w = "a"', text: 'Strings are immutable, so <code>s += w</code> does not change the old text: it allocates a <b>new</b> string and copies every character into it.', stack: yC('#3', '"a"'), heap: [yWords, yLit, yStr('#3', '">a"')] },
+  { line: 10, badge: 'w = "b"', text: 'Another new, longer string. The previous one is garbage now.', stack: yC('#4', '"b"'), heap: [yWords, yLit, yStr('#3', '">a"', true), yStr('#4', '">ab"')] },
+  { line: 11, badge: 'w = "c"', text: 'Three words, three new strings. As the word count grows, each step also copies longer and longer text.', stack: yC('#5'), heap: [yWords, yLit, yStr('#3', '">a"', true), yStr('#4', '">ab"', true), yStr('#5', '">abc"')] },
+  { line: 17, badge: 'Builder', text: 'The second benchmark runs on its own. A <code>StringBuilder</code> is one object that keeps the characters in a <b>mutable buffer</b> (a char array).', stack: yB(), heap: [yWords, ...ySb('1', '">"')] },
+  { line: 18, text: '<code>Append</code> writes the characters into that same buffer: no new objects. Only when the buffer fills does it allocate a bigger chunk, not on every step.', stack: yB(), heap: [yWords, ...ySb('4', '">abc"')] },
+  { line: 19, text: '<code>ToString()</code> creates one string at the end. Here both methods made 3 objects. The difference shows when the word count grows, and <code>[MemoryDiagnoser]</code> reports it in the <b>Allocated</b> column.', stack: yB(), heap: [yWords, ...ySb('4', '">abc"'), yStr('#8', '">abc"')] }
+]
+
 const quiz = [
   { q: 'Why is <code>Stopwatch</code> around a single call a bad benchmark?', options: ['Stopwatch is inaccurate', 'It includes JIT time, runs unoptimised tier 0 code, and has no statistics', 'It only measures memory', 'It needs admin rights'], answer: 1, why: 'One cold run measures JIT compilation and noise, not the steady-state speed of your code.' },
   { q: 'What does <code>[MemoryDiagnoser]</code> add?', options: ['Faster runs', 'Allocated bytes and GC collection counts per operation', 'A memory leak detector', 'Debug symbols'], answer: 1, why: 'Allocations often matter more than raw speed, because they create GC pressure under load.' },
@@ -36,6 +75,10 @@ const quiz = [
 </script>
 
 <FlowAnim title="Inside a BenchmarkDotNet run" :stages="stages" />
+
+## What happens in memory
+
+<Stepper :title="memTitle" :code="memCode" :steps="memSteps" />
 
 ## Deep dive
 

@@ -29,6 +29,29 @@ const stages = [
   { title: 'Generated code', text: 'The output is plain, direct code, with no lookups at runtime. It\'s fast, trimming-safe and AOT-friendly, and you can open and read it in your IDE.', sample: '// generated\nwriter.WriteString("user_name", value.Name);' }
 ]
 
+// Memory animation
+const memTitle = 'Reflection and boxing'
+const memCode = `var order = new Order { Total = 99.5m };
+
+PropertyInfo prop = typeof(Order).GetProperty("Total")!;
+object? value = prop.GetValue(order);
+decimal total = (decimal)value!;
+
+prop.SetValue(order, 120m);`
+const yO = (t) => ({ id: '#1', type: 'Order', fields: [{ name: 'Total', value: t }] })
+const yP = { id: '#2', type: 'PropertyInfo', fields: [{ name: 'Name', value: '"Total"' }, { name: 'PropertyType', value: 'decimal' }] }
+const yBox = (id, v, g) => ({ id, type: 'boxed decimal', value: v, garbage: g })
+const yOrder = { name: 'order', type: 'Order', ref: '#1' }
+const yProp = { name: 'prop', type: 'PropertyInfo', ref: '#2' }
+const yS = (...vars) => [{ frame: 'Main', vars }]
+const memSteps = [
+  { line: 1, text: 'An ordinary object: the decimal <code>Total</code> is stored inside it.', stack: yS(yOrder), heap: [yO('99.5')] },
+  { line: 3, text: 'Reflection hands out information about a type as <b>objects</b> too: <code>PropertyInfo</code> lives on the heap. .NET caches it, but the first lookup does real work.', stack: yS(yOrder, yProp), heap: [yO('99.5'), yP] },
+  { line: 4, badge: 'boxing', text: '<code>GetValue</code> cannot know the property type at compile time, so it returns <code>object</code>: the decimal is <b>boxed</b> into a new object.', stack: yS(yOrder, yProp, { name: 'value', type: 'object', ref: '#3' }), heap: [yO('99.5'), yP, yBox('#3', '99.5')] },
+  { line: 5, badge: 'unboxing', text: 'The cast (unboxing) copies the value onto the stack. The box is no longer needed.', stack: yS(yOrder, yProp, { name: 'total', type: 'decimal', value: '99.5' }), heap: [yO('99.5'), yP, yBox('#3', '99.5', true)] },
+  { line: 7, badge: 'boxing', text: '<code>SetValue</code> also takes the value as <code>object</code>, so 120m is boxed again. A direct <code>order.Total = 120m</code> would allocate nothing. Source generators turn this kind of code into plain, typed code at compile time.', stack: yS(yOrder, yProp, { name: 'total', type: 'decimal', value: '99.5' }), heap: [yO('120'), yP, yBox('#3', '99.5', true), yBox('#4', '120', true)] }
+]
+
 const quiz = [
   { q: 'What does an attribute like <code>[Obsolete]</code> do on its own?', options: ['Changes how the method runs', 'Nothing, until a tool (the compiler, a framework or reflection) reads it', 'Deletes the method', 'Makes it private'], answer: 1, why: 'Attributes are metadata. The compiler reads <code>[Obsolete]</code> and emits a warning; other attributes are read by frameworks.' },
   { q: 'Why is reflection a problem for Native AOT and trimming?', options: ['It isn\'t', 'Members accessed only by name at runtime look unused, so the trimmer may remove them', 'Reflection needs the internet', 'AOT has no types'], answer: 1, why: 'The trimmer analyses static references. Strings like <code>"Name"</code> passed to <code>GetProperty</code> are invisible to it.' },
@@ -38,6 +61,10 @@ const quiz = [
 </script>
 
 <FlowAnim title="Two ways to read your code as data" :stages="stages" />
+
+## What happens in memory
+
+<Stepper :title="memTitle" :code="memCode" :steps="memSteps" />
 
 ## Deep dive
 

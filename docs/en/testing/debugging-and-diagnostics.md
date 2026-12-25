@@ -25,6 +25,35 @@ const stages = [
   { title: 'Fix and prove', text: 'Fix the cause, not the symptom, then run the failing test (now green) and the whole suite.', sample: 'if (cart.Items.Count == 0)\n    return Results.BadRequest("Cart is empty");' }
 ]
 
+// Memory animation
+const memTitle = 'A memory leak: a static event keeps objects alive'
+const memCode = `static class Clock
+{
+    public static event Action? Tick;
+}
+
+class Widget
+{
+    public Widget() => Clock.Tick += OnTick;
+    void OnTick() { }
+}
+
+for (int i = 0; i < 3; i++)
+{
+    var w = new Widget();
+}
+GC.Collect();`
+const yS = (i, w) => [{ frame: 'Main', vars: [...(i ? [{ name: 'i', type: 'int', value: i }] : []), ...(w ? [{ name: 'w', type: 'Widget', ref: w }] : [])] }]
+const yW = (id) => ({ id, type: 'Widget', value: 'subscribed' })
+const yD = (...ids) => ({ id: '#1', type: 'Tick (static event)', fields: ids.map((r, k) => ({ name: 'handler ' + (k + 1), ref: r })) })
+const memSteps = [
+  { line: 12, text: 'Static fields and events live for the whole process. The GC treats them as <b>roots</b>: anything reachable from them stays alive too.', stack: yS('0'), heap: [] },
+  { line: 8, badge: 'subscribe', text: 'The constructor subscribes the widget to the static <code>Tick</code> event. The event\'s delegate (#1) now holds a reference to the widget.', stack: yS('0', '#2'), heap: [yD('#2'), yW('#2')] },
+  { line: 14, badge: 'i = 2', text: 'Each pass creates a new widget, which subscribes too. <code>w</code> points to the newest one, but the event still holds the old ones.', stack: yS('2', '#4'), heap: [yD('#2', '#3', '#4'), yW('#2'), yW('#3'), yW('#4')] },
+  { line: 16, badge: 'GC.Collect()', text: 'The loop is over and <code>w</code> is gone. Yet the GC cannot collect any of them: the static event still references all three. None is garbage. This is a classic <b>memory leak</b>.', stack: yS(), heap: [yD('#2', '#3', '#4'), yW('#2'), yW('#3'), yW('#4')] },
+  { line: 16, badge: 'diagnosis', text: 'In <code>dotnet-counters</code> this shows up as a heap size that keeps growing. <code>dotnet-gcdump</code> shows which root is holding the objects. The fix: <code>Clock.Tick -= OnTick</code> when a widget is done.', stack: yS(), heap: [yD('#2', '#3', '#4'), yW('#2'), yW('#3'), yW('#4')] }
+]
+
 const quiz = [
   { q: 'In a stack trace, which line usually points to the problem first?', options: ['The last line', 'The top-most line that is in your own code', 'Any line from System.Linq', 'The line count'], answer: 1, why: 'The top shows where the exception was thrown. Framework frames above your code tell you which call failed, and your frame tells you why it was called that way.' },
   { q: 'What does a <b>conditional breakpoint</b> do?', options: ['Breaks only when an expression is true, e.g. <code>order.Id == 42</code>', 'Breaks on every line', 'Breaks only in Release builds', 'Deletes itself'], answer: 0, why: 'Ideal for loops with thousands of iterations where only one item misbehaves.' },
@@ -34,6 +63,10 @@ const quiz = [
 </script>
 
 <FlowAnim title="Debugging is a loop, not a guess" :stages="stages" />
+
+## What happens in memory
+
+<Stepper :title="memTitle" :code="memCode" :steps="memSteps" />
 
 ## Deep dive
 

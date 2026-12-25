@@ -25,6 +25,30 @@ const stages = [
   { title: 'Başdan-sona yoxla', text: 'HTTP statusunu, JSON gövdəsini və hətta verilənlər bazasına həqiqətən nə yazıldığını yoxlayın.', sample: 'Assert.Equal(HttpStatusCode.Created, res.StatusCode);\nvar saved = await dbContext.Orders.SingleAsync();\nAssert.Equal(40, saved.Total);' }
 ]
 
+// Memory animation
+const memTitle = 'Bir tətbiq, çox test'
+const memCode = `public class OrdersApiTests
+    : IClassFixture<WebApplicationFactory<Program>>
+{
+    private readonly HttpClient _client;
+
+    public OrdersApiTests(WebApplicationFactory<Program> factory)
+        => _client = factory.CreateClient();
+
+    [Fact] public async Task Get_returns_200() { /* GET /orders/1 */ }
+    [Fact] public async Task Unknown_returns_404() { /* GET /orders/999 */ }
+}`
+const yF = (g) => [{ id: '#1', type: 'WebApplicationFactory', fields: [{ name: 'Server', ref: '#2' }], garbage: g }, { id: '#2', type: 'TestServer', value: 'app + DI + middleware', garbage: g }]
+const yT = (t, c, g) => [{ id: t, type: 'OrdersApiTests', fields: [{ name: '_client', ref: c }], garbage: g }, { id: c, type: 'HttpClient', fields: [{ name: 'sends to', ref: '#2' }], garbage: g }]
+const yS = (name, t) => [{ frame: 'xUnit runner', vars: [{ name: 'fixture', ref: '#1' }] }, ...(name ? [{ frame: name, vars: [{ name: 'this', ref: t }] }] : [])]
+const memSteps = [
+  { line: 2, badge: 'fixture', text: 'xUnit fixture-ı bu class-ın bütün testləri üçün <b>bir dəfə</b> yaradır. Bütün tətbiq (DI container, middleware-lər) yaddaşda bir dəfə qurulur.', stack: yS(), heap: yF(), output: [] },
+  { line: 7, badge: 'test 1', text: 'Birinci test üçün yeni test object-i yaranır və fixture constructor-a verilir. <code>CreateClient()</code> şəbəkəsiz, birbaşa yaddaşdakı server-ə gedən <code>HttpClient</code> verir.', stack: yS('Get_returns_200', '#3'), heap: [...yF(), ...yT('#3', '#4')], output: [] },
+  { line: 9, text: 'Request real şəbəkədən keçmir: yaddaşdakı <code>TestServer</code> onu tətbiqin pipeline-ına ötürür.', stack: yS('Get_returns_200', '#3'), heap: [...yF(), ...yT('#3', '#4')], output: ['GET /orders/1 → 200'] },
+  { line: 10, badge: 'test 2', text: 'İkinci test yeni test object-i və yeni client alır, amma <b>eyni</b> factory və server istifadə olunur. Tətbiqi hər test üçün yenidən qurmaq yavaş olardı.', stack: yS('Unknown_returns_404', '#5'), heap: [...yF(), ...yT('#3', '#4', true), ...yT('#5', '#6')], output: ['GET /orders/1 → 200', 'GET /orders/999 → 404'] },
+  { line: 11, badge: 'Dispose', text: 'Class-ın bütün testləri bitəndə fixture Dispose olunur: server dayanır və hamısı garbage olur.', stack: [], heap: [...yF(true), ...yT('#3', '#4', true), ...yT('#5', '#6', true)], output: ['GET /orders/1 → 200', 'GET /orders/999 → 404'] }
+]
+
 const quiz = [
   { q: '<code>WebApplicationFactory&lt;Program&gt;</code> nə edir?', options: ['Hər service-i mock edir', 'Real tətbiqinizi yaddaşda başladır və onun üçün sizə HttpClient verir', 'Serverə yerləşdirir', 'Unit testlər yaradır'], answer: 1, why: 'O, real başlanğıc kodunuzu, DI-ni və middleware-i yaddaşdaxili test serverinə qarşı işə salır.' },
   { q: 'Niyə EF Core InMemory provayderi əvəzinə real verilənlər bazası (məsələn, Testcontainers) üstündür?', options: ['Daha sürətlidir', 'InMemory provayderi SQL kimi davranmır: məhdudiyyət yoxdur, transaction yoxdur, request çevrilməsi fərqlidir', 'InMemory hər şey üçün köhnəlib', 'Heç bir səbəb yoxdur'], answer: 1, why: 'Testlər InMemory-də keçir, amma real verilənlər bazasında uğursuz olur. İstehsalda işlətdiyinizə qarşı test edin.' },
@@ -34,6 +58,10 @@ const quiz = [
 </script>
 
 <FlowAnim title="Yaddaşda başdan-sona test" :stages="stages" />
+
+## Yaddaşda nə baş verir
+
+<Stepper :title="memTitle" :code="memCode" :steps="memSteps" />
 
 ## Dərinə
 

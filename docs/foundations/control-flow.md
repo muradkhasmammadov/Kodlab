@@ -30,7 +30,7 @@ Console.WriteLine("Done");`
 
 const t = (v) => [{ frame: 'Main', vars: [{ name: 'temp', type: 'int', value: v }] }]
 const ifSteps = [
-  { line: 1, text: '<code>temp</code> variable-ına <b>24</b> yazırıq.', stack: t('24'), output: [] },
+  { line: 1, text: '<code>temp</code> variable-ına <b>24</b> yazırıq. Heap-ə baxın: boşdur. <code>int</code> kimi kiçik dəyərlər birbaşa stack-də saxlanılır.', stack: t('24'), output: [] },
   { line: 3, badge: 'temp > 30 → false', text: 'Proqram birinci sualı verir. 24 30-dan böyükdürmü? <b>Xeyr</b>, ona görə bu <code>if</code>-in altındakı sətir <b>buraxılır</b>.', stack: t('24'), output: [] },
   { line: 5, badge: 'temp > 20 → true', text: 'Birinci sual uğursuz olduğu üçün C# <code>else if</code>-i yoxlayır. 24 20-dən böyükdürmü? <b>Bəli.</b>', stack: t('24'), output: [] },
   { line: 6, text: 'Onun sətri işləyir və <b>Warm</b> çap edir.', stack: t('24'), output: ['Warm'] },
@@ -64,7 +64,7 @@ const loopSteps = [
   { line: 3, badge: 'i++ → 3 · 3 <= 3 → true', text: '<code>i</code> 3 olur. 3 ≤ 3-dürmü? Bəli, bir dövrə də var.', stack: s('3', '3'), output: [] },
   { line: 5, badge: '3-cü dövrə', text: '3 + 3 = <b>6</b>.', stack: s('6', '3'), output: [] },
   { line: 3, badge: 'i++ → 4 · 4 <= 3 → false', text: '<code>i</code> 4 olur. 4 ≤ 3-dürmü? <b>Xeyr</b>, loop bitir. <code>i</code> yalnız loop daxilində mövcud idi, ona görə yox olur.', stack: s('6'), output: [] },
-  { line: 8, text: 'Proqram loop-dan sonra davam edir və <b>6</b> çap edir. Gövdə düz <b>3</b> dəfə işlədi.', stack: s('6'), output: ['6'] }
+  { line: 8, text: 'Proqram loop-dan sonra davam edir və <b>6</b> çap edir. Gövdə düz <b>3</b> dəfə işlədi. Bütün loop boyu heap boş qaldı: <code>sum</code> və <code>i</code> stack-də yaşadı, heç bir allocation olmadı.', stack: s('6'), output: ['6'] }
 ]
 
 const quiz = [
@@ -75,7 +75,7 @@ const quiz = [
 ]
 </script>
 
-<Stepper title="if / else if / else" :code="ifCode" :steps="ifSteps" :showHeap="false" />
+<Stepper title="if / else if / else" :code="ifCode" :steps="ifSteps" />
 
 `if … else if … else` zəncirində həmişə yalnız **bir** branch işləyir: şərti doğru olan **birinci** branch. Ardıcıllıq vacibdir. Əgər əvvəlcə `temp > 20`-ni yoxlasaydınız, 35 dərəcə də "Warm" çap edərdi.
 
@@ -85,7 +85,7 @@ const quiz = [
 
 ## İzlə: loop, dövrə-dövrə
 
-<Stepper title="for loop-u ilə 1 + 2 + 3" :code="loopCode" :steps="loopSteps" :showHeap="false" />
+<Stepper title="for loop-u ilə 1 + 2 + 3" :code="loopCode" :steps="loopSteps" />
 
 ## Dərinə
 

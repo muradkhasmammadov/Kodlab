@@ -27,6 +27,34 @@ const stages = [
   { title: 'Run always', text: 'Tests run on every build and every pull request in CI. A failing test blocks the merge, so a bug never reaches users silently.', sample: 'dotnet test\nPassed! Failed: 0, Passed: 42, Total: 42' }
 ]
 
+// Memory animation
+const memTitle = 'Every test gets a fresh object'
+const memCode = `public class CartTests
+{
+    private readonly Cart _cart = new();
+
+    [Fact]
+    public void Add_increases_count()
+    {
+        _cart.Add("apple");
+        Assert.Equal(1, _cart.Count);
+    }
+
+    [Fact]
+    public void New_cart_is_empty()
+        => Assert.Equal(0, _cart.Count);
+}`
+const yT = (name, id) => [{ frame: 'xUnit runner', vars: [{ name: 'test', ref: id }] }, { frame: name, vars: [{ name: 'this', ref: id }] }]
+const yC1 = (count, g) => [{ id: '#1', type: 'CartTests', fields: [{ name: '_cart', ref: '#2' }], garbage: g }, { id: '#2', type: 'Cart', fields: [{ name: 'Count', value: count }], garbage: g }]
+const yC2 = [{ id: '#3', type: 'CartTests', fields: [{ name: '_cart', ref: '#4' }] }, { id: '#4', type: 'Cart', fields: [{ name: 'Count', value: '0' }] }]
+const memSteps = [
+  { line: 6, badge: 'test 1', text: 'For every test, xUnit creates a <b>new object</b> of the test class. The field initializer runs again, so we get a brand-new <code>Cart</code>.', stack: yT('Add_increases_count', '#1'), heap: yC1('0'), output: [] },
+  { line: 8, text: 'The test changes its own <code>Cart</code>: Count becomes 1.', stack: yT('Add_increases_count', '#1'), heap: yC1('1'), output: [] },
+  { line: 9, text: 'The assert passes and the test ends. These objects are no longer needed.', stack: yT('Add_increases_count', '#1'), heap: yC1('1'), output: ['passed  Add_increases_count'] },
+  { line: 13, badge: 'test 2', text: 'The next test gets a <b>new</b> <code>CartTests</code> object. The Cart the previous test changed is garbage now, so tests cannot affect each other.', stack: yT('New_cart_is_empty', '#3'), heap: [...yC1('1', true), ...yC2], output: ['passed  Add_increases_count'] },
+  { line: 14, text: 'Count is 0 and the test passes. The result is the same whatever order the tests run in. If tests really need shared state, xUnit has fixtures for that.', stack: yT('New_cart_is_empty', '#3'), heap: [...yC1('1', true), ...yC2], output: ['passed  Add_increases_count', 'passed  New_cart_is_empty'] }
+]
+
 const quiz = [
   { q: 'What are the three parts of a well-structured test?', options: ['Setup, Teardown, Report', 'Arrange, Act, Assert', 'Given, Then, Else', 'Build, Run, Deploy'], answer: 1, why: 'Arrange the inputs, Act by calling the code under test, Assert the outcome.' },
   { q: 'What is the difference between <code>[Fact]</code> and <code>[Theory]</code> in xUnit?', options: ['None', 'A Fact has no parameters; a Theory runs once per data row', 'A Theory is slower', 'Facts are for async code'], answer: 1, why: 'Theories with InlineData or MemberData test the same behavior across many inputs.' },
@@ -36,6 +64,10 @@ const quiz = [
 </script>
 
 <FlowAnim title="The test-driven loop" :stages="stages" />
+
+## What happens in memory
+
+<Stepper :title="memTitle" :code="memCode" :steps="memSteps" />
 
 ## Deep dive
 

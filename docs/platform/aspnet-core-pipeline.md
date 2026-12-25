@@ -37,16 +37,23 @@ app.MapGet("/orders/{id}", (int id) => new { id, total = 99 })
 
 app.Run();`
 
-const P = (...names) => names.map((n) => ({ frame: n, vars: [] }))
+// Memory: every middleware gets the same per-request HttpContext object.
+const CTX = { name: 'ctx', type: 'HttpContext', ref: '#1' }
+const V = { Timing: [CTX, { name: 'sw', type: 'Stopwatch', ref: '#2' }], Endpoint: [{ name: 'id', type: 'int', value: '7' }, { name: 'result', ref: '#4' }] }
+const P = (...names) => names.map((n) => ({ frame: n, vars: V[n] || [CTX] }))
+const C = (user, resp) => ({ id: '#1', type: 'HttpContext', fields: [{ name: 'Request', value: 'GET /orders/7' }, user ? { name: 'User', ref: '#3' } : { name: 'User', value: '-' }, { name: 'Response', value: resp || '-' }] })
+const SW = { id: '#2', type: 'Stopwatch', value: 'running' }
+const USER = { id: '#3', type: 'ClaimsPrincipal', fields: [{ name: 'Name', value: '"aysel"' }] }
+const RES = { id: '#4', type: '{ id, total }', fields: [{ name: 'id', value: '7' }, { name: 'total', value: '99' }] }
 const steps = [
-  { line: 1, text: 'Başlanğıcda middleware-lər <code>Use...</code> çağırdığınız <b>ardıcıllıqla</b> bir zəncirə yığılır. <code>GET /orders/7</code> request-i gəlir.', stack: P('Kestrel'), output: [] },
-  { line: 5, badge: '→ vaxt ölçmə', text: 'Birinci middleware saniyəölçəni işə salır, sonra <code>next()</code> çağırır. Onun kodu indi <b>dayanıb</b> və özündən sonrakı hər şeyi gözləyir.', stack: P('Kestrel', 'Timing'), output: [] },
-  { line: 10, badge: '→ exception handler-i', text: 'Exception handler-i qalan hissəni try/catch-ə bükür. Aşağıda nəsə exception atsa, xətanı təmiz 500 cavabına çevirir.', stack: P('Kestrel', 'Timing', 'ExceptionHandler'), output: [] },
-  { line: 11, badge: '→ autentifikasiya', text: 'Autentifikasiya cookie-ni və ya bearer tokeni oxuyur və <code>HttpContext.User</code>-i doldurur. O, "sən <b>kimsən</b>?" sualına cavab verir, amma heç kimi bloklamır.', stack: P('Kestrel', 'Timing', 'ExceptionHandler', 'Authentication'), output: [] },
-  { line: 12, badge: '→ avtorizasiya', text: 'Avtorizasiya endpoint-in siyasətini yoxlayır: "<b>sənə icazə varmı?</b>" Anonim istifadəçi burada 401 ilə <b>qısa qapanardı</b> və endpoint heç işləməzdi.', stack: P('Kestrel', 'Timing', 'ExceptionHandler', 'Authentication', 'Authorization'), output: [] },
-  { line: 14, badge: 'endpoint', text: 'Routing <code>/orders/{id}</code>-ni uyğunlaşdırdı və <code>id = 7</code> bağladı. Endpoint işləyir və cavaba JSON yazır.', stack: P('Kestrel', 'Timing', 'ExceptionHandler', 'Authentication', 'Authorization', 'Endpoint'), output: [] },
-  { line: 7, badge: '← geri çıxış', text: 'Cavab eyni middleware-lərdən tərs ardıcıllıqla <b>geri</b> keçir. Vaxt ölçən middleware <code>await next()</code>-dən sonra davam edir və müddəti log-a yazır.', stack: P('Kestrel', 'Timing'), output: ['/orders/7 took 3 ms'] },
-  { line: 16, text: 'Kestrel müştəriyə <code>{"id":7,"total":99}</code> ilə <code>200 OK</code> göndərir.', stack: P('Kestrel'), output: ['/orders/7 took 3 ms', 'HTTP 200 {"id":7,"total":99}'] }
+  { line: 1, text: 'Başlanğıcda middleware-lər <code>Use...</code> çağırdığınız <b>ardıcıllıqla</b> bir zəncirə yığılır. <code>GET /orders/7</code> request-i gəlir. Kestrel bu request üçün heap-də bir <b>HttpContext</b> object-i yaradır: request, user və response məlumatı orada toplanır.', stack: P('Kestrel'), heap: [C()], output: [] },
+  { line: 5, badge: '→ vaxt ölçmə', text: 'Birinci middleware saniyəölçəni işə salır, sonra <code>next()</code> çağırır. Onun kodu indi <b>dayanıb</b> və özündən sonrakı hər şeyi gözləyir.', stack: P('Kestrel', 'Timing'), heap: [C(), SW], output: [] },
+  { line: 10, badge: '→ exception handler-i', text: 'Exception handler-i qalan hissəni try/catch-ə bükür. Aşağıda nəsə exception atsa, xətanı təmiz 500 cavabına çevirir.', stack: P('Kestrel', 'Timing', 'ExceptionHandler'), heap: [C(), SW], output: [] },
+  { line: 11, badge: '→ autentifikasiya', text: 'Autentifikasiya cookie-ni və ya bearer tokeni oxuyur və <code>HttpContext.User</code>-i doldurur. O, "sən <b>kimsən</b>?" sualına cavab verir, amma heç kimi bloklamır. Heap-də <code>ClaimsPrincipal</code> yaranır və <code>ctx.User</code> ona işarə edir.', stack: P('Kestrel', 'Timing', 'ExceptionHandler', 'Authentication'), heap: [C(true), SW, USER], output: [] },
+  { line: 12, badge: '→ avtorizasiya', text: 'Avtorizasiya endpoint-in siyasətini yoxlayır: "<b>sənə icazə varmı?</b>" Anonim istifadəçi burada 401 ilə <b>qısa qapanardı</b> və endpoint heç işləməzdi.', stack: P('Kestrel', 'Timing', 'ExceptionHandler', 'Authentication', 'Authorization'), heap: [C(true), SW, USER], output: [] },
+  { line: 14, badge: 'endpoint', text: 'Routing <code>/orders/{id}</code>-ni uyğunlaşdırdı və <code>id = 7</code> bağladı. Endpoint işləyir və cavaba JSON yazır. Endpoint-in qaytardığı anonim object də heap-dədir. Hər middleware eyni <code>ctx</code>-ni (#1) görür: onlar məlumatı bir-birinə bu object vasitəsilə ötürür.', stack: P('Kestrel', 'Timing', 'ExceptionHandler', 'Authentication', 'Authorization', 'Endpoint'), heap: [C(true, '200 · JSON'), SW, USER, RES], output: [] },
+  { line: 7, badge: '← geri çıxış', text: 'Cavab eyni middleware-lərdən tərs ardıcıllıqla <b>geri</b> keçir. Vaxt ölçən middleware <code>await next()</code>-dən sonra davam edir və müddəti log-a yazır.', stack: P('Kestrel', 'Timing'), heap: [C(true, '200 · JSON'), SW, USER], output: ['/orders/7 took 3 ms'] },
+  { line: 16, text: 'Kestrel müştəriyə <code>{"id":7,"total":99}</code> ilə <code>200 OK</code> göndərir.', stack: P('Kestrel'), heap: [C(true, '200 · JSON'), USER], output: ['/orders/7 took 3 ms', 'HTTP 200 {"id":7,"total":99}'] }
 ]
 
 const quiz = [
@@ -57,7 +64,7 @@ const quiz = [
 ]
 </script>
 
-<Stepper title="GET /orders/7, içəri və çölə" :code="code" :steps="steps" :showHeap="false" />
+<Stepper title="GET /orders/7, içəri və çölə" :code="code" :steps="steps" />
 
 ## Dərinə
 

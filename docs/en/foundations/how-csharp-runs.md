@@ -49,6 +49,25 @@ const stages = [
   }
 ]
 
+// Memory animation
+const memTitle = 'Memory while the program runs'
+const memCode = `int year = 2026;
+string name = "Kodlab";
+var langs = new List<string> { "C#", "F#" };
+Console.WriteLine($"{name} {year} {langs.Count}");`
+const yS = (vars) => [{ frame: 'Main', vars }]
+const yYear = { name: 'year', type: 'int', value: '2026' }
+const yName = { name: 'name', type: 'string', ref: '#1' }
+const yLangs = { name: 'langs', type: 'List<string>', ref: '#2' }
+const yH = (g) => [{ id: '#1', type: 'string', value: '"Kodlab"', garbage: g }, { id: '#2', type: 'List<string>', fields: [{ name: '_items', ref: '#3' }, { name: '_size', value: '2' }], garbage: g }, { id: '#3', type: 'string[4]', fields: [{ name: '[0]', ref: '#4' }, { name: '[1]', ref: '#5' }, { name: '[2]', value: 'null' }, { name: '[3]', value: 'null' }], garbage: g }, { id: '#4', type: 'string', value: '"C#"', garbage: g }, { id: '#5', type: 'string', value: '"F#"', garbage: g }]
+const memSteps = [
+  { line: 1, text: 'When <code>Main</code> starts, its <b>frame</b> is created on the stack. An <code>int</code> is a small value and is stored right in that frame. Nothing goes to the heap.', stack: yS([yYear]), heap: [], output: [] },
+  { line: 2, text: 'A <code>string</code>, though, is an object: the text lives on the heap and <code>name</code> on the stack only holds a <b>reference</b> (an address) to it.', stack: yS([yYear, yName]), heap: [yH()[0]], output: [] },
+  { line: 3, badge: 'new', text: '<code>new</code> creates objects on the heap. The List is one object and its items sit in a separate <b>array</b>. Each string is its own object too; the array only holds references to them.', stack: yS([yYear, yName, yLangs]), heap: yH(), output: [] },
+  { line: 4, text: 'The interpolation builds a new piece of text and prints it. <code>langs.Count</code> is 2.', stack: yS([yYear, yName, yLangs]), heap: yH(), output: ['Kodlab 2026 2'] },
+  { line: 4, badge: 'Main ended', text: 'When <code>Main</code> ends, its frame is removed. Nothing references the heap objects any more, so they become <b>garbage</b> that the <b>garbage collector</b> can clean up.', stack: [], heap: yH(true), output: ['Kodlab 2026 2'] }
+]
+
 const quiz = [
   {
     q: 'What does the Roslyn compiler produce?',
@@ -72,6 +91,10 @@ const quiz = [
 </script>
 
 <FlowAnim title="From C# to the CPU" :stages="stages" />
+
+## What happens in memory
+
+<Stepper :title="memTitle" :code="memCode" :steps="memSteps" />
 
 ## Deep dive
 

@@ -28,6 +28,26 @@ const stages = [
   { title: 'Result', text: 'Each key comes from the highest layer that sets it.', sample: 'Email:Host     = smtp.mail.com   (Production json)\nEmail:Port     = 587             (env var)\nEmail:Password = s3cret          (user secrets)' }
 ]
 
+// Memory animation
+const memTitle = 'What a log call allocates'
+const memCode = `int orderId = 42;
+decimal total = 99.5m;
+
+logger.LogInformation("Order {Id} costs {Total}", orderId, total);
+
+logger.LogDebug("Cache miss for {Id}", orderId);   // Debug is off`
+const yS = [{ frame: 'Main', vars: [{ name: 'orderId', type: 'int', value: '42' }, { name: 'total', type: 'decimal', value: '99.5' }] }]
+const yA = (g) => [{ id: '#1', type: 'object[2]', fields: [{ name: '[0]', ref: '#2' }, { name: '[1]', ref: '#3' }], garbage: g }, { id: '#2', type: 'boxed int', value: '42', garbage: g }, { id: '#3', type: 'boxed decimal', value: '99.5', garbage: g }]
+const yMsg = (g) => ({ id: '#4', type: 'string', value: '"Order 42 costs 99.5"', garbage: g })
+const yB = (g) => [{ id: '#5', type: 'object[1]', fields: [{ name: '[0]', ref: '#6' }], garbage: g }, { id: '#6', type: 'boxed int', value: '42', garbage: g }]
+const memSteps = [
+  { line: 2, text: 'Both values are value types and sit on the stack. The heap is empty.', stack: yS, heap: [], output: [] },
+  { line: 4, badge: 'params object[]', text: '<code>LogInformation</code> takes its arguments as <code>params object[]</code>. So an array is created and both values are <b>boxed</b>: 3 allocations.', stack: yS, heap: yA(), output: [] },
+  { line: 4, text: 'The message is formatted and written. The finished text is a new string as well.', stack: yS, heap: [...yA(), yMsg()], output: ['info: Order 42 costs 99.5'] },
+  { line: 6, badge: 'Debug is off', text: 'The Debug level is off, so nothing will be written. But the array and the boxing happen <b>before the call</b>, so there are still 2 allocations. The earlier objects are garbage now.', stack: yS, heap: [...yA(true), yMsg(true), ...yB()], output: ['info: Order 42 costs 99.5'] },
+  { line: 6, text: 'Nothing was logged, yet the objects became garbage straight away. In hot code the <code>[LoggerMessage]</code> source generator prevents this: it checks the level first and passes the values without boxing.', stack: yS, heap: [...yA(true), yMsg(true), ...yB(true)], output: ['info: Order 42 costs 99.5'] }
+]
+
 const quiz = [
   { q: 'Both <code>appsettings.json</code> and an environment variable set <code>Email:Port</code>. Which wins?', options: ['appsettings.json', 'The environment variable', 'Whichever is larger', 'Startup fails'], answer: 1, why: 'Sources added later override earlier ones, and environment variables come after the JSON files.' },
   { q: 'How do you write the key <code>Email:Port</code> as an environment variable?', options: ['<code>Email.Port</code>', '<code>Email__Port</code>', '<code>Email:Port</code> only', '<code>EMAIL-PORT</code>'], answer: 1, why: 'Colons aren\'t allowed in many shells, so a double underscore stands for the section separator.' },
@@ -37,6 +57,10 @@ const quiz = [
 </script>
 
 <FlowAnim title="Configuration layers, bottom to top" :stages="stages" />
+
+## What happens in memory
+
+<Stepper :title="memTitle" :code="memCode" :steps="memSteps" />
 
 ## Deep dive
 

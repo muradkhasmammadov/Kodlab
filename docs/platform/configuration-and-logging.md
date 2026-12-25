@@ -28,6 +28,26 @@ const stages = [
   { title: 'Nəticə', text: 'Hər açar onu təyin edən ən yuxarı təbəqədən gəlir.', sample: 'Email:Host     = smtp.mail.com   (Production json)\nEmail:Port     = 587             (environment variable-ı)\nEmail:Password = s3cret          (istifadəçi sirləri)' }
 ]
 
+// Memory animation
+const memTitle = 'Log yazmaq nə qədər yaddaş ayırır'
+const memCode = `int orderId = 42;
+decimal total = 99.5m;
+
+logger.LogInformation("Order {Id} costs {Total}", orderId, total);
+
+logger.LogDebug("Cache miss for {Id}", orderId);   // Debug is off`
+const yS = [{ frame: 'Main', vars: [{ name: 'orderId', type: 'int', value: '42' }, { name: 'total', type: 'decimal', value: '99.5' }] }]
+const yA = (g) => [{ id: '#1', type: 'object[2]', fields: [{ name: '[0]', ref: '#2' }, { name: '[1]', ref: '#3' }], garbage: g }, { id: '#2', type: 'boxed int', value: '42', garbage: g }, { id: '#3', type: 'boxed decimal', value: '99.5', garbage: g }]
+const yMsg = (g) => ({ id: '#4', type: 'string', value: '"Order 42 costs 99.5"', garbage: g })
+const yB = (g) => [{ id: '#5', type: 'object[1]', fields: [{ name: '[0]', ref: '#6' }], garbage: g }, { id: '#6', type: 'boxed int', value: '42', garbage: g }]
+const memSteps = [
+  { line: 2, text: 'Hər iki dəyər value type-dır və stack-dədir. Heap boşdur.', stack: yS, heap: [], output: [] },
+  { line: 4, badge: 'params object[]', text: '<code>LogInformation</code> argument-ləri <code>params object[]</code> kimi qəbul edir. Ona görə array yaranır və hər iki dəyər <b>boxing</b> olunur: 3 allocation.', stack: yS, heap: yA(), output: [] },
+  { line: 4, text: 'Mesaj formatlanıb yazılır. Hazır mətn də yeni string-dir.', stack: yS, heap: [...yA(), yMsg()], output: ['info: Order 42 costs 99.5'] },
+  { line: 6, badge: 'Debug söndürülüb', text: 'Debug səviyyəsi söndürülüb, heç nə yazılmayacaq. Amma array və boxing <b>çağırışdan əvvəl</b> baş verir, ona görə 2 allocation yenə də olur. Əvvəlki object-lər artıq garbage-dir.', stack: yS, heap: [...yA(true), yMsg(true), ...yB()], output: ['info: Order 42 costs 99.5'] },
+  { line: 6, text: 'Log yazılmadı, object-lər isə dərhal garbage oldu. Tez-tez işləyən kodda bunun qarşısını <code>[LoggerMessage]</code> source generator-u alır: o, səviyyəni əvvəlcə yoxlayır və dəyərləri boxing etmədən ötürür.', stack: yS, heap: [...yA(true), yMsg(true), ...yB(true)], output: ['info: Order 42 costs 99.5'] }
+]
+
 const quiz = [
   { q: '<code>Email:Port</code>-u həm <code>appsettings.json</code>, həm də environment variable-ı təyin edir. Hansı qalib gəlir?', options: ['appsettings.json', 'Environment variable-ı', 'Hansı böyükdürsə', 'Başlanğıc uğursuz olur'], answer: 1, why: 'Sonra əlavə olunan mənbələr əvvəlkilərin üstündən yazır, environment variable-ları isə JSON fayllarından sonra gəlir.' },
   { q: '<code>Email:Port</code> açarını environment variable-ı kimi necə yazırsınız?', options: ['<code>Email.Port</code>', '<code>Email__Port</code>', 'Yalnız <code>Email:Port</code>', '<code>EMAIL-PORT</code>'], answer: 1, why: 'Bir çox shell-də iki nöqtəyə icazə verilmir, ona görə ikiqat alt xətt bölmə ayırıcısını əvəz edir.' },
@@ -37,6 +57,10 @@ const quiz = [
 </script>
 
 <FlowAnim title="Configuration təbəqələri, aşağıdan yuxarı" :stages="stages" />
+
+## Yaddaşda nə baş verir
+
+<Stepper :title="memTitle" :code="memCode" :steps="memSteps" />
 
 ## Dərinə
 

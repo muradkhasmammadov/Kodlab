@@ -29,6 +29,29 @@ const stages = [
   { title: 'Yaradılmış kod', text: 'Nəticə adi, birbaşa koddur, icra zamanı heç bir axtarış yoxdur. Sürətlidir, trimming üçün təhlükəsizdir, AOT-a uyğundur və onu IDE-nizdə açıb oxuya bilərsiniz.', sample: '// yaradılmış\nwriter.WriteString("user_name", value.Name);' }
 ]
 
+// Memory animation
+const memTitle = 'Reflection və boxing'
+const memCode = `var order = new Order { Total = 99.5m };
+
+PropertyInfo prop = typeof(Order).GetProperty("Total")!;
+object? value = prop.GetValue(order);
+decimal total = (decimal)value!;
+
+prop.SetValue(order, 120m);`
+const yO = (t) => ({ id: '#1', type: 'Order', fields: [{ name: 'Total', value: t }] })
+const yP = { id: '#2', type: 'PropertyInfo', fields: [{ name: 'Name', value: '"Total"' }, { name: 'PropertyType', value: 'decimal' }] }
+const yBox = (id, v, g) => ({ id, type: 'boxed decimal', value: v, garbage: g })
+const yOrder = { name: 'order', type: 'Order', ref: '#1' }
+const yProp = { name: 'prop', type: 'PropertyInfo', ref: '#2' }
+const yS = (...vars) => [{ frame: 'Main', vars }]
+const memSteps = [
+  { line: 1, text: 'Adi object: <code>Total</code> decimal field-i object-in içindədir.', stack: yS(yOrder), heap: [yO('99.5')] },
+  { line: 3, text: 'Reflection tip haqqında məlumatı da <b>object</b> kimi verir: <code>PropertyInfo</code> heap-dədir. .NET onu cache edir, amma ilk axtarış iş görür.', stack: yS(yOrder, yProp), heap: [yO('99.5'), yP] },
+  { line: 4, badge: 'boxing', text: '<code>GetValue</code> property-nin tipini compile zamanı bilmir, ona görə <code>object</code> qaytarır: decimal <b>boxing</b> olunur və yeni object yaranır.', stack: yS(yOrder, yProp, { name: 'value', type: 'object', ref: '#3' }), heap: [yO('99.5'), yP, yBox('#3', '99.5')] },
+  { line: 5, badge: 'unboxing', text: 'Cast (unboxing) dəyəri stack-ə kopyalayır. Box object-i artıq lazım deyil.', stack: yS(yOrder, yProp, { name: 'total', type: 'decimal', value: '99.5' }), heap: [yO('99.5'), yP, yBox('#3', '99.5', true)] },
+  { line: 7, badge: 'boxing', text: '<code>SetValue</code> də dəyəri <code>object</code> kimi alır, ona görə 120m yenidən boxing olunur. Birbaşa <code>order.Total = 120m</code> heç nə ayırmazdı. Source generator-lar bu cür kodu compile zamanı adi, tipli koda çevirir.', stack: yS(yOrder, yProp, { name: 'total', type: 'decimal', value: '99.5' }), heap: [yO('120'), yP, yBox('#3', '99.5', true), yBox('#4', '120', true)] }
+]
+
 const quiz = [
   { q: '<code>[Obsolete]</code> kimi attribute özü-özlüyündə nə edir?', options: ['Method-un necə işlədiyini dəyişir', 'Heç nə, ta ki bir alət (compiler, framework və ya reflection) onu oxuyana qədər', 'Method-u silir', 'Onu private edir'], answer: 1, why: 'Attribute-lər metadata-dır. Compiler <code>[Obsolete]</code>-i oxuyur və xəbərdarlıq verir; digər attribute-ləri framework-lər oxuyur.' },
   { q: 'Reflection Native AOT və trimming üçün niyə problemdir?', options: ['Problem deyil', 'İcra zamanı yalnız adla müraciət olunan member-lər istifadə olunmamış görünür, ona görə trimmer onları silə bilər', 'Reflection-a internet lazımdır', 'AOT-da tip yoxdur'], answer: 1, why: 'Trimmer static reference-ləri təhlil edir. <code>GetProperty</code>-yə ötürülən <code>"Name"</code> kimi string-lər ona görünmür.' },
@@ -38,6 +61,10 @@ const quiz = [
 </script>
 
 <FlowAnim title="Kodunuzu məlumat kimi oxumağın iki yolu" :stages="stages" />
+
+## Yaddaşda nə baş verir
+
+<Stepper :title="memTitle" :code="memCode" :steps="memSteps" />
 
 ## Dərinə
 

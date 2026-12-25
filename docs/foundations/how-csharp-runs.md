@@ -49,6 +49,25 @@ const stages = [
   }
 ]
 
+// Memory animation
+const memTitle = 'Proqram işləyəndə yaddaş'
+const memCode = `int year = 2026;
+string name = "Kodlab";
+var langs = new List<string> { "C#", "F#" };
+Console.WriteLine($"{name} {year} {langs.Count}");`
+const yS = (vars) => [{ frame: 'Main', vars }]
+const yYear = { name: 'year', type: 'int', value: '2026' }
+const yName = { name: 'name', type: 'string', ref: '#1' }
+const yLangs = { name: 'langs', type: 'List<string>', ref: '#2' }
+const yH = (g) => [{ id: '#1', type: 'string', value: '"Kodlab"', garbage: g }, { id: '#2', type: 'List<string>', fields: [{ name: '_items', ref: '#3' }, { name: '_size', value: '2' }], garbage: g }, { id: '#3', type: 'string[4]', fields: [{ name: '[0]', ref: '#4' }, { name: '[1]', ref: '#5' }, { name: '[2]', value: 'null' }, { name: '[3]', value: 'null' }], garbage: g }, { id: '#4', type: 'string', value: '"C#"', garbage: g }, { id: '#5', type: 'string', value: '"F#"', garbage: g }]
+const memSteps = [
+  { line: 1, text: '<code>Main</code> işə düşəndə stack-də onun <b>çərçivəsi</b> yaranır. <code>int</code> kiçik dəyərdir və birbaşa həmin çərçivədə saxlanılır. Heap-ə heç nə getmir.', stack: yS([yYear]), heap: [], output: [] },
+  { line: 2, text: '<code>string</code> isə object-dir: mətn heap-də yaşayır, stack-dəki <code>name</code> yalnız ona <b>reference</b> (ünvan) saxlayır.', stack: yS([yYear, yName]), heap: [yH()[0]], output: [] },
+  { line: 3, badge: 'new', text: '<code>new</code> heap-də object yaradır. List özü bir object-dir, elementləri isə ayrıca <b>array</b>-dədir. Hər string də öz object-idir, array yalnız onlara reference saxlayır.', stack: yS([yYear, yName, yLangs]), heap: yH(), output: [] },
+  { line: 4, text: 'Interpolation yeni mətn qurur və çap edir. <code>langs.Count</code> 2-dir.', stack: yS([yYear, yName, yLangs]), heap: yH(), output: ['Kodlab 2026 2'] },
+  { line: 4, badge: 'Main bitdi', text: '<code>Main</code> bitəndə onun çərçivəsi silinir. Heap-dəki object-lərə artıq heç bir reference qalmır, onlar <b>garbage</b> olur və <b>garbage collector</b> onları təmizləyə bilər.', stack: [], heap: yH(true), output: ['Kodlab 2026 2'] }
+]
+
 const quiz = [
   {
     q: 'Roslyn compiler-i nə yaradır?',
@@ -72,6 +91,10 @@ const quiz = [
 </script>
 
 <FlowAnim title="C#-dan prosessora qədər" :stages="stages" />
+
+## Yaddaşda nə baş verir
+
+<Stepper :title="memTitle" :code="memCode" :steps="memSteps" />
 
 ## Dərinə
 

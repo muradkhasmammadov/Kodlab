@@ -45,7 +45,7 @@ const callSteps = [
   { line: 15, badge: 'depth 1', text: 'The program starts in <code>Main</code>. Its frame holds <code>answer</code>, which has no value yet.', stack: [M('?')], output: [] },
   { line: 7, badge: 'push', text: 'Calling <code>SumOfSquares(2, 3)</code> <b>pushes a new frame</b>. The arguments 2 and 3 are <b>copied</b> into the parameters <code>a</code> and <code>b</code>. <code>Main</code> is paused and waits underneath.', stack: [M('?'), S('?')], output: [] },
   { line: 9, badge: 'push', text: 'To work out <code>total</code>, the method first needs <code>Square(a)</code>. Another frame goes on top, with <code>x = 2</code>.', stack: [M('?'), S('?'), Q('2', '?')], output: [] },
-  { line: 3, badge: 'depth 3', text: '<code>Square</code> computes 2 × 2 = <b>4</b>. Only the <b>top</b> frame is running. The two below it are frozen mid-line.', stack: [M('?'), S('?'), Q('2', '4')], output: [] },
+  { line: 3, badge: 'depth 3', text: '<code>Square</code> computes 2 × 2 = <b>4</b>. Only the <b>top</b> frame is running. The two below it are frozen mid-line. The heap is empty: these frames hold nothing but <code>int</code>s.', stack: [M('?'), S('?'), Q('2', '4')], output: [] },
   { line: 4, badge: 'pop', text: '<code>return result;</code> hands <b>4</b> back to the caller, and the whole <code>Square</code> frame is <b>thrown away</b>. <code>x</code> and <code>result</code> no longer exist.', stack: [M('?'), S('?', '4')], output: [] },
   { line: 9, badge: 'push', text: 'Back in <code>SumOfSquares</code>, it is now time for <code>Square(b)</code>. A <b>brand-new</b> <code>Square</code> frame is pushed, with <code>x = 3</code>. Nothing is left over from the previous call.', stack: [M('?'), S('?', '4'), Q('3', '?')], output: [] },
   { line: 4, badge: 'pop', text: '3 × 3 = <b>9</b> is returned and the frame pops off.', stack: [M('?'), S('?', '4')], output: [] },
@@ -78,7 +78,7 @@ const refSteps = [
   { line: 1, badge: 'copy', text: '<code>AddTen(score)</code> <b>copies</b> the value 5 into a new variable <code>n</code> inside the new frame. The two variables have nothing to do with each other after this.', stack: [sc('5'), { frame: 'AddTen', vars: [{ name: 'n', type: 'int', value: '5' }] }], output: [] },
   { line: 3, text: '<code>n</code> becomes 15, but only the <b>copy</b> changed. <code>score</code> is still 5.', stack: [sc('5'), { frame: 'AddTen', vars: [{ name: 'n', type: 'int', value: '15' }] }], output: [] },
   { line: 14, badge: 'pop', text: 'The frame pops and the 15 is lost with it. <code>score</code> is still <b>5</b>.', stack: [sc('5')], output: [] },
-  { line: 6, badge: 'alias', text: 'With <code>ref</code>, no copy is made. <code>n</code> is just <b>another name for <code>score</code></b>, which lives in Main\'s frame.', stack: [sc('5'), { frame: 'AddTenRef', vars: [{ name: 'n', type: 'ref int', value: '→ score' }] }], output: [] },
+  { line: 6, badge: 'alias', text: 'With <code>ref</code>, no copy is made. <code>n</code> is just <b>another name for <code>score</code></b>, which lives in Main\'s frame. Nothing goes to the heap: <code>ref</code> creates no object, it just points at an existing variable on the stack.', stack: [sc('5'), { frame: 'AddTenRef', vars: [{ name: 'n', type: 'ref int', value: '→ score' }] }], output: [] },
   { line: 8, text: 'Adding 10 to <code>n</code> really changes <code>score</code>, so it becomes <b>15</b>.', stack: [sc('15'), { frame: 'AddTenRef', vars: [{ name: 'n', type: 'ref int', value: '→ score' }] }], output: [] },
   { line: 16, badge: 'pop', text: 'The frame pops, but the change stays because it was made to <code>score</code> itself. The program prints <b>15</b>.', stack: [sc('15')], output: ['15'] }
 ]
@@ -91,7 +91,7 @@ const quiz = [
 ]
 </script>
 
-<Stepper title="Three methods, one stack" :code="callCode" :steps="callSteps" :showHeap="false" />
+<Stepper title="Three methods, one stack" :code="callCode" :steps="callSteps" />
 
 Notice that `Square` was called **twice**, and each call got its **own, fresh frame**. A method keeps no memory between calls unless you store something outside it, such as in a field.
 
@@ -121,7 +121,7 @@ static int Add(int a, int b) => a + b;
 
 By default C# **copies** each argument into its parameter. Watch what that means, and how `ref` changes it:
 
-<Stepper title="Copy vs ref" :code="refCode" :steps="refSteps" :showHeap="false" />
+<Stepper title="Copy vs ref" :code="refCode" :steps="refSteps" />
 
 ::: tip Reference types are still copied
 When you pass an object, such as a `List<int>`, the **reference** is copied, not the object. Both variables point to the **same object on the heap**, so changes to the object are visible to the caller. Assigning a new object to the parameter is not. See [Stack, heap & references](/en/memory/value-vs-reference).

@@ -27,6 +27,34 @@ const stages = [
   { title: 'Həmişə işə sal', text: 'Testlər CI-da hər build-də və hər pull request-də işləyir. Uğursuz test birləşdirməni bloklayır, ona görə səhv heç vaxt istifadəçilərə səssizcə çatmır.', sample: 'dotnet test\nPassed! Failed: 0, Passed: 42, Total: 42' }
 ]
 
+// Memory animation
+const memTitle = 'Hər test təzə object alır'
+const memCode = `public class CartTests
+{
+    private readonly Cart _cart = new();
+
+    [Fact]
+    public void Add_increases_count()
+    {
+        _cart.Add("apple");
+        Assert.Equal(1, _cart.Count);
+    }
+
+    [Fact]
+    public void New_cart_is_empty()
+        => Assert.Equal(0, _cart.Count);
+}`
+const yT = (name, id) => [{ frame: 'xUnit runner', vars: [{ name: 'test', ref: id }] }, { frame: name, vars: [{ name: 'this', ref: id }] }]
+const yC1 = (count, g) => [{ id: '#1', type: 'CartTests', fields: [{ name: '_cart', ref: '#2' }], garbage: g }, { id: '#2', type: 'Cart', fields: [{ name: 'Count', value: count }], garbage: g }]
+const yC2 = [{ id: '#3', type: 'CartTests', fields: [{ name: '_cart', ref: '#4' }] }, { id: '#4', type: 'Cart', fields: [{ name: 'Count', value: '0' }] }]
+const memSteps = [
+  { line: 6, badge: 'test 1', text: 'Hər test üçün xUnit test class-ının <b>yeni object-ini</b> yaradır. Field initializer yenidən işləyir, ona görə təzə <code>Cart</code> alırıq.', stack: yT('Add_increases_count', '#1'), heap: yC1('0'), output: [] },
+  { line: 8, text: 'Test öz <code>Cart</code>-ını dəyişir: Count 1 olur.', stack: yT('Add_increases_count', '#1'), heap: yC1('1'), output: [] },
+  { line: 9, text: 'Assert keçir və test bitir. Bu object-lərə artıq ehtiyac yoxdur.', stack: yT('Add_increases_count', '#1'), heap: yC1('1'), output: ['passed  Add_increases_count'] },
+  { line: 13, badge: 'test 2', text: 'Növbəti test <b>yeni</b> <code>CartTests</code> object-i alır. Əvvəlki testin dəyişdirdiyi Cart artıq garbage-dir, ona görə testlər bir-birinə təsir etmir.', stack: yT('New_cart_is_empty', '#3'), heap: [...yC1('1', true), ...yC2], output: ['passed  Add_increases_count'] },
+  { line: 14, text: 'Count 0-dır və test keçir. Test-lər hansı ardıcıllıqla işləsə də nəticə eyni olur. Testlər arasında paylaşılan vəziyyət lazımdırsa, xUnit-də bunun üçün fixture var.', stack: yT('New_cart_is_empty', '#3'), heap: [...yC1('1', true), ...yC2], output: ['passed  Add_increases_count', 'passed  New_cart_is_empty'] }
+]
+
 const quiz = [
   { q: 'Yaxşı qurulmuş testin üç hissəsi hansılardır?', options: ['Setup, Teardown, Report', 'Arrange, Act, Assert', 'Given, Then, Else', 'Build, Run, Deploy'], answer: 1, why: 'Girişləri hazırla (Arrange), test olunan kodu çağır (Act), nəticəni yoxla (Assert).' },
   { q: 'xUnit-də <code>[Fact]</code> ilə <code>[Theory]</code> arasında fərq nədir?', options: ['Heç biri', 'Fact-ın parameter-i yoxdur; Theory hər məlumat sətri üçün bir dəfə işləyir', 'Theory daha yavaşdır', 'Fact-lar async kod üçündür'], answer: 1, why: 'InlineData və ya MemberData ilə Theory-lər eyni davranışı çoxlu girişlər üzrə yoxlayır.' },
@@ -36,6 +64,10 @@ const quiz = [
 </script>
 
 <FlowAnim title="Testlə idarə olunan dövrə" :stages="stages" />
+
+## Yaddaşda nə baş verir
+
+<Stepper :title="memTitle" :code="memCode" :steps="memSteps" />
 
 ## Dərinə
 

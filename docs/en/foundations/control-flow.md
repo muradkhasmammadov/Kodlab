@@ -30,7 +30,7 @@ Console.WriteLine("Done");`
 
 const t = (v) => [{ frame: 'Main', vars: [{ name: 'temp', type: 'int', value: v }] }]
 const ifSteps = [
-  { line: 1, text: 'We store <b>24</b> in <code>temp</code>.', stack: t('24'), output: [] },
+  { line: 1, text: 'We store <b>24</b> in <code>temp</code>. Look at the heap: it is empty. Small values like <code>int</code> are stored right on the stack.', stack: t('24'), output: [] },
   { line: 3, badge: 'temp > 30 → false', text: 'The program asks the first question. Is 24 greater than 30? <b>No</b>, so the line under this <code>if</code> is <b>skipped</b>.', stack: t('24'), output: [] },
   { line: 5, badge: 'temp > 20 → true', text: 'Because the first question failed, C# tries the <code>else if</code>. Is 24 greater than 20? <b>Yes.</b>', stack: t('24'), output: [] },
   { line: 6, text: 'Its line runs and prints <b>Warm</b>.', stack: t('24'), output: ['Warm'] },
@@ -64,7 +64,7 @@ const loopSteps = [
   { line: 3, badge: 'i++ → 3 · 3 <= 3 → true', text: '<code>i</code> becomes 3. Is 3 ≤ 3? Yes, so there is one more round.', stack: s('3', '3'), output: [] },
   { line: 5, badge: 'round 3', text: '3 + 3 = <b>6</b>.', stack: s('6', '3'), output: [] },
   { line: 3, badge: 'i++ → 4 · 4 <= 3 → false', text: '<code>i</code> becomes 4. Is 4 ≤ 3? <b>No</b>, so the loop ends. <code>i</code> only existed inside the loop, so it disappears.', stack: s('6'), output: [] },
-  { line: 8, text: 'The program continues after the loop and prints <b>6</b>. The body ran exactly <b>3</b> times.', stack: s('6'), output: ['6'] }
+  { line: 8, text: 'The program continues after the loop and prints <b>6</b>. The body ran exactly <b>3</b> times. The heap stayed empty for the whole loop: <code>sum</code> and <code>i</code> lived on the stack and nothing was allocated.', stack: s('6'), output: ['6'] }
 ]
 
 const quiz = [
@@ -75,7 +75,7 @@ const quiz = [
 ]
 </script>
 
-<Stepper title="if / else if / else" :code="ifCode" :steps="ifSteps" :showHeap="false" />
+<Stepper title="if / else if / else" :code="ifCode" :steps="ifSteps" />
 
 Only **one** branch of an `if … else if … else` chain ever runs: the **first** one whose condition is true. Order matters. If you checked `temp > 20` first, a temperature of 35 would print "Warm".
 
@@ -85,7 +85,7 @@ Only **one** branch of an `if … else if … else` chain ever runs: the **first
 
 ## Watch it: a loop, round by round
 
-<Stepper title="Adding 1 + 2 + 3 with a for loop" :code="loopCode" :steps="loopSteps" :showHeap="false" />
+<Stepper title="Adding 1 + 2 + 3 with a for loop" :code="loopCode" :steps="loopSteps" />
 
 ## Deep dive
 

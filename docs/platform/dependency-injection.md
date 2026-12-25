@@ -27,6 +27,41 @@ const stages = [
   { title: 'Dispose', text: 'Request bitəndə scope dispose olunur, onunla birlikdə <code>IDisposable</code> reallaşdıran bütün scoped və transient object-lər də, məsələn, verilənlər bazası bağlantıları.', sample: 'scope.Dispose()  → AppDbContext.Dispose()' }
 ]
 
+// Memory animation
+const memTitle = 'Lifetime-lar heap-də'
+const memCode = `services.AddSingleton<IClock, SystemClock>();
+services.AddScoped<AppDbContext>();
+services.AddTransient<IEmailSender, SmtpSender>();
+
+var s1 = provider.CreateScope();             // request 1
+var c1 = s1.ServiceProvider.GetRequiredService<IClock>();
+var d1 = s1.ServiceProvider.GetRequiredService<AppDbContext>();
+var d2 = s1.ServiceProvider.GetRequiredService<AppDbContext>();
+var e1 = s1.ServiceProvider.GetRequiredService<IEmailSender>();
+var e2 = s1.ServiceProvider.GetRequiredService<IEmailSender>();
+
+var s2 = provider.CreateScope();             // request 2
+var c2 = s2.ServiceProvider.GetRequiredService<IClock>();
+var d3 = s2.ServiceProvider.GetRequiredService<AppDbContext>();
+s1.Dispose();`
+const yV = (n, r) => ({ name: n, ref: r })
+const yS = (...vars) => [{ frame: 'Main', vars }]
+const yClock = { id: '#1', type: 'SystemClock (singleton)', value: 'one per app' }
+const ySc1 = (g, empty) => ({ id: '#2', type: 'scope 1', fields: [empty ? { name: 'AppDbContext', value: '-' } : { name: 'AppDbContext', ref: '#3' }], garbage: g })
+const yDb1 = (g) => ({ id: '#3', type: 'AppDbContext', value: 'scope 1', garbage: g })
+const yE = (id, g) => ({ id, type: 'SmtpSender', value: 'transient', garbage: g })
+const ySc2 = { id: '#6', type: 'scope 2', fields: [{ name: 'AppDbContext', ref: '#7' }] }
+const yDb2 = { id: '#7', type: 'AppDbContext', value: 'scope 2' }
+const memSteps = [
+  { line: 3, badge: 'qeydiyyat', text: 'Qeydiyyat yalnız <b>resept</b> yazır: hansı interface üçün hansı class və nə qədər yaşasın. Hələ heç bir object yaranmayıb, heap boşdur.', stack: [], heap: [] },
+  { line: 5, badge: 'scope 1', text: 'ASP.NET Core hər HTTP request üçün yeni <b>scope</b> yaradır. Burada bunu əl ilə edirik.', stack: yS(yV('s1', '#2')), heap: [ySc1(false, true)] },
+  { line: 6, badge: 'singleton', text: 'Singleton ilk dəfə istənəndə yaranır və <b>tətbiq boyu</b> yaşayır.', stack: yS(yV('s1', '#2'), yV('c1', '#1')), heap: [yClock, ySc1(false, true)] },
+  { line: 8, badge: 'scoped', text: 'Scoped: eyni scope daxilində hər dəfə <b>eyni object</b>. <code>d1</code> və <code>d2</code> hər ikisi #3-ə işarə edir.', stack: yS(yV('s1', '#2'), yV('c1', '#1'), yV('d1', '#3'), yV('d2', '#3')), heap: [yClock, ySc1(), yDb1()] },
+  { line: 10, badge: 'transient', text: 'Transient: hər istəyəndə <b>yeni object</b>. İki çağırış, iki ayrı <code>SmtpSender</code>.', stack: yS(yV('s1', '#2'), yV('c1', '#1'), yV('d1', '#3'), yV('d2', '#3'), yV('e1', '#4'), yV('e2', '#5')), heap: [yClock, ySc1(), yDb1(), yE('#4'), yE('#5')] },
+  { line: 14, badge: 'scope 2', text: 'İkinci scope (ikinci request): singleton yenə <b>eyni</b> #1-dir, amma <code>AppDbContext</code> bu scope üçün <b>təzə</b> object-dir (#7).', stack: yS(yV('s1', '#2'), yV('d1', '#3'), yV('e1', '#4'), yV('e2', '#5'), yV('s2', '#6'), yV('c2', '#1'), yV('d3', '#7')), heap: [yClock, ySc1(), yDb1(), yE('#4'), yE('#5'), ySc2, yDb2] },
+  { line: 15, badge: 'Dispose', text: 'Request bitəndə scope Dispose olunur. Onun yaratdığı scoped və transient object-lər Dispose olunur (<code>IDisposable</code>-dırsa) və garbage olur. Singleton isə yaşamağa davam edir.', stack: yS(yV('s2', '#6'), yV('c2', '#1'), yV('d3', '#7')), heap: [yClock, ySc1(true), yDb1(true), yE('#4', true), yE('#5', true), ySc2, yDb2] }
+]
+
 const quiz = [
   { q: 'Veb tətbiqdə EF Core <code>DbContext</code> üçün hansı lifetime düzgündür?', options: ['Singleton', 'Scoped', 'Transient', 'Static'], answer: 1, why: 'DbContext bir iş vahidi üçün dəyişiklikləri izləyir və thread üçün təhlükəsiz deyil, ona görə hər request-ə bir (scoped) standartdır.' },
   { q: 'Singleton öz constructor-unda scoped service qəbul edir. Problem nədir?', options: ['Heç biri', 'Scoped service əbədi tutulur və öz scope-undan çox yaşayır (captive dependency)', 'Daha yavaşdır', 'Scoped service-lərin constructor-u ola bilməz'], answer: 1, why: 'Singleton bütün tətbiq boyu yaşayır, ona görə "hər request-ə bir" object bütün sorğular arasında paylaşılır. Development mühitində container sizi xəbərdar etmək üçün exception atır.' },
@@ -36,6 +71,10 @@ const quiz = [
 </script>
 
 <FlowAnim title="Qeydiyyatdan hazır object-ə" :stages="stages" />
+
+## Yaddaşda nə baş verir
+
+<Stepper :title="memTitle" :code="memCode" :steps="memSteps" />
 
 ## Dərinə
 

@@ -25,6 +25,35 @@ const stages = [
   { title: 'Düzəlt və sübut et', text: 'Simptomu yox, səbəbi düzəldin, sonra uğursuz testi (indi yaşıl) və bütün test dəstini işə salın.', sample: 'if (cart.Items.Count == 0)\n    return Results.BadRequest("Cart is empty");' }
 ]
 
+// Memory animation
+const memTitle = 'Memory leak: static event object-ləri saxlayır'
+const memCode = `static class Clock
+{
+    public static event Action? Tick;
+}
+
+class Widget
+{
+    public Widget() => Clock.Tick += OnTick;
+    void OnTick() { }
+}
+
+for (int i = 0; i < 3; i++)
+{
+    var w = new Widget();
+}
+GC.Collect();`
+const yS = (i, w) => [{ frame: 'Main', vars: [...(i ? [{ name: 'i', type: 'int', value: i }] : []), ...(w ? [{ name: 'w', type: 'Widget', ref: w }] : [])] }]
+const yW = (id) => ({ id, type: 'Widget', value: 'subscribed' })
+const yD = (...ids) => ({ id: '#1', type: 'Tick (static event)', fields: ids.map((r, k) => ({ name: 'handler ' + (k + 1), ref: r })) })
+const memSteps = [
+  { line: 12, text: 'Static field və event-lər proses boyu yaşayır. GC onları <b>root</b> sayır: onlardan çatıla bilən hər şey də yaşayır.', stack: yS('0'), heap: [] },
+  { line: 8, badge: 'subscribe', text: 'Constructor widget-i static <code>Tick</code> event-inə subscribe edir. İndi event-in delegate-i (#1) widget-ə reference saxlayır.', stack: yS('0', '#2'), heap: [yD('#2'), yW('#2')] },
+  { line: 14, badge: 'i = 2', text: 'Hər dövrədə yeni widget yaranır və subscribe olur. <code>w</code> hər dəfə yenisinə işarə edir, amma köhnələri event hələ də saxlayır.', stack: yS('2', '#4'), heap: [yD('#2', '#3', '#4'), yW('#2'), yW('#3'), yW('#4')] },
+  { line: 16, badge: 'GC.Collect()', text: 'Loop bitdi, <code>w</code> artıq yoxdur. Amma GC heç birini toplaya bilmir: static event hər üçünə reference saxlayır. Heç biri garbage deyil. Bu, klassik <b>memory leak</b>-dir.', stack: yS(), heap: [yD('#2', '#3', '#4'), yW('#2'), yW('#3'), yW('#4')] },
+  { line: 16, badge: 'diaqnoz', text: '<code>dotnet-counters</code>-də bu, heap ölçüsünün durmadan artması kimi görünür. <code>dotnet-gcdump</code> isə object-ləri hansı root-un saxladığını göstərir. Həll: widget-in işi bitəndə <code>Clock.Tick -= OnTick</code>.', stack: yS(), heap: [yD('#2', '#3', '#4'), yW('#2'), yW('#3'), yW('#4')] }
+]
+
 const quiz = [
   { q: 'Stack trace-də adətən problemə ilk hansı sətir işarə edir?', options: ['Sonuncu sətir', 'Sizin öz kodunuzda olan ən yuxarı sətir', 'System.Linq-dən istənilən sətir', 'Sətirlərin sayı'], answer: 1, why: 'Yuxarı hissə exception-ın harada atıldığını göstərir. Kodunuzdan yuxarıdakı framework çərçivələri hansı çağırışın uğursuz olduğunu, sizin çərçivəniz isə onun niyə belə çağırıldığını deyir.' },
   { q: '<b>Şərtli breakpoint</b> nə edir?', options: ['Yalnız ifadə doğru olanda dayanır, məsələn, <code>order.Id == 42</code>', 'Hər sətirdə dayanır', 'Yalnız Release build-ində dayanır', 'Özünü silir'], answer: 0, why: 'Yalnız bir elementin səhv davrandığı minlərlə dövrəli loop-lar üçün idealdır.' },
@@ -34,6 +63,10 @@ const quiz = [
 </script>
 
 <FlowAnim title="Debugging təxmin yox, dövrədir" :stages="stages" />
+
+## Yaddaşda nə baş verir
+
+<Stepper :title="memTitle" :code="memCode" :steps="memSteps" />
 
 ## Dərinə
 

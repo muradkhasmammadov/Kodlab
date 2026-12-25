@@ -37,16 +37,23 @@ app.MapGet("/orders/{id}", (int id) => new { id, total = 99 })
 
 app.Run();`
 
-const P = (...names) => names.map((n) => ({ frame: n, vars: [] }))
+// Memory: every middleware gets the same per-request HttpContext object.
+const CTX = { name: 'ctx', type: 'HttpContext', ref: '#1' }
+const V = { Timing: [CTX, { name: 'sw', type: 'Stopwatch', ref: '#2' }], Endpoint: [{ name: 'id', type: 'int', value: '7' }, { name: 'result', ref: '#4' }] }
+const P = (...names) => names.map((n) => ({ frame: n, vars: V[n] || [CTX] }))
+const C = (user, resp) => ({ id: '#1', type: 'HttpContext', fields: [{ name: 'Request', value: 'GET /orders/7' }, user ? { name: 'User', ref: '#3' } : { name: 'User', value: '-' }, { name: 'Response', value: resp || '-' }] })
+const SW = { id: '#2', type: 'Stopwatch', value: 'running' }
+const USER = { id: '#3', type: 'ClaimsPrincipal', fields: [{ name: 'Name', value: '"aysel"' }] }
+const RES = { id: '#4', type: '{ id, total }', fields: [{ name: 'id', value: '7' }, { name: 'total', value: '99' }] }
 const steps = [
-  { line: 1, text: 'At startup the middleware is assembled into one chain, <b>in the order you call</b> <code>Use...</code>. A request <code>GET /orders/7</code> arrives.', stack: P('Kestrel'), output: [] },
-  { line: 5, badge: '→ timing', text: 'The first middleware starts a stopwatch, then calls <code>next()</code>. Its code is now <b>paused</b>, waiting for everything after it.', stack: P('Kestrel', 'Timing'), output: [] },
-  { line: 10, badge: '→ exception handler', text: 'The exception handler wraps the rest in a try/catch. If anything below throws, it turns the error into a clean 500 response.', stack: P('Kestrel', 'Timing', 'ExceptionHandler'), output: [] },
-  { line: 11, badge: '→ authentication', text: 'Authentication reads the cookie or bearer token and fills <code>HttpContext.User</code>. It answers "<b>who</b> are you?" but doesn\'t block anyone.', stack: P('Kestrel', 'Timing', 'ExceptionHandler', 'Authentication'), output: [] },
-  { line: 12, badge: '→ authorization', text: 'Authorization checks the endpoint\'s policy: "<b>are you allowed?</b>" An anonymous user would be <b>short-circuited</b> here with a 401, and the endpoint would never run.', stack: P('Kestrel', 'Timing', 'ExceptionHandler', 'Authentication', 'Authorization'), output: [] },
-  { line: 14, badge: 'endpoint', text: 'Routing matched <code>/orders/{id}</code>, binding <code>id = 7</code>. The endpoint runs and writes JSON to the response.', stack: P('Kestrel', 'Timing', 'ExceptionHandler', 'Authentication', 'Authorization', 'Endpoint'), output: [] },
-  { line: 7, badge: '← back out', text: 'The response travels back <b>out</b> through the same middleware in reverse order. The timing middleware resumes after <code>await next()</code> and logs the duration.', stack: P('Kestrel', 'Timing'), output: ['/orders/7 took 3 ms'] },
-  { line: 16, text: 'Kestrel sends <code>200 OK</code> with <code>{"id":7,"total":99}</code> to the client.', stack: P('Kestrel'), output: ['/orders/7 took 3 ms', 'HTTP 200 {"id":7,"total":99}'] }
+  { line: 1, text: 'At startup the middleware is assembled into one chain, <b>in the order you call</b> <code>Use...</code>. A request <code>GET /orders/7</code> arrives. Kestrel creates one <b>HttpContext</b> object on the heap for this request: request, user and response data all collect there.', stack: P('Kestrel'), heap: [C()], output: [] },
+  { line: 5, badge: '→ timing', text: 'The first middleware starts a stopwatch, then calls <code>next()</code>. Its code is now <b>paused</b>, waiting for everything after it.', stack: P('Kestrel', 'Timing'), heap: [C(), SW], output: [] },
+  { line: 10, badge: '→ exception handler', text: 'The exception handler wraps the rest in a try/catch. If anything below throws, it turns the error into a clean 500 response.', stack: P('Kestrel', 'Timing', 'ExceptionHandler'), heap: [C(), SW], output: [] },
+  { line: 11, badge: '→ authentication', text: 'Authentication reads the cookie or bearer token and fills <code>HttpContext.User</code>. It answers "<b>who</b> are you?" but doesn\'t block anyone. A <code>ClaimsPrincipal</code> is created on the heap and <code>ctx.User</code> points to it.', stack: P('Kestrel', 'Timing', 'ExceptionHandler', 'Authentication'), heap: [C(true), SW, USER], output: [] },
+  { line: 12, badge: '→ authorization', text: 'Authorization checks the endpoint\'s policy: "<b>are you allowed?</b>" An anonymous user would be <b>short-circuited</b> here with a 401, and the endpoint would never run.', stack: P('Kestrel', 'Timing', 'ExceptionHandler', 'Authentication', 'Authorization'), heap: [C(true), SW, USER], output: [] },
+  { line: 14, badge: 'endpoint', text: 'Routing matched <code>/orders/{id}</code>, binding <code>id = 7</code>. The endpoint runs and writes JSON to the response. The anonymous object the endpoint returns lives on the heap too. Every middleware sees the same <code>ctx</code> (#1): that object is how they pass data along.', stack: P('Kestrel', 'Timing', 'ExceptionHandler', 'Authentication', 'Authorization', 'Endpoint'), heap: [C(true, '200 · JSON'), SW, USER, RES], output: [] },
+  { line: 7, badge: '← back out', text: 'The response travels back <b>out</b> through the same middleware in reverse order. The timing middleware resumes after <code>await next()</code> and logs the duration.', stack: P('Kestrel', 'Timing'), heap: [C(true, '200 · JSON'), SW, USER], output: ['/orders/7 took 3 ms'] },
+  { line: 16, text: 'Kestrel sends <code>200 OK</code> with <code>{"id":7,"total":99}</code> to the client.', stack: P('Kestrel'), heap: [C(true, '200 · JSON'), USER], output: ['/orders/7 took 3 ms', 'HTTP 200 {"id":7,"total":99}'] }
 ]
 
 const quiz = [
@@ -57,7 +64,7 @@ const quiz = [
 ]
 </script>
 
-<Stepper title="GET /orders/7, in and out" :code="code" :steps="steps" :showHeap="false" />
+<Stepper title="GET /orders/7, in and out" :code="code" :steps="steps" />
 
 ## Deep dive
 

@@ -49,17 +49,24 @@ Log("3. doing other work…");
 int len = await t;
 Log($"5. length = {len}");`
 
+// Memory: Tasks and the suspended method's state machine are heap objects.
+const HT = (st, res) => ({ id: '#1', type: 'Task<string>', fields: [{ name: 'status', value: st }, ...(res ? [{ name: 'result', ref: '#5' }] : [])] })
+const SM = (html, g) => ({ id: '#2', type: 'GetLengthAsync state', fields: [{ name: 'resume at', value: 'await #1' }, html ? { name: 'html', ref: '#5' } : { name: 'html', value: '?' }, { name: 'awaiting', ref: '#1' }], garbage: g })
+const TI = (st, res) => ({ id: '#3', type: 'Task<int>', fields: [{ name: 'status', value: st }, ...(res ? [{ name: 'result', value: res }] : [])] })
+const MS = (g) => ({ id: '#4', type: 'Main state', fields: [{ name: 'awaiting', ref: '#3' }, { name: 'len', value: '?' }], garbage: g })
+const HTML = { id: '#5', type: 'string', value: '"<html>…"' }
+
 const steps = [
-  { line: 9, badge: 'Thread #1 məşğuldur', text: 'Çağıran async method-u çağırır. O, əvvəlcə Thread #1-də <b>sinxron</b> işləyir.', stack: [{ frame: 'Main', vars: [] }, { frame: 'GetLengthAsync', vars: [] }], output: [] },
-  { line: 3, badge: 'Thread #1 məşğuldur', text: 'Bu birinci sətir dərhal, çağıranın thread-ində işləyir.', stack: [{ frame: 'Main', vars: [] }, { frame: 'GetLengthAsync', vars: [] }], output: ['1. start'] },
-  { line: 4, badge: 'Thread #1 məşğuldur', text: 'HTTP request-i göndərilir və <b>Task</b> qayıdır. O, <b>tamamlanmayıb</b>, ona görə <code>await</code>-ə çatırıq…', stack: [{ frame: 'Main', vars: [] }, { frame: 'GetLengthAsync', vars: [{ name: 'html', value: '(gözləyir)' }] }], output: ['1. start'] },
-  { line: 9, badge: 'GetLengthAsync dayandı', text: '…ona görə method <b>dayanır</b>. Onun vəziyyəti heap-də saxlanılır, çərçivəsi stack-dən çıxır və çağırana <b>bitməmiş Task qaytarır</b>. Heç bir thread şəbəkəni gözləyərək bloklanmayıb!', stack: [{ frame: 'Main', vars: [{ name: 't', value: 'Task (işləyir)' }] }], output: ['1. start'] },
-  { line: 10, badge: 'Thread #1 başqa iş üçün boşdur', text: 'Yükləmə arxa fonda (şəbəkə avadanlığında, heç bir thread olmadan) gedərkən çağıran <b>işləməyə davam edir</b>.', stack: [{ frame: 'Main', vars: [{ name: 't', value: 'Task (işləyir)' }] }], output: ['1. start', '2. caller keeps going'] },
-  { line: 11, badge: 'Thread #1 başqa iş üçün boşdur', text: 'Faydalı iş yükləmə ilə eyni vaxtda görülür. async-in bütün mənası budur.', stack: [{ frame: 'Main', vars: [{ name: 't', value: 'Task (işləyir)' }] }], output: ['1. start', '2. caller keeps going', '3. doing other work…'] },
-  { line: 12, badge: 'Main dayandı', text: 'İndi çağırana nəticə həqiqətən lazımdır. O, <code>t</code>-ni <code>await</code> edir, ona görə <b>Main də dayanır</b> və thread pool-a qayıdır.', stack: [], output: ['1. start', '2. caller keeps going', '3. doing other work…'] },
-  { line: 5, badge: 'Thread #4 davam etdirdi', text: 'Yükləmə bitir! Thread pool-dan bir thread (bəlkə <b>başqası</b>, burada #4) <code>GetLengthAsync</code>-i <code>html</code> doldurulmuş halda <b>öz await-indən dərhal sonra</b> davam etdirir.', stack: [{ frame: 'GetLengthAsync', vars: [{ name: 'html', value: '"<html>…"' }] }], output: ['1. start', '2. caller keeps going', '3. doing other work…', '4. resumed'] },
-  { line: 6, badge: 'Thread #4', text: 'Method qayıdır. Onun Task-ı <b>1256</b> dəyəri ilə tamamlanır.', stack: [{ frame: 'GetLengthAsync', vars: [{ name: 'html', value: '"<html>…"' }] }], output: ['1. start', '2. caller keeps going', '3. doing other work…', '4. resumed'] },
-  { line: 13, badge: 'Thread #4', text: 'Bu tamamlanma <code>Main</code>-i davam etdirir. <code>await t</code> 1256 dəyərini verir. Kod iki dəfə dayandırılıb davam etdirilsə də, yuxarıdan aşağı oxunur.', stack: [{ frame: 'Main', vars: [{ name: 'len', type: 'int', value: '1256' }] }], output: ['1. start', '2. caller keeps going', '3. doing other work…', '4. resumed', '5. length = 1256'] }
+  { line: 9, badge: 'Thread #1 məşğuldur', text: 'Çağıran async method-u çağırır. O, əvvəlcə Thread #1-də <b>sinxron</b> işləyir.', stack: [{ frame: 'Main', vars: [] }, { frame: 'GetLengthAsync', vars: [] }], heap: [], output: [] },
+  { line: 3, badge: 'Thread #1 məşğuldur', text: 'Bu birinci sətir dərhal, çağıranın thread-ində işləyir.', stack: [{ frame: 'Main', vars: [] }, { frame: 'GetLengthAsync', vars: [] }], heap: [], output: ['1. start'] },
+  { line: 4, badge: 'Thread #1 məşğuldur', text: 'HTTP request-i göndərilir və <b>Task</b> qayıdır. O, <b>tamamlanmayıb</b>, ona görə <code>await</code>-ə çatırıq… Heap-də ilk <b>Task</b> object-i yaranır: o, gələcək nəticənin yeridir.', stack: [{ frame: 'Main', vars: [] }, { frame: 'GetLengthAsync', vars: [{ name: 'html', type: 'string', value: '?' }] }], heap: [HT('işləyir')], output: ['1. start'] },
+  { line: 9, badge: 'GetLengthAsync dayandı', text: '…ona görə method <b>dayanır</b>. Onun vəziyyəti heap-də saxlanılır, çərçivəsi stack-dən çıxır və çağırana <b>bitməmiş Task qaytarır</b>. Heç bir thread şəbəkəni gözləyərək bloklanmayıb! Heap-ə baxın: dayanmış method-un variable-ları və "harada qaldım" məlumatı <b>state machine</b> object-inə (#2) köçüb.', stack: [{ frame: 'Main', vars: [{ name: 't', type: 'Task<int>', ref: '#3' }] }], heap: [HT('işləyir'), SM(), TI('işləyir')], output: ['1. start'] },
+  { line: 10, badge: 'Thread #1 başqa iş üçün boşdur', text: 'Yükləmə arxa fonda (şəbəkə avadanlığında, heç bir thread olmadan) gedərkən çağıran <b>işləməyə davam edir</b>.', stack: [{ frame: 'Main', vars: [{ name: 't', type: 'Task<int>', ref: '#3' }] }], heap: [HT('işləyir'), SM(), TI('işləyir')], output: ['1. start', '2. caller keeps going'] },
+  { line: 11, badge: 'Thread #1 başqa iş üçün boşdur', text: 'Faydalı iş yükləmə ilə eyni vaxtda görülür. async-in bütün mənası budur.', stack: [{ frame: 'Main', vars: [{ name: 't', type: 'Task<int>', ref: '#3' }] }], heap: [HT('işləyir'), SM(), TI('işləyir')], output: ['1. start', '2. caller keeps going', '3. doing other work…'] },
+  { line: 12, badge: 'Main dayandı', text: 'İndi çağırana nəticə həqiqətən lazımdır. O, <code>t</code>-ni <code>await</code> edir, ona görə <b>Main də dayanır</b> və thread pool-a qayıdır. Main-in vəziyyəti də heap-ə köçür (#4).', stack: [], heap: [HT('işləyir'), SM(), TI('işləyir'), MS()], output: ['1. start', '2. caller keeps going', '3. doing other work…'] },
+  { line: 5, badge: 'Thread #4 davam etdirdi', text: 'Yükləmə bitir! Thread pool-dan bir thread (bəlkə <b>başqası</b>, burada #4) <code>GetLengthAsync</code>-i <code>html</code> doldurulmuş halda <b>öz await-indən dərhal sonra</b> davam etdirir.', stack: [{ frame: 'GetLengthAsync', vars: [{ name: 'html', type: 'string', ref: '#5' }] }], heap: [HT('bitib', true), SM(true), TI('işləyir'), MS(), HTML], output: ['1. start', '2. caller keeps going', '3. doing other work…', '4. resumed'] },
+  { line: 6, badge: 'Thread #4', text: 'Method qayıdır. Onun Task-ı <b>1256</b> dəyəri ilə tamamlanır.', stack: [{ frame: 'GetLengthAsync', vars: [{ name: 'html', type: 'string', ref: '#5' }] }], heap: [HT('bitib', true), SM(true), TI('bitib', '1256'), MS(), HTML], output: ['1. start', '2. caller keeps going', '3. doing other work…', '4. resumed'] },
+  { line: 13, badge: 'Thread #4', text: 'Bu tamamlanma <code>Main</code>-i davam etdirir. <code>await t</code> 1256 dəyərini verir. Kod iki dəfə dayandırılıb davam etdirilsə də, yuxarıdan aşağı oxunur. İşi bitmiş state machine-lərə artıq heç kim reference saxlamır, onlar garbage olur.', stack: [{ frame: 'Main', vars: [{ name: 'len', type: 'int', value: '1256' }] }], heap: [TI('bitib', '1256'), MS(true)], output: ['1. start', '2. caller keeps going', '3. doing other work…', '4. resumed', '5. length = 1256'] }
 ]
 
 const quiz = [
@@ -75,7 +82,7 @@ const quiz = [
 
 Konsol sətirlərinin **ardıcıllığına** və hansı thread-in nə etdiyini göstərən **nişana** baxın.
 
-<Stepper :code="code" :steps="steps" :showHeap="false" :speed="2600" />
+<Stepper :code="code" :steps="steps" :speed="2600" />
 
 ## Dərinə
 

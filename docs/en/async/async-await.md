@@ -49,17 +49,24 @@ Log("3. doing other work…");
 int len = await t;
 Log($"5. length = {len}");`
 
+// Memory: Tasks and the suspended method's state machine are heap objects.
+const HT = (st, res) => ({ id: '#1', type: 'Task<string>', fields: [{ name: 'status', value: st }, ...(res ? [{ name: 'result', ref: '#5' }] : [])] })
+const SM = (html, g) => ({ id: '#2', type: 'GetLengthAsync state', fields: [{ name: 'resume at', value: 'await #1' }, html ? { name: 'html', ref: '#5' } : { name: 'html', value: '?' }, { name: 'awaiting', ref: '#1' }], garbage: g })
+const TI = (st, res) => ({ id: '#3', type: 'Task<int>', fields: [{ name: 'status', value: st }, ...(res ? [{ name: 'result', value: res }] : [])] })
+const MS = (g) => ({ id: '#4', type: 'Main state', fields: [{ name: 'awaiting', ref: '#3' }, { name: 'len', value: '?' }], garbage: g })
+const HTML = { id: '#5', type: 'string', value: '"<html>…"' }
+
 const steps = [
-  { line: 9, badge: 'Thread #1 busy', text: 'The caller calls the async method. It runs <b>synchronously</b> on Thread #1 at first.', stack: [{ frame: 'Main', vars: [] }, { frame: 'GetLengthAsync', vars: [] }], output: [] },
-  { line: 3, badge: 'Thread #1 busy', text: 'This first line runs straight away, on the caller\'s thread.', stack: [{ frame: 'Main', vars: [] }, { frame: 'GetLengthAsync', vars: [] }], output: ['1. start'] },
-  { line: 4, badge: 'Thread #1 busy', text: 'The HTTP request is sent and a <b>Task</b> comes back. It is <b>not complete</b>, so we hit the <code>await</code>…', stack: [{ frame: 'Main', vars: [] }, { frame: 'GetLengthAsync', vars: [{ name: 'html', value: '(pending)' }] }], output: ['1. start'] },
-  { line: 9, badge: 'GetLengthAsync paused', text: '…so the method <b>pauses</b>. Its state is saved on the heap, its frame leaves the stack, and it <b>returns an unfinished Task</b> to the caller. No thread is blocked waiting for the network!', stack: [{ frame: 'Main', vars: [{ name: 't', value: 'Task (running)' }] }], output: ['1. start'] },
-  { line: 10, badge: 'Thread #1 free for other work', text: 'The caller <b>keeps running</b> while the download happens in the background (in the network hardware, with no thread involved).', stack: [{ frame: 'Main', vars: [{ name: 't', value: 'Task (running)' }] }], output: ['1. start', '2. caller keeps going'] },
-  { line: 11, badge: 'Thread #1 free for other work', text: 'Useful work happens at the same time as the download. This is the whole point of async.', stack: [{ frame: 'Main', vars: [{ name: 't', value: 'Task (running)' }] }], output: ['1. start', '2. caller keeps going', '3. doing other work…'] },
-  { line: 12, badge: 'Main paused', text: 'Now the caller really needs the result. It <code>await</code>s <code>t</code>, so <b>Main pauses too</b>, and the thread goes back to the pool.', stack: [], output: ['1. start', '2. caller keeps going', '3. doing other work…'] },
-  { line: 5, badge: 'Thread #4 resumed it', text: 'The download finishes! A thread-pool thread (maybe a <b>different one</b>, here #4) resumes <code>GetLengthAsync</code> <b>right after its await</b>, with <code>html</code> filled in.', stack: [{ frame: 'GetLengthAsync', vars: [{ name: 'html', value: '"<html>…"' }] }], output: ['1. start', '2. caller keeps going', '3. doing other work…', '4. resumed'] },
-  { line: 6, badge: 'Thread #4', text: 'The method returns. Its Task is completed with the value <b>1256</b>.', stack: [{ frame: 'GetLengthAsync', vars: [{ name: 'html', value: '"<html>…"' }] }], output: ['1. start', '2. caller keeps going', '3. doing other work…', '4. resumed'] },
-  { line: 13, badge: 'Thread #4', text: 'That completion resumes <code>Main</code>. <code>await t</code> hands over the value 1256. The code reads top to bottom, even though it was paused and resumed twice.', stack: [{ frame: 'Main', vars: [{ name: 'len', type: 'int', value: '1256' }] }], output: ['1. start', '2. caller keeps going', '3. doing other work…', '4. resumed', '5. length = 1256'] }
+  { line: 9, badge: 'Thread #1 busy', text: 'The caller calls the async method. It runs <b>synchronously</b> on Thread #1 at first.', stack: [{ frame: 'Main', vars: [] }, { frame: 'GetLengthAsync', vars: [] }], heap: [], output: [] },
+  { line: 3, badge: 'Thread #1 busy', text: 'This first line runs straight away, on the caller\'s thread.', stack: [{ frame: 'Main', vars: [] }, { frame: 'GetLengthAsync', vars: [] }], heap: [], output: ['1. start'] },
+  { line: 4, badge: 'Thread #1 busy', text: 'The HTTP request is sent and a <b>Task</b> comes back. It is <b>not complete</b>, so we hit the <code>await</code>… The first <b>Task</b> object appears on the heap: it is the placeholder for the future result.', stack: [{ frame: 'Main', vars: [] }, { frame: 'GetLengthAsync', vars: [{ name: 'html', type: 'string', value: '?' }] }], heap: [HT('running')], output: ['1. start'] },
+  { line: 9, badge: 'GetLengthAsync paused', text: '…so the method <b>pauses</b>. Its state is saved on the heap, its frame leaves the stack, and it <b>returns an unfinished Task</b> to the caller. No thread is blocked waiting for the network! Look at the heap: the paused method\'s variables and its "where was I" marker moved into a <b>state machine</b> object (#2).', stack: [{ frame: 'Main', vars: [{ name: 't', type: 'Task<int>', ref: '#3' }] }], heap: [HT('running'), SM(), TI('running')], output: ['1. start'] },
+  { line: 10, badge: 'Thread #1 free for other work', text: 'The caller <b>keeps running</b> while the download happens in the background (in the network hardware, with no thread involved).', stack: [{ frame: 'Main', vars: [{ name: 't', type: 'Task<int>', ref: '#3' }] }], heap: [HT('running'), SM(), TI('running')], output: ['1. start', '2. caller keeps going'] },
+  { line: 11, badge: 'Thread #1 free for other work', text: 'Useful work happens at the same time as the download. This is the whole point of async.', stack: [{ frame: 'Main', vars: [{ name: 't', type: 'Task<int>', ref: '#3' }] }], heap: [HT('running'), SM(), TI('running')], output: ['1. start', '2. caller keeps going', '3. doing other work…'] },
+  { line: 12, badge: 'Main paused', text: 'Now the caller really needs the result. It <code>await</code>s <code>t</code>, so <b>Main pauses too</b>, and the thread goes back to the pool. Main\'s state moves to the heap as well (#4).', stack: [], heap: [HT('running'), SM(), TI('running'), MS()], output: ['1. start', '2. caller keeps going', '3. doing other work…'] },
+  { line: 5, badge: 'Thread #4 resumed it', text: 'The download finishes! A thread-pool thread (maybe a <b>different one</b>, here #4) resumes <code>GetLengthAsync</code> <b>right after its await</b>, with <code>html</code> filled in.', stack: [{ frame: 'GetLengthAsync', vars: [{ name: 'html', type: 'string', ref: '#5' }] }], heap: [HT('done', true), SM(true), TI('running'), MS(), HTML], output: ['1. start', '2. caller keeps going', '3. doing other work…', '4. resumed'] },
+  { line: 6, badge: 'Thread #4', text: 'The method returns. Its Task is completed with the value <b>1256</b>.', stack: [{ frame: 'GetLengthAsync', vars: [{ name: 'html', type: 'string', ref: '#5' }] }], heap: [HT('done', true), SM(true), TI('done', '1256'), MS(), HTML], output: ['1. start', '2. caller keeps going', '3. doing other work…', '4. resumed'] },
+  { line: 13, badge: 'Thread #4', text: 'That completion resumes <code>Main</code>. <code>await t</code> hands over the value 1256. The code reads top to bottom, even though it was paused and resumed twice. Nothing references the finished state machines any more, so they become garbage.', stack: [{ frame: 'Main', vars: [{ name: 'len', type: 'int', value: '1256' }] }], heap: [TI('done', '1256'), MS(true)], output: ['1. start', '2. caller keeps going', '3. doing other work…', '4. resumed', '5. length = 1256'] }
 ]
 
 const quiz = [
@@ -75,7 +82,7 @@ const quiz = [
 
 Watch the **order** of the console lines and the **badge** that shows which thread is doing what.
 
-<Stepper :code="code" :steps="steps" :showHeap="false" :speed="2600" />
+<Stepper :code="code" :steps="steps" :speed="2600" />
 
 ## Deep dive
 

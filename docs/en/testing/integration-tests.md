@@ -25,6 +25,30 @@ const stages = [
   { title: 'Assert end to end', text: 'Check the HTTP status, the JSON body, and even what was actually written to the database.', sample: 'Assert.Equal(HttpStatusCode.Created, res.StatusCode);\nvar saved = await dbContext.Orders.SingleAsync();\nAssert.Equal(40, saved.Total);' }
 ]
 
+// Memory animation
+const memTitle = 'One app, many tests'
+const memCode = `public class OrdersApiTests
+    : IClassFixture<WebApplicationFactory<Program>>
+{
+    private readonly HttpClient _client;
+
+    public OrdersApiTests(WebApplicationFactory<Program> factory)
+        => _client = factory.CreateClient();
+
+    [Fact] public async Task Get_returns_200() { /* GET /orders/1 */ }
+    [Fact] public async Task Unknown_returns_404() { /* GET /orders/999 */ }
+}`
+const yF = (g) => [{ id: '#1', type: 'WebApplicationFactory', fields: [{ name: 'Server', ref: '#2' }], garbage: g }, { id: '#2', type: 'TestServer', value: 'app + DI + middleware', garbage: g }]
+const yT = (t, c, g) => [{ id: t, type: 'OrdersApiTests', fields: [{ name: '_client', ref: c }], garbage: g }, { id: c, type: 'HttpClient', fields: [{ name: 'sends to', ref: '#2' }], garbage: g }]
+const yS = (name, t) => [{ frame: 'xUnit runner', vars: [{ name: 'fixture', ref: '#1' }] }, ...(name ? [{ frame: name, vars: [{ name: 'this', ref: t }] }] : [])]
+const memSteps = [
+  { line: 2, badge: 'fixture', text: 'xUnit creates the fixture <b>once</b> for all tests in this class. The whole app (DI container, middleware) is built in memory a single time.', stack: yS(), heap: yF(), output: [] },
+  { line: 7, badge: 'test 1', text: 'A new test object is created for the first test and the fixture is passed to its constructor. <code>CreateClient()</code> returns an <code>HttpClient</code> that talks straight to the in-memory server, with no network.', stack: yS('Get_returns_200', '#3'), heap: [...yF(), ...yT('#3', '#4')], output: [] },
+  { line: 9, text: 'The request never touches a real network: the in-memory <code>TestServer</code> hands it to the app\'s pipeline.', stack: yS('Get_returns_200', '#3'), heap: [...yF(), ...yT('#3', '#4')], output: ['GET /orders/1 → 200'] },
+  { line: 10, badge: 'test 2', text: 'The second test gets a new test object and a new client, but the <b>same</b> factory and server. Rebuilding the app for every test would be slow.', stack: yS('Unknown_returns_404', '#5'), heap: [...yF(), ...yT('#3', '#4', true), ...yT('#5', '#6')], output: ['GET /orders/1 → 200', 'GET /orders/999 → 404'] },
+  { line: 11, badge: 'Dispose', text: 'When every test in the class has finished, the fixture is disposed: the server stops and everything becomes garbage.', stack: [], heap: [...yF(true), ...yT('#3', '#4', true), ...yT('#5', '#6', true)], output: ['GET /orders/1 → 200', 'GET /orders/999 → 404'] }
+]
+
 const quiz = [
   { q: 'What does <code>WebApplicationFactory&lt;Program&gt;</code> do?', options: ['Mocks every service', 'Boots your real app in memory and gives you an HttpClient for it', 'Deploys to a server', 'Generates unit tests'], answer: 1, why: 'It runs your real startup code, DI and middleware against an in-memory test server.' },
   { q: 'Why prefer a real database (for example Testcontainers) over the EF Core InMemory provider?', options: ['It is faster', 'The InMemory provider doesn\'t behave like SQL: no constraints, no transactions, different query translation', 'InMemory is deprecated for everything', 'No reason'], answer: 1, why: 'Tests pass against InMemory but fail against the real database. Test against what you run in production.' },
@@ -34,6 +58,10 @@ const quiz = [
 </script>
 
 <FlowAnim title="An end-to-end test, in memory" :stages="stages" />
+
+## What happens in memory
+
+<Stepper :title="memTitle" :code="memCode" :steps="memSteps" />
 
 ## Deep dive
 

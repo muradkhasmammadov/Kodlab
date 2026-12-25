@@ -45,7 +45,7 @@ const callSteps = [
   { line: 15, badge: 'dərinlik 1', text: 'Proqram <code>Main</code>-də başlayır. Onun çərçivəsində hələ dəyəri olmayan <code>answer</code> var.', stack: [M('?')], output: [] },
   { line: 7, badge: 'push', text: '<code>SumOfSquares(2, 3)</code> çağırışı <b>yeni çərçivə əlavə edir</b>. 2 və 3 argument-ləri <code>a</code> və <code>b</code> parameter-lərinə <b>kopyalanır</b>. <code>Main</code> dayanır və altda gözləyir.', stack: [M('?'), S('?')], output: [] },
   { line: 9, badge: 'push', text: '<code>total</code>-u hesablamaq üçün method-a əvvəlcə <code>Square(a)</code> lazımdır. Üstə <code>x = 2</code> ilə daha bir çərçivə gəlir.', stack: [M('?'), S('?'), Q('2', '?')], output: [] },
-  { line: 3, badge: 'dərinlik 3', text: '<code>Square</code> 2 × 2 = <b>4</b> hesablayır. Yalnız <b>ən üstdəki</b> çərçivə işləyir. Altdakı ikisi sətrin ortasında donub qalıb.', stack: [M('?'), S('?'), Q('2', '4')], output: [] },
+  { line: 3, badge: 'dərinlik 3', text: '<code>Square</code> 2 × 2 = <b>4</b> hesablayır. Yalnız <b>ən üstdəki</b> çərçivə işləyir. Altdakı ikisi sətrin ortasında donub qalıb. Heap isə boşdur: bu çərçivələrdə yalnız <code>int</code>-lər var.', stack: [M('?'), S('?'), Q('2', '4')], output: [] },
   { line: 4, badge: 'pop', text: '<code>return result;</code> <b>4</b>-ü çağırana qaytarır və bütöv <code>Square</code> çərçivəsi <b>atılır</b>. <code>x</code> və <code>result</code> artıq mövcud deyil.', stack: [M('?'), S('?', '4')], output: [] },
   { line: 9, badge: 'push', text: '<code>SumOfSquares</code>-a qayıdırıq, indi növbə <code>Square(b)</code>-dədir. <code>x = 3</code> ilə <b>tamamilə yeni</b> <code>Square</code> çərçivəsi əlavə olunur. Əvvəlki çağırışdan heç nə qalmayıb.', stack: [M('?'), S('?', '4'), Q('3', '?')], output: [] },
   { line: 4, badge: 'pop', text: '3 × 3 = <b>9</b> qaytarılır və çərçivə götürülür.', stack: [M('?'), S('?', '4')], output: [] },
@@ -78,7 +78,7 @@ const refSteps = [
   { line: 1, badge: 'surət', text: '<code>AddTen(score)</code> 5 dəyərini yeni çərçivədəki yeni <code>n</code> variable-ına <b>kopyalayır</b>. Bundan sonra bu iki variable-ın bir-biri ilə heç bir əlaqəsi yoxdur.', stack: [sc('5'), { frame: 'AddTen', vars: [{ name: 'n', type: 'int', value: '5' }] }], output: [] },
   { line: 3, text: '<code>n</code> 15 olur, amma yalnız <b>surət</b> dəyişdi. <code>score</code> hələ də 5-dir.', stack: [sc('5'), { frame: 'AddTen', vars: [{ name: 'n', type: 'int', value: '15' }] }], output: [] },
   { line: 14, badge: 'pop', text: 'Çərçivə götürülür və 15 onunla birlikdə itir. <code>score</code> yenə <b>5</b>-dir.', stack: [sc('5')], output: [] },
-  { line: 6, badge: 'ləqəb', text: '<code>ref</code> ilə surət yaradılmır. <code>n</code> sadəcə Main-in çərçivəsində yaşayan <b><code>score</code>-un başqa adıdır</b>.', stack: [sc('5'), { frame: 'AddTenRef', vars: [{ name: 'n', type: 'ref int', value: '→ score' }] }], output: [] },
+  { line: 6, badge: 'ləqəb', text: '<code>ref</code> ilə surət yaradılmır. <code>n</code> sadəcə Main-in çərçivəsində yaşayan <b><code>score</code>-un başqa adıdır</b>. Heap-ə heç nə getmir: <code>ref</code> yeni object yaratmır, sadəcə stack-dəki mövcud variable-a işarə edir.', stack: [sc('5'), { frame: 'AddTenRef', vars: [{ name: 'n', type: 'ref int', value: '→ score' }] }], output: [] },
   { line: 8, text: '<code>n</code>-ə 10 əlavə etmək həqiqətən <code>score</code>-u dəyişir və o, <b>15</b> olur.', stack: [sc('15'), { frame: 'AddTenRef', vars: [{ name: 'n', type: 'ref int', value: '→ score' }] }], output: [] },
   { line: 16, badge: 'pop', text: 'Çərçivə götürülür, amma dəyişiklik qalır, çünki <code>score</code>-un özünə edilmişdi. Proqram <b>15</b> çap edir.', stack: [sc('15')], output: ['15'] }
 ]
@@ -91,7 +91,7 @@ const quiz = [
 ]
 </script>
 
-<Stepper title="Üç method, bir stack" :code="callCode" :steps="callSteps" :showHeap="false" />
+<Stepper title="Üç method, bir stack" :code="callCode" :steps="callSteps" />
 
 Diqqət edin: `Square` **iki dəfə** çağırıldı və hər çağırış **öz təzə çərçivəsini** aldı. Method çağırışlar arasında heç nəyi yadda saxlamır, əgər siz nəyisə onun xaricində, məsələn, field-də saxlamasanız.
 
@@ -121,7 +121,7 @@ static int Add(int a, int b) => a + b;
 
 C# standart olaraq hər argument-i öz parameter-inə **kopyalayır**. Bunun nə demək olduğuna və `ref`-in onu necə dəyişdiyinə baxın:
 
-<Stepper title="Surət və ref" :code="refCode" :steps="refSteps" :showHeap="false" />
+<Stepper title="Surət və ref" :code="refCode" :steps="refSteps" />
 
 ::: tip Reference type-ləri də kopyalanır
 `List<int>` kimi object ötürəndə object-in özü yox, **reference-i** kopyalanır. Hər iki variable **heap-dəki eyni object-ə** işarə edir, ona görə object-də edilən dəyişiklikləri çağıran görür. Parameter-ə yeni object təyin etməyi isə görmür. Bax: [Stack, heap və reference-lər](/memory/value-vs-reference).

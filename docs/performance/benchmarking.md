@@ -27,6 +27,45 @@ const stages = [
   { title: 'Hesabat', text: 'Orta, xəta, standart sapma, <code>[MemoryDiagnoser]</code> ilə isə hər əməliyyata düşən ayrılmış baytlar və GC sayları.', sample: '| Method  | N    | Mean       | Allocated |\n| Concat  | 1000 | 377,532 ns | 2840456 B |\n| Builder | 1000 |   6,526 ns |   14712 B |' }
 ]
 
+// Memory animation
+const memTitle = '[MemoryDiagnoser] nəyi sayır'
+const memCode = `[MemoryDiagnoser]
+public class JoinBench
+{
+    string[] words = { "a", "b", "c" };
+
+    [Benchmark]
+    public string Concat()
+    {
+        string s = ">";
+        foreach (var w in words) s += w;
+        return s;
+    }
+
+    [Benchmark]
+    public string Builder()
+    {
+        var sb = new StringBuilder(">");
+        foreach (var w in words) sb.Append(w);
+        return sb.ToString();
+    }
+}`
+const yWords = { id: '#1', type: 'string[]', value: '{ "a", "b", "c" }' }
+const yLit = { id: '#2', type: 'string', value: '">" (literal)' }
+const yStr = (id, v, g) => ({ id, type: 'string', value: v, garbage: g })
+const yC = (s, w) => [{ frame: 'Concat', vars: [{ name: 's', type: 'string', ref: s }, ...(w ? [{ name: 'w', value: w }] : [])] }]
+const yB = (len, buf, res) => [{ frame: 'Builder', vars: [{ name: 'sb', ref: '#6' }] }]
+const ySb = (len, buf) => [{ id: '#6', type: 'StringBuilder', fields: [{ name: 'chunk', ref: '#7' }, { name: 'Length', value: len }] }, { id: '#7', type: 'char[16]', value: buf }]
+const memSteps = [
+  { line: 9, badge: 'Concat', text: '<code>s</code> literal-a işarə edir. Literal-lar bir dəfə yaranır, onları ölçmə saymır.', stack: yC('#2'), heap: [yWords, yLit] },
+  { line: 10, badge: 'w = "a"', text: 'String-lər immutable-dır, ona görə <code>s += w</code> köhnə mətni dəyişmir: <b>yeni</b> string ayırır və bütün simvolları ora kopyalayır.', stack: yC('#3', '"a"'), heap: [yWords, yLit, yStr('#3', '">a"')] },
+  { line: 10, badge: 'w = "b"', text: 'Yenə yeni, daha uzun string. Əvvəlki artıq garbage-dir.', stack: yC('#4', '"b"'), heap: [yWords, yLit, yStr('#3', '">a"', true), yStr('#4', '">ab"')] },
+  { line: 11, badge: 'w = "c"', text: 'Üç söz, üç yeni string. Söz sayı artdıqca hər addımda kopyalanan mətn də uzanır.', stack: yC('#5'), heap: [yWords, yLit, yStr('#3', '">a"', true), yStr('#4', '">ab"', true), yStr('#5', '">abc"')] },
+  { line: 17, badge: 'Builder', text: 'İkinci benchmark ayrıca işləyir. <code>StringBuilder</code> özü bir object-dir və simvolları <b>dəyişə bilən buffer</b>-də (char array) saxlayır.', stack: yB(), heap: [yWords, ...ySb('1', '">"')] },
+  { line: 18, text: '<code>Append</code> simvolları elə həmin buffer-ə yazır: yeni object yoxdur. Buffer dolanda o, daha böyük chunk ayırır, hər addımda yox.', stack: yB(), heap: [yWords, ...ySb('4', '">abc"')] },
+  { line: 19, text: '<code>ToString()</code> sonda bir string yaradır. Burada hər iki üsul 3 object ayırdı. Fərq söz sayı artanda görünür, və <code>[MemoryDiagnoser]</code> bunu <b>Allocated</b> sütununda göstərir.', stack: yB(), heap: [yWords, ...ySb('4', '">abc"'), yStr('#8', '">abc"')] }
+]
+
 const quiz = [
   { q: 'Niyə bir çağırışın ətrafındakı <code>Stopwatch</code> pis benchmark-dır?', options: ['Stopwatch qeyri-dəqiqdir', 'JIT vaxtını daxil edir, optimallaşdırılmamış tier 0 kodunu işlədir və statistika yoxdur', 'Yalnız yaddaşı ölçür', 'Administrator hüquqları tələb edir'], answer: 1, why: 'Bir soyuq işə salma kodunuzun sabit vəziyyətdəki sürətini yox, JIT compilation-ını və səs-küyü ölçür.' },
   { q: '<code>[MemoryDiagnoser]</code> nə əlavə edir?', options: ['Daha sürətli işləmə', 'Hər əməliyyata düşən ayrılmış baytlar və GC collection-larının sayı', 'Memory leak detektoru', 'Debugging simvolları'], answer: 1, why: 'Allocation-lar çox vaxt xam sürətdən daha vacibdir, çünki yük altında GC təzyiqi yaradır.' },
@@ -36,6 +75,10 @@ const quiz = [
 </script>
 
 <FlowAnim title="BenchmarkDotNet işinin içi" :stages="stages" />
+
+## Yaddaşda nə baş verir
+
+<Stepper :title="memTitle" :code="memCode" :steps="memSteps" />
 
 ## Dərinə
 
