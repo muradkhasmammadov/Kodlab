@@ -5,6 +5,7 @@ import { modules, quizLink, finalQuizLink, readingOrder } from '../curriculum'
 import { useLang } from '../i18n'
 import { progress, ready, loadProgress, isDone, isStarted, xp, streak, clearProgress } from '../progress'
 import { cloud, openAccount } from '../cloud'
+import { levels } from '../interview'
 
 const { lang, href } = useLang()
 onMounted(loadProgress)
@@ -19,7 +20,7 @@ const T = {
     synced: (n) => `İrəliləyişin hesabında saxlanılır${n ? ' (' + n + ')' : ''}.`, local: 'İrəliləyişin yalnız bu brauzerdədir.', signIn: 'Daxil ol',
     empty: 'Hələ heç nə başlamamısan. İlk dərs 6 dəqiqə çəkir.',
     reset: 'Bu brauzerdəki irəliləyişi sıfırla', resetConfirm: 'Bu brauzerdəki bütün irəliləyiş silinsin? Bunu geri qaytarmaq olmur.',
-    done: 'bitib', started: 'davam edir', of: 'dən'
+    done: 'bitib', started: 'davam edir', of: 'dən', interviews: 'Müsahibələr'
   },
   en: {
     lessons: 'lessons done', xp: 'XP', streak: 'day streak', days: 'days studied', left: (m) => `about ${m} min left`,
@@ -30,7 +31,7 @@ const T = {
     synced: (n) => `Your progress is saved to your account${n ? ' (' + n + ')' : ''}.`, local: 'Your progress is only in this browser.', signIn: 'Sign in',
     empty: 'Nothing started yet. The first lesson takes 6 minutes.',
     reset: 'Reset progress in this browser', resetConfirm: 'Delete all progress in this browser? This cannot be undone.',
-    done: 'done', started: 'in progress', of: 'of'
+    done: 'done', started: 'in progress', of: 'of', interviews: 'Mock interviews'
   }
 }
 const s = computed(() => T[lang.value])
@@ -83,6 +84,10 @@ const activity = computed(() => {
   return out
 })
 
+const interviews = computed(() => levels.map((l) => {
+  const q = p('/interview/' + l.id).quiz
+  return { id: l.id, title: l.title[lang.value], href: href('/interview/' + l.id), pct: q ? Math.round((q.best / q.total) * 100) : null }
+}))
 const R = 52, C = 2 * Math.PI * R
 const reset = () => { if (confirm(s.value.resetConfirm)) clearProgress() }
 </script>
@@ -177,6 +182,19 @@ const reset = () => { if (confirm(s.value.resetConfirm)) clearProgress() }
       <span class="kp-go-a" aria-hidden="true">→</span>
     </a>
 
+    <!-- interviews -->
+    <section class="kp-mod kp-int">
+      <div class="kp-mod-head"><span class="kp-mod-t">{{ s.interviews }}</span></div>
+      <a v-for="x in interviews" :key="x.id" class="kp-row" :href="x.href">
+        <span class="kp-st q" :class="{ done: x.pct !== null }">
+          <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 3.5h7v4h-4l-2 2v-2h-1z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
+        </span>
+        <span class="kp-row-t">{{ x.title }}</span>
+        <span v-if="x.pct !== null" class="kp-score"><b>{{ x.pct }}%</b> <small>{{ s.best }}</small></span>
+        <span v-else class="kp-min">{{ s.notTaken }}</span>
+      </a>
+    </section>
+
     <button v-if="any && !cloud.user" class="kp-reset" @click="reset">{{ s.reset }}</button>
   </div>
 </template>
@@ -256,6 +274,7 @@ const reset = () => { if (confirm(s.value.resetConfirm)) clearProgress() }
 .kp-final-s.muted, .kp-final-s small { color: rgba(255, 255, 255, .65); }
 .kp-final .kp-go-a { background: #fff; color: var(--k-purple); }
 
+.kp-int .kp-mod-head { margin-bottom: 8px; }
 .kp-reset { display: block; margin: 26px auto 0; border: 0; background: none; cursor: pointer; font-family: var(--k-sans); font-size: 13px; color: #9d2a33; text-decoration: underline; text-underline-offset: 3px; }
 
 @media (max-width: 767px) {

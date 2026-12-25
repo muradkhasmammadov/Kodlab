@@ -5,7 +5,7 @@ import { useRoute, withBase } from 'vitepress'
 import { t, useLang } from '../i18n'
 
 defineProps({ screen: { type: Boolean, default: false } })
-const { lang, home } = useLang()
+const { lang, home, href } = useLang()
 const route = useRoute()
 const links = computed(() => [
   { id: 'curriculum', text: t[lang.value].nav.curriculum },
@@ -35,6 +35,7 @@ onBeforeUnmount(() => obs?.disconnect())
 <template>
   <nav class="hnav" :class="{ screen }" aria-label="Sections">
     <a v-for="l in links" :key="l.id" :href="`${home}#${l.id}`" :class="{ on: active === l.id }">{{ l.text }}</a>
+    <a :href="href('/interview/')" :class="{ on: route.path.includes('/interview/') }">{{ t[lang].nav.interview }}</a>
   </nav>
 </template>
 

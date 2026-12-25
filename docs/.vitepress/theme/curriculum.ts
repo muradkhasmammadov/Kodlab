@@ -153,6 +153,14 @@ export function sidebar(lang: Lang) {
         { text: label[lang].quiz, link: localize(quizLink(m), lang) }
       ]
     })),
-    { text: label[lang].finalGroup, collapsed: false, items: [{ text: label[lang].final, link: localize(finalQuizLink, lang) }] }
+    { text: label[lang].finalGroup, collapsed: false, items: [{ text: label[lang].final, link: localize(finalQuizLink, lang) }] },
+    {
+      text: lang === 'az' ? 'Müsahibə' : 'Mock interview',
+      collapsed: false,
+      items: [
+        { text: lang === 'az' ? 'Səviyyə seç' : 'Choose a level', link: localize('/interview/', lang) },
+        ...['Junior', 'Middle', 'Senior'].map((n) => ({ text: n, link: localize('/interview/' + n.toLowerCase(), lang) }))
+      ]
+    }
   ]
 }

@@ -9,6 +9,7 @@ import GcAnim from './components/GcAnim.vue'
 import Quiz from './components/Quiz.vue'
 import ModuleQuiz from './components/ModuleQuiz.vue'
 import ProgressPage from './components/ProgressPage.vue'
+import MockInterview from './components/MockInterview.vue'
 import './custom.css'
 
 export default {
@@ -33,5 +34,6 @@ export default {
     app.component('Quiz', Quiz)
     app.component('ModuleQuiz', ModuleQuiz)
     app.component('ProgressPage', ProgressPage)
+    app.component('MockInterview', MockInterview)
   }
 } satisfies Theme
