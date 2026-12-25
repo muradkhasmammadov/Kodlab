@@ -8,6 +8,7 @@ import FlowAnim from './components/FlowAnim.vue'
 import GcAnim from './components/GcAnim.vue'
 import Quiz from './components/Quiz.vue'
 import ModuleQuiz from './components/ModuleQuiz.vue'
+import ProgressPage from './components/ProgressPage.vue'
 import './custom.css'
 
 export default {
@@ -31,5 +32,6 @@ export default {
     app.component('GcAnim', GcAnim)
     app.component('Quiz', Quiz)
     app.component('ModuleQuiz', ModuleQuiz)
+    app.component('ProgressPage', ProgressPage)
   }
 } satisfies Theme

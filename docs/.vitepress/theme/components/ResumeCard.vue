@@ -44,6 +44,7 @@ const target = computed(() => {
       </div>
       <span class="rc-go" aria-hidden="true">→</span>
     </a>
+    <p class="rc-nudge"><a :href="href('/progress')">{{ lang === 'az' ? 'Bütün irəliləyişimə bax' : 'See all my progress' }} →</a></p>
     <p v-if="!cloud.user" class="rc-nudge">{{ t[lang].acc.nudge }} <button @click.stop="openAccount">{{ t[lang].acc.nudgeBtn }}</button></p>
     </div>
   </Transition>
@@ -72,5 +73,6 @@ const target = computed(() => {
 .rc-enter-active { transition: opacity .4s, transform .4s; }
 .rc-enter-from { opacity: 0; transform: translateY(8px); }
 .rc-nudge { margin: 12px 4px 0; font-size: 14px; color: var(--k-muted); }
+.rc-nudge a { font-weight: 700; color: var(--k-purple); text-decoration: none; }
 .rc-nudge button { border: 0; background: none; padding: 0; cursor: pointer; font: inherit; font-weight: 700; color: var(--k-purple); text-decoration: underline; text-underline-offset: 3px; }
 </style>

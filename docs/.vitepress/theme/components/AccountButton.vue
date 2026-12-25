@@ -6,7 +6,7 @@ import { cloud, initCloud, signIn, signOutUser, deleteCloudData } from '../cloud
 import { xp, progress, isDone } from '../progress'
 import { allLessonKeys } from '../lesson'
 
-const { lang } = useLang()
+const { lang, href } = useLang()
 const a = computed(() => t[lang.value].acc)
 const root = ref(null)
 const panel = ref(null)
@@ -62,6 +62,8 @@ onBeforeUnmount(() => { document.removeEventListener('pointerdown', onDoc); docu
             </button>
             <p v-if="cloud.error" class="acc-err" role="alert">{{ a.errors[cloud.error] }}</p>
             <p class="acc-note">{{ a.stored }}</p>
+            <a v-if="xp > 0" class="acc-plink" :href="href('/progress')" @click="close">{{ lang === 'az' ? 'Bütün irəliləyişimə bax' : 'See all my progress' }} →</a>
+
           </template>
 
           <!-- signed in -->
@@ -81,6 +83,7 @@ onBeforeUnmount(() => { document.removeEventListener('pointerdown', onDoc); docu
               <div><b>{{ xp }}</b><span>XP</span></div>
               <div><b>{{ progress.days.length }}</b><span>{{ lang === 'az' ? 'gün' : 'days' }}</span></div>
             </div>
+            <a class="acc-plink" :href="href('/progress')" @click="close">{{ lang === 'az' ? 'Bütün irəliləyişimə bax' : 'See all my progress' }} →</a>
             <button class="acc-prov" :disabled="cloud.busy" @click="signOutUser().then(close)">{{ a.signOut }}</button>
             <button class="acc-link" :disabled="cloud.busy" @click="remove">{{ a.del }}</button>
           </template>
@@ -135,6 +138,8 @@ onBeforeUnmount(() => { document.removeEventListener('pointerdown', onDoc); docu
 .acc-stats div { padding: 10px 12px; border-radius: 14px; background: var(--k-bg); display: flex; align-items: baseline; gap: 5px; }
 .acc-stats b { font-size: 20px; font-weight: 800; color: var(--k-ink); }
 .acc-stats span { font-family: var(--k-mono); font-size: 12px; color: var(--k-muted); }
+.acc-plink { display: block; margin: 6px 0 10px; font-size: 14px; font-weight: 700; color: var(--k-purple) !important; text-decoration: none; }
+.acc-note + .acc-plink { margin: 12px 0 0; }
 .acc-link { display: block; margin: 12px auto 0; border: 0; background: none; cursor: pointer; font-family: var(--k-sans); font-size: 13px; color: #9d2a33; text-decoration: underline; text-underline-offset: 3px; }
 
 .acc-pop-enter-active, .acc-pop-leave-active { transition: opacity .18s; }
