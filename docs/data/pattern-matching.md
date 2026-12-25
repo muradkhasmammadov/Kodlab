@@ -34,13 +34,17 @@ static string Describe(object? x) => x switch
     _              => "something else"
 };`
 
-const D = (x, extra = []) => [{ frame: 'Main', vars: [{ name: 'x', type: 'object', value: x }] }, { frame: 'Describe', vars: [{ name: 'x', value: x }, ...extra] }]
+// Memory: the ints inside object[] are boxed, each one a small object on the heap.
+const R = { '0': '#2', '42': '#3', '-3': '#4', '"hi"': '#5' }
+const xv = (x) => (R[x] ? { name: 'x', type: 'object', ref: R[x] } : { name: 'x', type: 'object', value: x })
+const D = (x, extra = []) => [{ frame: 'Main', vars: [{ name: 'items', type: 'object[]', ref: '#1' }, xv(x)] }, { frame: 'Describe', vars: [xv(x), ...extra] }]
+const H = [{ id: '#1', type: 'object[]', fields: [{ name: '[0]', ref: '#2' }, { name: '[1]', ref: '#3' }, { name: '[2]', ref: '#4' }, { name: '[3]', ref: '#5' }, { name: '[4]', value: 'null' }] }, { id: '#2', type: 'boxed int', value: '0' }, { id: '#3', type: 'boxed int', value: '42' }, { id: '#4', type: 'boxed int', value: '-3' }, { id: '#5', type: 'string', value: '"hi"' }]
 const steps = [
-  { line: 9, badge: 'x = 0', text: '<code>null</code>-dur? Xeyr. Sabit <code>0</code>-dır? <b>Bəli</b>, ona görə ilk uyğun qol qalib gəlir: "zero".', stack: D('0'), output: ['zero'] },
-  { line: 10, badge: 'x = 42', text: 'Null deyil, 0 deyil. <code>int n when n &gt; 0</code>: bu, int-<b>dir</b>, ona görə <code>n</code>-ə kopyalanır və <code>when</code> şərti 42 &gt; 0 ödənir.', stack: D('42', [{ name: 'n', type: 'int', value: '42' }]), output: ['zero', 'positive 42'] },
-  { line: 11, badge: 'x = -3', text: 'Bu, int-dir, amma şərt ödənmir (-3 &gt; 0 deyil), ona görə həmin qol buraxılır. Növbəti qol, <code>int n</code>, istənilən int-ə uyğun gəlir.', stack: D('-3', [{ name: 'n', type: 'int', value: '-3' }]), output: ['zero', 'positive 42', 'negative -3'] },
-  { line: 12, badge: 'x = "hi"', text: '<b>Property pattern-i</b>: bu, <i>Length-i 5-dən az olan</i> string-dirmi? Bəli, və o, <code>string</code> kimi <code>s</code>-ə bağlanır. Çevirmə lazım deyil.', stack: D('"hi"', [{ name: 's', type: 'string', value: '"hi"' }]), output: ['zero', 'positive 42', 'negative -3', "short text 'hi'"] },
-  { line: 8, badge: 'x = null', text: 'Null-u ən birinci qol tutur. Ardıcıllıq vacibdir: konkret pattern-lər əvvəl, hər şeyi tutan <code>_</code> isə sonda gəlir. Qola heç vaxt çatmaq mümkün deyilsə, compiler xəbərdarlıq edir.', stack: D('null'), output: ['zero', 'positive 42', 'negative -3', "short text 'hi'", 'nothing'] }
+  { line: 9, badge: 'x = 0', text: '<code>null</code>-dur? Xeyr. Sabit <code>0</code>-dır? <b>Bəli</b>, ona görə ilk uyğun qol qalib gəlir: "zero".', stack: D('0'), heap: H, output: ['zero'] },
+  { line: 10, badge: 'x = 42', text: 'Null deyil, 0 deyil. <code>int n when n &gt; 0</code>: bu, int-<b>dir</b>, ona görə <code>n</code>-ə kopyalanır və <code>when</code> şərti 42 &gt; 0 ödənir. Heap-ə baxın: <code>object[]</code>-dəki hər int <b>boxing</b> olunub, yəni heap-də ayrıca kiçik object-dir. <code>int n</code> pattern-i dəyəri yenidən stack-ə kopyalayır (unboxing).', stack: D('42', [{ name: 'n', type: 'int', value: '42' }]), heap: H, output: ['zero', 'positive 42'] },
+  { line: 11, badge: 'x = -3', text: 'Bu, int-dir, amma şərt ödənmir (-3 &gt; 0 deyil), ona görə həmin qol buraxılır. Növbəti qol, <code>int n</code>, istənilən int-ə uyğun gəlir.', stack: D('-3', [{ name: 'n', type: 'int', value: '-3' }]), heap: H, output: ['zero', 'positive 42', 'negative -3'] },
+  { line: 12, badge: 'x = "hi"', text: '<b>Property pattern-i</b>: bu, <i>Length-i 5-dən az olan</i> string-dirmi? Bəli, və o, <code>string</code> kimi <code>s</code>-ə bağlanır. Çevirmə lazım deyil.', stack: D('"hi"', [{ name: 's', type: 'string', ref: '#5' }]), heap: H, output: ['zero', 'positive 42', 'negative -3', "short text 'hi'"] },
+  { line: 8, badge: 'x = null', text: 'Null-u ən birinci qol tutur. Ardıcıllıq vacibdir: konkret pattern-lər əvvəl, hər şeyi tutan <code>_</code> isə sonda gəlir. Qola heç vaxt çatmaq mümkün deyilsə, compiler xəbərdarlıq edir. <code>null</code> heç bir object-ə işarə etmir, ona görə heap-də ona uyğun object yoxdur.', stack: D('null'), heap: H, output: ['zero', 'positive 42', 'negative -3', "short text 'hi'", 'nothing'] }
 ]
 
 const quiz = [
@@ -51,7 +55,7 @@ const quiz = [
 ]
 </script>
 
-<Stepper title="İlk uyğun qol qalib gəlir" :code="code" :steps="steps" :showHeap="false" />
+<Stepper title="İlk uyğun qol qalib gəlir" :code="code" :steps="steps" />
 
 ## Dərinə
 

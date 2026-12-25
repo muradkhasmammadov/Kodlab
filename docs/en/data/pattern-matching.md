@@ -34,13 +34,17 @@ static string Describe(object? x) => x switch
     _              => "something else"
 };`
 
-const D = (x, extra = []) => [{ frame: 'Main', vars: [{ name: 'x', type: 'object', value: x }] }, { frame: 'Describe', vars: [{ name: 'x', value: x }, ...extra] }]
+// Memory: the ints inside object[] are boxed, each one a small object on the heap.
+const R = { '0': '#2', '42': '#3', '-3': '#4', '"hi"': '#5' }
+const xv = (x) => (R[x] ? { name: 'x', type: 'object', ref: R[x] } : { name: 'x', type: 'object', value: x })
+const D = (x, extra = []) => [{ frame: 'Main', vars: [{ name: 'items', type: 'object[]', ref: '#1' }, xv(x)] }, { frame: 'Describe', vars: [xv(x), ...extra] }]
+const H = [{ id: '#1', type: 'object[]', fields: [{ name: '[0]', ref: '#2' }, { name: '[1]', ref: '#3' }, { name: '[2]', ref: '#4' }, { name: '[3]', ref: '#5' }, { name: '[4]', value: 'null' }] }, { id: '#2', type: 'boxed int', value: '0' }, { id: '#3', type: 'boxed int', value: '42' }, { id: '#4', type: 'boxed int', value: '-3' }, { id: '#5', type: 'string', value: '"hi"' }]
 const steps = [
-  { line: 9, badge: 'x = 0', text: '<code>null</code>? No. Is it the constant <code>0</code>? <b>Yes</b>, so the first matching arm wins: "zero".', stack: D('0'), output: ['zero'] },
-  { line: 10, badge: 'x = 42', text: 'Not null, not 0. <code>int n when n &gt; 0</code>: it <b>is</b> an int, so it is copied into <code>n</code>, and the <code>when</code> guard 42 &gt; 0 holds.', stack: D('42', [{ name: 'n', type: 'int', value: '42' }]), output: ['zero', 'positive 42'] },
-  { line: 11, badge: 'x = -3', text: 'It is an int, but the guard fails (-3 is not &gt; 0), so that arm is skipped. The next arm, <code>int n</code>, matches any int.', stack: D('-3', [{ name: 'n', type: 'int', value: '-3' }]), output: ['zero', 'positive 42', 'negative -3'] },
-  { line: 12, badge: 'x = "hi"', text: 'A <b>property pattern</b>: is it a string <i>whose Length is less than 5</i>? Yes, and it is bound to <code>s</code> as a <code>string</code>. No cast needed.', stack: D('"hi"', [{ name: 's', type: 'string', value: '"hi"' }]), output: ['zero', 'positive 42', 'negative -3', "short text 'hi'"] },
-  { line: 8, badge: 'x = null', text: 'The very first arm catches null. Order matters: specific patterns go first, the catch-all <code>_</code> last. The compiler warns if an arm can never be reached.', stack: D('null'), output: ['zero', 'positive 42', 'negative -3', "short text 'hi'", 'nothing'] }
+  { line: 9, badge: 'x = 0', text: '<code>null</code>? No. Is it the constant <code>0</code>? <b>Yes</b>, so the first matching arm wins: "zero".', stack: D('0'), heap: H, output: ['zero'] },
+  { line: 10, badge: 'x = 42', text: 'Not null, not 0. <code>int n when n &gt; 0</code>: it <b>is</b> an int, so it is copied into <code>n</code>, and the <code>when</code> guard 42 &gt; 0 holds. Look at the heap: every int in the <code>object[]</code> is <b>boxed</b>, a small object of its own. The <code>int n</code> pattern copies the value back onto the stack (unboxing).', stack: D('42', [{ name: 'n', type: 'int', value: '42' }]), heap: H, output: ['zero', 'positive 42'] },
+  { line: 11, badge: 'x = -3', text: 'It is an int, but the guard fails (-3 is not &gt; 0), so that arm is skipped. The next arm, <code>int n</code>, matches any int.', stack: D('-3', [{ name: 'n', type: 'int', value: '-3' }]), heap: H, output: ['zero', 'positive 42', 'negative -3'] },
+  { line: 12, badge: 'x = "hi"', text: 'A <b>property pattern</b>: is it a string <i>whose Length is less than 5</i>? Yes, and it is bound to <code>s</code> as a <code>string</code>. No cast needed.', stack: D('"hi"', [{ name: 's', type: 'string', ref: '#5' }]), heap: H, output: ['zero', 'positive 42', 'negative -3', "short text 'hi'"] },
+  { line: 8, badge: 'x = null', text: 'The very first arm catches null. Order matters: specific patterns go first, the catch-all <code>_</code> last. The compiler warns if an arm can never be reached. <code>null</code> points to no object, so there is nothing for it on the heap.', stack: D('null'), heap: H, output: ['zero', 'positive 42', 'negative -3', "short text 'hi'", 'nothing'] }
 ]
 
 const quiz = [
@@ -51,7 +55,7 @@ const quiz = [
 ]
 </script>
 
-<Stepper title="The first matching arm wins" :code="code" :steps="steps" :showHeap="false" />
+<Stepper title="The first matching arm wins" :code="code" :steps="steps" />
 
 ## Deep dive
 

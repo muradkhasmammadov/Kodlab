@@ -25,13 +25,14 @@ string s = Largest("pear", "apple");
 Console.WriteLine($"{n} {s}");
 // Largest(3, "apple");   // compile error`
 
+const strs = [{ id: '#1', type: 'string', value: '"pear"' }, { id: '#2', type: 'string', value: '"apple"' }]
 const steps = [
-  { line: 1, text: '<code>T</code> is a <b>type parameter</b>, a placeholder. The <code>where</code> clause promises that whatever <code>T</code> is, it can be compared, so <code>CompareTo</code> is allowed.', stack: [{ frame: 'Main', vars: [] }], output: [] },
-  { line: 4, badge: 'T = int', text: 'The compiler <b>infers</b> <code>T = int</code> from the arguments. For value types the JIT generates specialised machine code just for <code>int</code>, so there is no boxing.', stack: [{ frame: 'Main', vars: [] }, { frame: 'Largest<int>', vars: [{ name: 'a', type: 'int', value: '3' }, { name: 'b', type: 'int', value: '8' }] }], output: [] },
-  { line: 2, text: '3 compared to 8 is negative, so it returns <code>b</code>: <b>8</b>, typed as an <code>int</code>. No cast is needed.', stack: [{ frame: 'Main', vars: [{ name: 'n', type: 'int', value: '8' }] }], output: [] },
-  { line: 5, badge: 'T = string', text: 'Same method, now <code>T = string</code>. "pear" comes after "apple" alphabetically, so it wins.', stack: [{ frame: 'Main', vars: [{ name: 'n', type: 'int', value: '8' }] }, { frame: 'Largest<string>', vars: [{ name: 'a', type: 'string', value: '"pear"' }, { name: 'b', type: 'string', value: '"apple"' }] }], output: [] },
-  { line: 6, text: 'One method served two unrelated types, each fully type-checked.', stack: [{ frame: 'Main', vars: [{ name: 'n', type: 'int', value: '8' }, { name: 's', type: 'string', value: '"pear"' }] }], output: ['8 pear'] },
-  { line: 7, badge: 'caught at compile time', text: 'Mixing types can\'t produce a single <code>T</code>, so the compiler refuses. The mistake never reaches runtime.', stack: [{ frame: 'Main', vars: [{ name: 'n', type: 'int', value: '8' }, { name: 's', type: 'string', value: '"pear"' }] }], output: ['8 pear'] }
+  { line: 1, text: '<code>T</code> is a <b>type parameter</b>, a placeholder. The <code>where</code> clause promises that whatever <code>T</code> is, it can be compared, so <code>CompareTo</code> is allowed.', stack: [{ frame: 'Main', vars: [] }], heap: [], output: [] },
+  { line: 4, badge: 'T = int', text: 'The compiler <b>infers</b> <code>T = int</code> from the arguments. For value types the JIT generates specialised machine code just for <code>int</code>, so there is no boxing. The heap stays empty: the <code>int</code> values sit right on the stack.', stack: [{ frame: 'Main', vars: [] }, { frame: 'Largest<int>', vars: [{ name: 'a', type: 'int', value: '3' }, { name: 'b', type: 'int', value: '8' }] }], heap: [], output: [] },
+  { line: 2, text: '3 compared to 8 is negative, so it returns <code>b</code>: <b>8</b>, typed as an <code>int</code>. No cast is needed.', stack: [{ frame: 'Main', vars: [{ name: 'n', type: 'int', value: '8' }] }], heap: [], output: [] },
+  { line: 5, badge: 'T = string', text: 'Same method, now <code>T = string</code>. "pear" comes after "apple" alphabetically, so it wins. <code>string</code> is a reference type: the text lives in heap objects and the stack holds only references to them.', stack: [{ frame: 'Main', vars: [{ name: 'n', type: 'int', value: '8' }] }, { frame: 'Largest<string>', vars: [{ name: 'a', type: 'string', ref: '#1' }, { name: 'b', type: 'string', ref: '#2' }] }], heap: strs, output: [] },
+  { line: 6, text: 'One method served two unrelated types, each fully type-checked.', stack: [{ frame: 'Main', vars: [{ name: 'n', type: 'int', value: '8' }, { name: 's', type: 'string', ref: '#1' }] }], heap: strs, output: ['8 pear'] },
+  { line: 7, badge: 'caught at compile time', text: 'Mixing types can\'t produce a single <code>T</code>, so the compiler refuses. The mistake never reaches runtime.', stack: [{ frame: 'Main', vars: [{ name: 'n', type: 'int', value: '8' }, { name: 's', type: 'string', ref: '#1' }] }], heap: strs, output: ['8 pear'] }
 ]
 
 const quiz = [
@@ -42,7 +43,7 @@ const quiz = [
 ]
 </script>
 
-<Stepper title="One method, many types" :code="code" :steps="steps" :showHeap="false" />
+<Stepper title="One method, many types" :code="code" :steps="steps" />
 
 ## Deep dive
 

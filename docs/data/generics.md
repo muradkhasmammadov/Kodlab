@@ -25,13 +25,14 @@ string s = Largest("pear", "apple");
 Console.WriteLine($"{n} {s}");
 // Largest(3, "apple");   // compilation xətası`
 
+const strs = [{ id: '#1', type: 'string', value: '"pear"' }, { id: '#2', type: 'string', value: '"apple"' }]
 const steps = [
-  { line: 1, text: '<code>T</code> <b>tip parameter-idir</b>, yer tutandır. <code>where</code> bəndi söz verir ki, <code>T</code> nə olursa olsun, müqayisə oluna bilər, ona görə <code>CompareTo</code>-ya icazə var.', stack: [{ frame: 'Main', vars: [] }], output: [] },
-  { line: 4, badge: 'T = int', text: 'Compiler argument-lərdən <code>T = int</code> olduğunu <b>özü müəyyən edir</b>. Value type-ləri üçün JIT yalnız <code>int</code> üçün xüsusi machine code yaradır, ona görə boxing yoxdur.', stack: [{ frame: 'Main', vars: [] }, { frame: 'Largest<int>', vars: [{ name: 'a', type: 'int', value: '3' }, { name: 'b', type: 'int', value: '8' }] }], output: [] },
-  { line: 2, text: '3-ün 8 ilə müqayisəsi mənfidir, ona görə <code>b</code> qaytarılır: <b>8</b>, <code>int</code> tipində. Çevirmə lazım deyil.', stack: [{ frame: 'Main', vars: [{ name: 'n', type: 'int', value: '8' }] }], output: [] },
-  { line: 5, badge: 'T = string', text: 'Eyni method, indi <code>T = string</code>. Əlifba sırasında "pear" "apple"-dan sonra gəlir, ona görə qalib gəlir.', stack: [{ frame: 'Main', vars: [{ name: 'n', type: 'int', value: '8' }] }, { frame: 'Largest<string>', vars: [{ name: 'a', type: 'string', value: '"pear"' }, { name: 'b', type: 'string', value: '"apple"' }] }], output: [] },
-  { line: 6, text: 'Bir method iki bir-biri ilə əlaqəsiz tipə xidmət etdi və hər biri tam tip yoxlamasından keçdi.', stack: [{ frame: 'Main', vars: [{ name: 'n', type: 'int', value: '8' }, { name: 's', type: 'string', value: '"pear"' }] }], output: ['8 pear'] },
-  { line: 7, badge: 'compile zamanı tutuldu', text: 'Tipləri qarışdırmaq vahid <code>T</code> verə bilməz, ona görə compiler rədd edir. Səhv heç vaxt icra zamanına çatmır.', stack: [{ frame: 'Main', vars: [{ name: 'n', type: 'int', value: '8' }, { name: 's', type: 'string', value: '"pear"' }] }], output: ['8 pear'] }
+  { line: 1, text: '<code>T</code> <b>tip parameter-idir</b>, yer tutandır. <code>where</code> bəndi söz verir ki, <code>T</code> nə olursa olsun, müqayisə oluna bilər, ona görə <code>CompareTo</code>-ya icazə var.', stack: [{ frame: 'Main', vars: [] }], heap: [], output: [] },
+  { line: 4, badge: 'T = int', text: 'Compiler argument-lərdən <code>T = int</code> olduğunu <b>özü müəyyən edir</b>. Value type-ləri üçün JIT yalnız <code>int</code> üçün xüsusi machine code yaradır, ona görə boxing yoxdur. Heap boş qalır: <code>int</code> dəyərləri birbaşa stack-dədir.', stack: [{ frame: 'Main', vars: [] }, { frame: 'Largest<int>', vars: [{ name: 'a', type: 'int', value: '3' }, { name: 'b', type: 'int', value: '8' }] }], heap: [], output: [] },
+  { line: 2, text: '3-ün 8 ilə müqayisəsi mənfidir, ona görə <code>b</code> qaytarılır: <b>8</b>, <code>int</code> tipində. Çevirmə lazım deyil.', stack: [{ frame: 'Main', vars: [{ name: 'n', type: 'int', value: '8' }] }], heap: [], output: [] },
+  { line: 5, badge: 'T = string', text: 'Eyni method, indi <code>T = string</code>. Əlifba sırasında "pear" "apple"-dan sonra gəlir, ona görə qalib gəlir. <code>string</code> reference type-dır: mətnlər heap-də object-dir, stack-də yalnız onlara reference-lər var.', stack: [{ frame: 'Main', vars: [{ name: 'n', type: 'int', value: '8' }] }, { frame: 'Largest<string>', vars: [{ name: 'a', type: 'string', ref: '#1' }, { name: 'b', type: 'string', ref: '#2' }] }], heap: strs, output: [] },
+  { line: 6, text: 'Bir method iki bir-biri ilə əlaqəsiz tipə xidmət etdi və hər biri tam tip yoxlamasından keçdi.', stack: [{ frame: 'Main', vars: [{ name: 'n', type: 'int', value: '8' }, { name: 's', type: 'string', ref: '#1' }] }], heap: strs, output: ['8 pear'] },
+  { line: 7, badge: 'compile zamanı tutuldu', text: 'Tipləri qarışdırmaq vahid <code>T</code> verə bilməz, ona görə compiler rədd edir. Səhv heç vaxt icra zamanına çatmır.', stack: [{ frame: 'Main', vars: [{ name: 'n', type: 'int', value: '8' }, { name: 's', type: 'string', ref: '#1' }] }], heap: strs, output: ['8 pear'] }
 ]
 
 const quiz = [
@@ -42,7 +43,7 @@ const quiz = [
 ]
 </script>
 
-<Stepper title="Bir method, çoxlu tip" :code="code" :steps="steps" :showHeap="false" />
+<Stepper title="Bir method, çoxlu tip" :code="code" :steps="steps" />
 
 ## Dərinə
 
