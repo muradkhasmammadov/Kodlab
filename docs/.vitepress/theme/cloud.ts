@@ -26,14 +26,19 @@ const firebaseConfig = {
 const FLAG = 'kodlab-auth'
 
 export type Status = 'off' | 'loading' | 'syncing' | 'synced' | 'offline' | 'error'
-export type ErrorKey = '' | 'otherMethod' | 'network' | 'generic' | 'unauthorizedDomain'
-export interface CloudUser { name: string; email: string; photo: string; provider: 'google' | 'github' | 'other' }
+export type Method = 'google' | 'github'
+export type ErrorKey = '' | 'otherMethod' | 'network' | 'generic' | 'unauthorizedDomain' | 'inUse' | 'linkFailed'
+export interface CloudUser { name: string; email: string; photo: string; provider: Method | 'other'; methods: Method[] }
 
 export const cloud = reactive({
   user: null as CloudUser | null,
   status: 'off' as Status,
   error: '' as ErrorKey,
   busy: false,
+  /** Signing in with this method hit an account that uses the other one; it is connected after the next sign-in. */
+  pending: '' as '' | Method,
+  /** Linking failed because this method already has its own Kodlab account (offer to switch to it). */
+  conflict: '' as '' | Method,
   /** The account panel in the header; other components may open it. */
   open: false,
   syncedAt: 0
@@ -43,6 +48,8 @@ export const openAccount = () => { cloud.open = true }
 
 // ---------------------------------------------------------------- SDK (lazy)
 type Sdk = Awaited<ReturnType<typeof loadSdk>>
+/** Local tests only: stands in for the sign-in pop-up. */
+let testCred: ((which: 'google' | 'github') => any) | null = null
 let sdkPromise: Promise<Sdk> | null = null
 
 async function loadSdk() {
@@ -58,9 +65,14 @@ async function loadSdk() {
   if (import.meta.env.DEV && localStorage.getItem('kodlab-emulator')) {
     auth.connectAuthEmulator(a, 'http://127.0.0.1:9099', { disableWarnings: true })
     fs.connectFirestoreEmulator(db, '127.0.0.1', 8085)
-    // The emulator accepts a made-up Google identity, so tests can skip the pop-up.
-    ;(window as any).__kodlabTestSignIn = (sub: string, email: string) =>
-      auth.signInWithCredential(a, auth.GoogleAuthProvider.credential(JSON.stringify({ sub, email, email_verified: true, name: email.split('@')[0] })))
+    // The emulator accepts made-up identities, so tests can stand in for the pop-up.
+    if ((window as any).__kodlabIds) {
+      testCred = (which: Method) => {
+        const id = (window as any).__kodlabIds[which]
+        const tok = JSON.stringify({ sub: id.sub, email: id.email, email_verified: id.verified !== false, name: id.email.split('@')[0] })
+        return which === 'google' ? auth.GoogleAuthProvider.credential(tok) : new auth.OAuthProvider('github.com').credential({ idToken: tok })
+      }
+    }
   }
   return { auth, fs, a, db }
 }
@@ -93,21 +105,41 @@ export function initCloud() {
 }
 
 // ---------------------------------------------------------------- sign-in / out
+const PID: Record<Method, string> = { google: 'google.com', github: 'github.com' }
+function providerFor(s: Sdk, which: Method) {
+  if (which === 'github') return new s.auth.GithubAuthProvider()
+  const p = new s.auth.GoogleAuthProvider()
+  p.setCustomParameters({ prompt: 'select_account' })
+  return p
+}
+const credFromError = (s: Sdk, which: Method, e: unknown) =>
+  which === 'google' ? s.auth.GoogleAuthProvider.credentialFromError(e as any) : s.auth.GithubAuthProvider.credentialFromError(e as any)
+
+/** A credential waiting to be connected once the reader signs in with their existing method. */
+let pendingCred: any = null
+/** A credential for an account that already exists separately (see cloud.conflict). */
+let conflictCred: any = null
+
 export async function signIn(which: 'google' | 'github', lang: 'az' | 'en') {
   cloud.error = ''
   cloud.busy = true
   try {
     const s = await sdk()
     s.a.languageCode = lang
-    const provider = which === 'google' ? new s.auth.GoogleAuthProvider() : new s.auth.GithubAuthProvider()
-    if (which === 'google') (provider as InstanceType<typeof s.auth.GoogleAuthProvider>).setCustomParameters({ prompt: 'select_account' })
+    const provider = providerFor(s, which)
     try {
-      await s.auth.signInWithPopup(s.a, provider)
+      if (testCred) await s.auth.signInWithCredential(s.a, testCred(which))
+      else await s.auth.signInWithPopup(s.a, provider)
     } catch (e: any) {
       if (e?.code === 'auth/popup-blocked' || e?.code === 'auth/operation-not-supported-in-environment') {
         localStorage.setItem(FLAG, 'pending')
         await s.auth.signInWithRedirect(s.a, provider)
         return
+      }
+      if (e?.code === 'auth/account-exists-with-different-credential') {
+        // Same email, other method: remember this one and connect it after they sign in with the other.
+        pendingCred = credFromError(s, which, e)
+        cloud.pending = pendingCred ? which : ''
       }
       throw e
     }
@@ -116,6 +148,78 @@ export async function signIn(which: 'google' | 'github', lang: 'az' | 'en') {
   } finally {
     cloud.busy = false
   }
+}
+
+/** Connect another sign-in method to the signed-in account. */
+export async function linkMethod(which: Method, lang: 'az' | 'en') {
+  cloud.error = ''
+  cloud.conflict = ''
+  cloud.busy = true
+  try {
+    const s = await sdk()
+    const u = s.a.currentUser
+    if (!u) return
+    s.a.languageCode = lang
+    const used = testCred ? testCred(which) : null
+    try {
+      if (used) await s.auth.linkWithCredential(u, used)
+      else await s.auth.linkWithPopup(u, providerFor(s, which))
+    } catch (e: any) {
+      if (e?.code === 'auth/popup-blocked' || e?.code === 'auth/operation-not-supported-in-environment') {
+        localStorage.setItem(FLAG, 'pending')
+        await s.auth.linkWithRedirect(u, providerFor(s, which))
+        return
+      }
+      if (e?.code === 'auth/credential-already-in-use' || e?.code === 'auth/email-already-in-use') {
+        conflictCred = credFromError(s, which, e) || used
+        cloud.conflict = conflictCred ? which : ''
+        cloud.error = 'inUse'
+        return
+      }
+      if (e?.code === 'auth/provider-already-linked') return
+      throw e
+    }
+  } catch (e) {
+    setError(e, 'linkFailed')
+  } finally {
+    await refreshUser()
+    cloud.busy = false
+  }
+}
+
+/** Remove a sign-in method; the account always keeps at least one. */
+export async function unlinkMethod(which: Method) {
+  const s = await sdk()
+  const u = s.a.currentUser
+  if (!u || (cloud.user?.methods.length ?? 0) < 2) return
+  cloud.busy = true
+  try { await s.auth.unlink(u, PID[which]) } catch (e) { setError(e, 'linkFailed') } finally { await refreshUser(); cloud.busy = false }
+}
+
+/**
+ * The method the reader tried to connect already has its own Kodlab account.
+ * Switch to that account; this browser's progress is merged into it on the way.
+ */
+export async function switchToConflict() {
+  if (!conflictCred) return
+  cloud.busy = true
+  try {
+    await flush()
+    const s = await sdk()
+    stopPush()
+    await s.auth.signInWithCredential(s.a, conflictCred)
+  } catch (e) {
+    setError(e)
+  } finally {
+    conflictCred = null
+    cloud.conflict = ''
+    cloud.busy = false
+  }
+}
+
+async function refreshUser() {
+  const s = await sdk()
+  if (s.a.currentUser) describeUser(s.a.currentUser)
 }
 
 export async function signOutUser() {
@@ -148,28 +252,23 @@ export async function deleteCloudData() {
   }
 }
 
-function setError(e: any) {
+function setError(e: any, fallback: ErrorKey = 'generic') {
   const code: string = e?.code || ''
   if (!code || code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request' || code === 'auth/user-cancelled') return
   cloud.error = code === 'auth/account-exists-with-different-credential' ? 'otherMethod'
     : code === 'auth/network-request-failed' ? 'network'
     : code === 'auth/unauthorized-domain' ? 'unauthorizedDomain'
-    : 'generic'
+    : fallback
   if (typeof console !== 'undefined') console.warn('[kodlab] sign-in:', code)
 }
 
 function onUser(u: any) {
   if (u) {
-    const pid: string = u.providerData?.[0]?.providerId || ''
-    cloud.user = {
-      name: u.displayName || u.email || '',
-      email: u.email || '',
-      photo: u.photoURL || '',
-      provider: pid === 'google.com' ? 'google' : pid === 'github.com' ? 'github' : 'other'
-    }
+    describeUser(u)
     cloud.error = ''
     localStorage.setItem(FLAG, '1')
     pull().then(startPush)
+    if (pendingCred) connectPending(u)
   } else {
     const wasSignedIn = !!cloud.user
     cloud.user = null
@@ -178,6 +277,34 @@ function onUser(u: any) {
     if (localStorage.getItem(FLAG) !== 'pending') localStorage.removeItem(FLAG)
     // Signing out leaves nothing behind on a shared computer; the cloud copy stays.
     if (wasSignedIn) clearProgress()
+  }
+}
+
+function describeUser(u: any) {
+  const ids: string[] = (u.providerData || []).map((p: any) => p.providerId)
+  const methods = (Object.keys(PID) as Method[]).filter((m) => ids.includes(PID[m]))
+  const first = ids[0]
+  cloud.user = {
+    name: u.displayName || u.email || '',
+    email: u.email || '',
+    photo: u.photoURL || cloud.user?.photo || '',
+    provider: first === 'google.com' ? 'google' : first === 'github.com' ? 'github' : 'other',
+    methods
+  }
+}
+
+/** After a same-email clash: the reader signed in with their existing method, so connect the new one. */
+async function connectPending(u: any) {
+  const cred = pendingCred
+  pendingCred = null
+  cloud.pending = ''
+  try {
+    const s = await sdk()
+    await s.auth.linkWithCredential(u, cred)
+  } catch (e) {
+    setError(e, 'linkFailed')
+  } finally {
+    await refreshUser()
   }
 }
 

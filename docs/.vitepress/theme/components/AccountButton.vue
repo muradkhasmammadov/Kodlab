@@ -2,7 +2,7 @@
 /** AccountButton — header button + panel for the optional cloud save (see cloud.ts). */
 import { computed, onMounted, onBeforeUnmount, ref, watch, nextTick } from 'vue'
 import { t, useLang } from '../i18n'
-import { cloud, initCloud, signIn, signOutUser, deleteCloudData } from '../cloud'
+import { cloud, initCloud, signIn, signOutUser, deleteCloudData, linkMethod, unlinkMethod, switchToConflict } from '../cloud'
 import { xp, progress, isDone } from '../progress'
 import { allLessonKeys } from '../lesson'
 
@@ -13,7 +13,9 @@ const panel = ref(null)
 const imgOk = ref(true)
 
 const initials = computed(() => (cloud.user?.name || '?').split(/[\s@.]+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join(''))
-const providerName = computed(() => (cloud.user?.provider === 'google' ? 'Google' : cloud.user?.provider === 'github' ? 'GitHub' : ''))
+const NAME = { google: 'Google', github: 'GitHub' }
+const other = (m) => (m === 'google' ? 'github' : 'google')
+const has = (m) => !!cloud.user?.methods.includes(m)
 const doneN = computed(() => allLessonKeys().filter(isDone).length)
 const statusText = computed(() => a.value.status[cloud.status] || '')
 
@@ -23,6 +25,7 @@ const onDoc = (e) => { if (cloud.open && root.value && !root.value.contains(e.ta
 const onKey = (e) => { if (e.key === 'Escape' && cloud.open) close() }
 const remove = async () => { if (confirm(a.value.delConfirm)) { await deleteCloudData(); close() } }
 const go = (p) => signIn(p, lang.value)
+const link = (m) => linkMethod(m, lang.value)
 
 watch(() => cloud.open, async (o) => { if (o) { if (!cloud.busy) cloud.error = ''; await nextTick(); panel.value?.querySelector('button')?.focus({ preventScroll: true }) } })
 watch(() => cloud.user?.photo, () => { imgOk.value = true })
@@ -52,15 +55,16 @@ onBeforeUnmount(() => { document.removeEventListener('pointerdown', onDoc); docu
           <template v-if="!cloud.user">
             <div class="acc-title">{{ a.title }}</div>
             <p class="acc-lead">{{ a.lead }}</p>
-            <button class="acc-prov" :disabled="cloud.busy" @click="go('google')">
+            <button class="acc-prov" :class="{ hint: cloud.pending === 'github' }" :disabled="cloud.busy" @click="go('google')">
               <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
               {{ a.google }}
             </button>
-            <button class="acc-prov dark" :disabled="cloud.busy" @click="go('github')">
+            <button class="acc-prov dark" :class="{ hint: cloud.pending === 'google' }" :disabled="cloud.busy" @click="go('github')">
               <svg width="20" height="20" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
               {{ a.github }}
             </button>
-            <p v-if="cloud.error" class="acc-err" role="alert">{{ a.errors[cloud.error] }}</p>
+            <p v-if="cloud.pending" class="acc-info" role="alert">{{ a.pending(NAME[cloud.pending], NAME[other(cloud.pending)]) }}</p>
+            <p v-else-if="cloud.error" class="acc-err" role="alert">{{ a.errors[cloud.error] }}</p>
             <p class="acc-note">{{ a.stored }}</p>
             <a v-if="xp > 0" class="acc-plink" :href="href('/progress')" @click="close">{{ lang === 'az' ? 'Bütün irəliləyişimə bax' : 'See all my progress' }} →</a>
 
@@ -74,8 +78,21 @@ onBeforeUnmount(() => { document.removeEventListener('pointerdown', onDoc); docu
               <div class="acc-id">
                 <b>{{ cloud.user.name }}</b>
                 <span v-if="cloud.user.email && cloud.user.email !== cloud.user.name">{{ cloud.user.email }}</span>
-                <small v-if="providerName">{{ a.via(providerName) }}</small>
               </div>
+            </div>
+            <div class="acc-methods">
+              <div class="acc-h">{{ a.methods }}</div>
+              <div v-for="m in ['google', 'github']" :key="m" class="acc-m">
+                <span class="acc-m-n">{{ NAME[m] }}</span>
+                <template v-if="has(m)">
+                  <span class="acc-m-on">{{ a.connected }}</span>
+                  <button v-if="cloud.user.methods.length > 1" class="acc-m-btn ghost" :disabled="cloud.busy" @click="unlinkMethod(m)">{{ a.disconnect }}</button>
+                </template>
+                <button v-else class="acc-m-btn" :disabled="cloud.busy" @click="link(m)">{{ a.connect }}</button>
+              </div>
+              <p v-if="cloud.user.methods.length < 2 && !cloud.error" class="acc-m-hint">{{ a.methodsHint }}</p>
+              <p v-if="cloud.error" class="acc-err" role="alert">{{ a.errors[cloud.error] }}</p>
+              <button v-if="cloud.conflict" class="acc-prov" :disabled="cloud.busy" @click="switchToConflict">{{ a.switchTo(NAME[cloud.conflict]) }}</button>
             </div>
             <div class="acc-status" :class="cloud.status"><i></i>{{ statusText }}</div>
             <div class="acc-stats">
@@ -140,6 +157,18 @@ onBeforeUnmount(() => { document.removeEventListener('pointerdown', onDoc); docu
 .acc-stats span { font-family: var(--k-mono); font-size: 12px; color: var(--k-muted); }
 .acc-plink { display: block; margin: 6px 0 10px; font-size: 14px; font-weight: 700; color: var(--k-purple) !important; text-decoration: none; }
 .acc-note + .acc-plink { margin: 12px 0 0; }
+.acc-prov.hint { box-shadow: 0 0 0 3px var(--k-lime); }
+.acc-info { margin: 12px 0 0; padding: 10px 12px; border-radius: 12px; background: #f1ecfa; color: var(--k-purple-2); font-size: 14px; line-height: 1.45; }
+.acc-methods { margin-top: 16px; padding: 12px 14px; border-radius: 16px; border: 1px solid var(--k-line); }
+.acc-h { font-family: var(--k-mono); font-size: 11.5px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--k-muted); margin-bottom: 6px; }
+.acc-m { display: flex; align-items: center; gap: 10px; min-height: 40px; }
+.acc-m-n { flex: 1; font-weight: 700; font-size: 14.5px; color: var(--k-ink); }
+.acc-m-on { font-family: var(--k-mono); font-size: 12px; color: #3d6b12; background: var(--k-lime); padding: 3px 9px; border-radius: 999px; }
+.acc-m-btn { min-height: 34px; padding: 0 14px; border-radius: 999px; border: 0; background: var(--k-ink); color: #fff; font-family: var(--k-sans); font-weight: 700; font-size: 13.5px; cursor: pointer; }
+.acc-m-btn.ghost { background: none; color: var(--k-muted); padding: 0 6px; text-decoration: underline; text-underline-offset: 3px; font-weight: 600; }
+.acc-m-btn:disabled { opacity: .5; cursor: default; }
+.acc-m-hint { margin: 6px 0 2px; font-size: 12.5px; line-height: 1.45; color: var(--k-muted); }
+.acc-methods .acc-err { margin-top: 8px; }
 .acc-link { display: block; margin: 12px auto 0; border: 0; background: none; cursor: pointer; font-family: var(--k-sans); font-size: 13px; color: #9d2a33; text-decoration: underline; text-underline-offset: 3px; }
 
 .acc-pop-enter-active, .acc-pop-leave-active { transition: opacity .18s; }
