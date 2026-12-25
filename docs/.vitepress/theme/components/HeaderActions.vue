@@ -30,6 +30,6 @@ const target = computed(() => ({ az: withBase(neutral.value), en: withBase('/en'
 .lang { display: flex; padding: 4px; border: 1px solid var(--k-line-2); border-radius: 999px; background: #fff; }
 .lang a { font-family: var(--k-mono); font-size: 13px; font-weight: 600; color: var(--k-muted); padding: 6px 11px; border-radius: 999px; line-height: 1; }
 .lang a.on { background: var(--k-ink); color: #fff; }
-@media (max-width: 960px) { .cta { display: none; } }
+@media (max-width: 1180px) { .cta { display: none; } }
 @media (max-width: 767px) { .hact { margin-left: 8px; } }
 </style>
