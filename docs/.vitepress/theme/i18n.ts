@@ -35,6 +35,17 @@ export const t = {
       next: 'Next', xpTotal: 'XP', resume: 'Continue where you left off', resumeEmpty: 'Your progress is saved in this browser', done: 'done',
       lessonsDone: (d: number, t: number) => `${d} / ${t} lessons done`
     },
+    acc: {
+      signIn: 'Sign in', account: 'Account', close: 'Close',
+      title: 'Keep your progress', lead: 'Sign in and your lessons, quiz scores and streak follow you to every device. Without an account everything still works and is kept in this browser.',
+      google: 'Continue with Google', github: 'Continue with GitHub',
+      stored: 'Only your progress is saved: lessons read, quiz scores and study days. Never your name or email.',
+      status: { off: '', loading: 'Connecting…', syncing: 'Saving…', synced: 'Saved to your account', offline: 'Offline: saved in this browser, will sync later', error: 'Could not save. Will try again.' },
+      errors: { otherMethod: 'This email already uses the other sign-in method. Please use that one.', network: 'No connection. Check your internet and try again.', unauthorizedDomain: 'Sign-in is not enabled for this address yet.', generic: 'Sign-in did not work. Please try again.' },
+      signOut: 'Sign out', del: 'Delete my saved progress', delConfirm: 'Delete your saved progress from your account and this browser? This cannot be undone.',
+      via: (p: string) => `Signed in with ${p}`,
+      nudge: 'Your progress is only in this browser.', nudgeBtn: 'Sign in to keep it everywhere'
+    },
     tagline: 'C# & .NET field guide',
     nav: { curriculum: 'Curriculum', lab: 'Visual lab', how: 'How it works' },
     startLearning: 'Start learning',
@@ -99,6 +110,17 @@ export const t = {
       module: (d: number, t: number) => `Modul: ${t} dərsdən ${d}-i bitib`, streak: (n: number) => `${n} gün ardıcıl`,
       next: 'Növbəti', xpTotal: 'XP', resume: 'Qaldığın yerdən davam et', resumeEmpty: 'İrəliləyişin bu brauzerdə saxlanılır', done: 'bitib',
       lessonsDone: (d: number, t: number) => `${d} / ${t} dərs bitib`
+    },
+    acc: {
+      signIn: 'Daxil ol', account: 'Hesab', close: 'Bağla',
+      title: 'İrəliləyişini saxla', lead: 'Daxil ol və dərslərin, test nəticələrin və ardıcıl günlərin bütün cihazlarında görünsün. Hesab olmadan da hər şey işləyir və bu brauzerdə saxlanılır.',
+      google: 'Google ilə davam et', github: 'GitHub ilə davam et',
+      stored: 'Yalnız irəliləyişin saxlanılır: oxunan dərslər, test nəticələri və günlər. Adın və email-in yox.',
+      status: { off: '', loading: 'Qoşulur…', syncing: 'Saxlanılır…', synced: 'Hesabında saxlanılıb', offline: 'Oflayn: bu brauzerdə saxlanılıb, sonra sinxronlaşacaq', error: 'Saxlamaq alınmadı. Yenidən cəhd ediləcək.' },
+      errors: { otherMethod: 'Bu email artıq digər giriş üsulu ilə istifadə olunur. Həmin üsulla daxil ol.', network: 'Bağlantı yoxdur. İnterneti yoxla və yenidən cəhd et.', unauthorizedDomain: 'Bu ünvan üçün giriş hələ aktiv deyil.', generic: 'Giriş alınmadı. Yenidən cəhd et.' },
+      signOut: 'Çıxış et', del: 'Saxlanmış irəliləyişimi sil', delConfirm: 'Saxlanmış irəliləyişin hesabından və bu brauzerdən silinsin? Bunu geri qaytarmaq olmur.',
+      via: (p: string) => `${p} ilə daxil olmusan`,
+      nudge: 'İrəliləyişin yalnız bu brauzerdədir.', nudgeBtn: 'Hər yerdə saxlamaq üçün daxil ol'
     },
     tagline: 'C# və .NET bələdçisi',
     nav: { curriculum: 'Proqram', lab: 'Laboratoriya', how: 'Necə işləyir' },

@@ -1,5 +1,6 @@
 /**
- * Learning progress, kept in the browser (localStorage). No account, nothing sent anywhere.
+ * Learning progress, kept in the browser (localStorage). When the reader signs in, cloud.ts
+ * also saves it to their own Firestore document and merges it across devices.
  * Keys are language-neutral page links ("/oop/encapsulation", "/quiz/oop"), so progress is
  * shared between the Azerbaijani and English versions of a page.
  */
@@ -13,7 +14,7 @@ export interface PageProgress {
   watched?: boolean   // stepped through an animation to the last step
   quiz?: { score: number; total: number; best: number }
 }
-interface State { pages: Record<string, PageProgress>; last?: string; days: string[] }
+export interface State { pages: Record<string, PageProgress>; last?: string; lastAt?: number; days: string[] }
 
 export const progress = reactive<State>({ pages: {}, days: [] })
 /** True once progress has been read from storage (client only); use it to avoid SSR mismatches. */
@@ -26,6 +27,7 @@ export function loadProgress() {
     if (saved && typeof saved === 'object') {
       progress.pages = saved.pages || {}
       progress.last = saved.last
+      progress.lastAt = typeof saved.lastAt === 'number' ? saved.lastAt : undefined
       progress.days = Array.isArray(saved.days) ? saved.days : []
     }
   } catch { /* storage unavailable or corrupt: start fresh */ }
@@ -51,7 +53,7 @@ function touchDay() {
   if (!progress.days.includes(d)) progress.days = [...progress.days, d].slice(-90)
 }
 
-export function markVisited(key: string) { progress.last = key; touchDay() }
+export function markVisited(key: string) { progress.last = key; progress.lastAt = Date.now(); touchDay() }
 export function markRead(key: string) { if (!page(key).read) page(key).read = true; touchDay() }
 export function markWatched(key: string) { if (!page(key).watched) page(key).watched = true; touchDay() }
 export function recordQuiz(key: string, score: number, total: number) {
@@ -93,3 +95,48 @@ export function useWatched(index: () => number, last: () => number) {
   const { page } = useData()
   watch(index, (n) => { if (n >= last()) { loadProgress(); markWatched(pageKey(page.value.relativePath)) } })
 }
+
+/** A plain copy of the current progress (for saving). */
+export const snapshot = (): State => JSON.parse(JSON.stringify(progress))
+
+/** Replace the progress in place (keeps reactivity and the localStorage watcher). */
+export function replaceProgress(s: State) {
+  progress.pages = s.pages || {}
+  progress.days = s.days || []
+  progress.last = s.last
+  progress.lastAt = s.lastAt
+}
+
+/** Forget everything in this browser (used on sign-out). */
+export function clearProgress() { replaceProgress({ pages: {}, days: [] }) }
+
+/**
+ * Combine two copies of progress (this device and the cloud) without losing anything:
+ * read/watched stay true, the best quiz score wins, study days are joined,
+ * and the most recently visited page is kept.
+ */
+export function mergeProgress(a: Partial<State> | undefined, b: Partial<State> | undefined): State {
+  const pages: Record<string, PageProgress> = {}
+  const keys = new Set([...Object.keys(a?.pages || {}), ...Object.keys(b?.pages || {})])
+  for (const k of keys) {
+    const x = a?.pages?.[k] || {}, y = b?.pages?.[k] || {}
+    const p: PageProgress = {}
+    if (x.read || y.read) p.read = true
+    if (x.watched || y.watched) p.watched = true
+    if (x.quiz || y.quiz) {
+      const qx = x.quiz, qy = y.quiz
+      const top = !qx ? qy! : !qy ? qx : (qy.best > qx.best ? qy : qx)
+      p.quiz = { score: top.score, total: top.total, best: Math.max(qx?.best ?? 0, qy?.best ?? 0) }
+    }
+    pages[k] = p
+  }
+  const days = [...new Set([...(a?.days || []), ...(b?.days || [])])].sort().slice(-90)
+  const useA = (a?.lastAt ?? 0) >= (b?.lastAt ?? 0)
+  const src = useA && a?.last ? a : (b?.last ? b : a)
+  const out: State = { pages, days }
+  if (src?.last) { out.last = src.last; out.lastAt = src.lastAt ?? 0 }
+  return out
+}
+
+/** True if the reader has done anything worth saving. */
+export const hasProgress = computed(() => Object.keys(progress.pages).length > 0)

@@ -3,6 +3,7 @@
 import { computed, onMounted, ref, watch, nextTick } from 'vue'
 import { t } from '../i18n'
 import { progress, ready, loadProgress, isDone, streak, xp } from '../progress'
+import { cloud, openAccount } from '../cloud'
 import { pageState, useLesson, lessonKeys } from '../lesson'
 
 const { key, isLesson, found, next, lang } = useLesson()
@@ -50,6 +51,10 @@ watch(key, () => nextTick(hideMdNext))
         <span><b>{{ xp }}</b> {{ e.xpTotal }}</span>
         <span v-if="streak">{{ e.streak(streak) }}</span>
       </div>
+      <div v-if="!cloud.user && xp > 0" class="ke-nudge">
+        <span>{{ t[lang].acc.nudge }}</span>
+        <button @click.stop="openAccount">{{ t[lang].acc.nudgeBtn }}</button>
+      </div>
     </div>
 
     <a v-if="next" class="ke-next" :href="next.href">
@@ -93,4 +98,6 @@ watch(key, () => nextTick(hideMdNext))
   .ke { grid-template-columns: 1fr; margin: 32px -8px 8px; }
   .ke-next { min-height: 140px; }
 }
+.ke-nudge { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--k-line); font-size: 13.5px; color: var(--k-muted); display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; }
+.ke-nudge button { border: 0; background: none; padding: 0; cursor: pointer; font: inherit; font-weight: 700; color: var(--k-purple); text-decoration: underline; text-underline-offset: 3px; }
 </style>

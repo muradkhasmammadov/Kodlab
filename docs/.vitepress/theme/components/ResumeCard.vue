@@ -5,6 +5,7 @@ import { modules, readingOrder } from '../curriculum'
 import { t, useLang } from '../i18n'
 import { progress, ready, loadProgress, isDone, xp, streak, pageKey } from '../progress'
 import { allLessonKeys } from '../lesson'
+import { cloud, openAccount } from '../cloud'
 
 const { lang, href } = useLang()
 const e = computed(() => t[lang.value].eng)
@@ -26,7 +27,8 @@ const target = computed(() => {
 
 <template>
   <Transition name="rc">
-    <a v-if="target" class="rc" :href="target.href">
+    <div v-if="target">
+    <a class="rc" :href="target.href">
       <div class="rc-main">
         <span class="rc-label">{{ e.resume }}</span>
         <span class="rc-title">{{ target.title }}</span>
@@ -42,6 +44,8 @@ const target = computed(() => {
       </div>
       <span class="rc-go" aria-hidden="true">→</span>
     </a>
+    <p v-if="!cloud.user" class="rc-nudge">{{ t[lang].acc.nudge }} <button @click.stop="openAccount">{{ t[lang].acc.nudgeBtn }}</button></p>
+    </div>
   </Transition>
 </template>
 
@@ -67,4 +71,6 @@ const target = computed(() => {
 }
 .rc-enter-active { transition: opacity .4s, transform .4s; }
 .rc-enter-from { opacity: 0; transform: translateY(8px); }
+.rc-nudge { margin: 12px 4px 0; font-size: 14px; color: var(--k-muted); }
+.rc-nudge button { border: 0; background: none; padding: 0; cursor: pointer; font: inherit; font-weight: 700; color: var(--k-purple); text-decoration: underline; text-underline-offset: 3px; }
 </style>

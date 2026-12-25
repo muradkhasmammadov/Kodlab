@@ -3,6 +3,7 @@
 import { computed } from 'vue'
 import { useData, withBase } from 'vitepress'
 import { t, useLang } from '../i18n'
+import AccountButton from './AccountButton.vue'
 
 const { lang, href } = useLang()
 const { page } = useData()
@@ -14,6 +15,7 @@ const target = computed(() => ({ az: withBase(neutral.value), en: withBase('/en'
 
 <template>
   <div class="hact">
+    <AccountButton />
     <div class="lang" role="group" aria-label="Language">
       <a :href="target.az" :class="{ on: lang === 'az' }" lang="az">AZ</a>
       <a :href="target.en" :class="{ on: lang === 'en' }" lang="en">EN</a>
@@ -31,5 +33,5 @@ const target = computed(() => ({ az: withBase(neutral.value), en: withBase('/en'
 .lang a { font-family: var(--k-mono); font-size: 13px; font-weight: 600; color: var(--k-muted); padding: 6px 11px; border-radius: 999px; line-height: 1; }
 .lang a.on { background: var(--k-ink); color: #fff; }
 @media (max-width: 1180px) { .cta { display: none; } }
-@media (max-width: 767px) { .hact { margin-left: 8px; } }
+@media (max-width: 767px) { .hact { margin-left: 8px; gap: 8px; } }
 </style>

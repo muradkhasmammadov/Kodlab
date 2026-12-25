@@ -1,0 +1,24 @@
+rules_version = '2';
+
+// Kodlab: each signed-in reader can read and write only their own progress document,
+// users/{their uid}. Nothing else in the database is reachable from the site.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{userId} {
+      allow read, delete: if request.auth != null && request.auth.uid == userId;
+
+      allow create, update: if request.auth != null
+        && request.auth.uid == userId
+        && request.resource.data.keys().hasOnly(['pages', 'days', 'last', 'lastAt', 'updatedAt'])
+        && request.resource.data.pages is map
+        && request.resource.data.days is list
+        && request.resource.data.days.size() <= 90
+        && request.resource.data.updatedAt == request.time;
+    }
+
+    // Everything else is closed.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
