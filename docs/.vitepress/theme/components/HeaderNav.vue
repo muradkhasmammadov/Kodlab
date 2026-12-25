@@ -34,7 +34,8 @@ onBeforeUnmount(() => obs?.disconnect())
 
 <template>
   <nav class="hnav" :class="{ screen }" aria-label="Sections">
-    <a v-for="l in links" :key="l.id" :href="`${home}#${l.id}`" :class="{ on: active === l.id }">{{ l.text }}</a>
+    <a v-for="l in links" :key="l.id" :href="`${home}#${l.id}`" :class="[l.id, { on: active === l.id }]">{{ l.text }}</a>
+    <a :href="href('/games/')" class="games" :class="{ on: route.path.includes('/games/') }">{{ t[lang].nav.games }}</a>
     <a :href="href('/interview/')" :class="{ on: route.path.includes('/interview/') }">{{ t[lang].nav.interview }}</a>
   </nav>
 </template>
@@ -46,4 +47,6 @@ onBeforeUnmount(() => obs?.disconnect())
 .hnav a.on { border-color: var(--k-purple); color: var(--k-ink); }
 .hnav.screen { flex-direction: column; align-items: stretch; gap: 2px; padding: 8px 0 16px; }
 .hnav.screen a { font-size: 18px; padding: 12px 4px; border: none; border-bottom: 1px solid var(--k-line); border-radius: 0; }
+@media (min-width: 768px) and (max-width: 1440px) { .hnav:not(.screen) a.how { display: none; } }
+@media (min-width: 768px) and (max-width: 1080px) { .hnav:not(.screen) a.lab { display: none; } }
 </style>

@@ -155,6 +155,17 @@ export function sidebar(lang: Lang) {
     })),
     { text: label[lang].finalGroup, collapsed: false, items: [{ text: label[lang].final, link: localize(finalQuizLink, lang) }] },
     {
+      text: lang === 'az' ? 'Oyunlar' : 'Games',
+      collapsed: false,
+      items: [
+        { text: lang === 'az' ? 'Bütün oyunlar' : 'All games', link: localize('/games/', lang) },
+        { text: lang === 'az' ? 'Stack yoxsa Heap?' : 'Stack or Heap?', link: localize('/games/stack-or-heap', lang) },
+        { text: lang === 'az' ? 'Nə çap edəcək?' : 'What does it print?', link: localize('/games/output', lang) },
+        { text: lang === 'az' ? 'Bug ovu' : 'Bug hunt', link: localize('/games/bug-hunt', lang) },
+        { text: lang === 'az' ? 'Sıraya düz' : 'Put it in order', link: localize('/games/order', lang) }
+      ]
+    },
+    {
       text: lang === 'az' ? 'Müsahibə' : 'Mock interview',
       collapsed: false,
       items: [

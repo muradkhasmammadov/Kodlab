@@ -52,7 +52,7 @@ export const t = {
       nudge: 'Your progress is only in this browser.', nudgeBtn: 'Sign in to keep it everywhere'
     },
     tagline: 'C# & .NET field guide',
-    nav: { curriculum: 'Curriculum', lab: 'Visual lab', how: 'How it works', interview: 'Interview' },
+    nav: { curriculum: 'Curriculum', lab: 'Visual lab', how: 'How it works', interview: 'Interview', games: 'Games' },
     startLearning: 'Start learning',
     hero: {
       chip: 'C# & .NET · AZ / EN',
@@ -133,7 +133,7 @@ export const t = {
       nudge: 'İrəliləyişin yalnız bu brauzerdədir.', nudgeBtn: 'Hər yerdə saxlamaq üçün daxil ol'
     },
     tagline: 'C# və .NET bələdçisi',
-    nav: { curriculum: 'Proqram', lab: 'Laboratoriya', how: 'Necə işləyir', interview: 'Müsahibə' },
+    nav: { curriculum: 'Proqram', lab: 'Laboratoriya', how: 'Necə işləyir', interview: 'Müsahibə', games: 'Oyunlar' },
     startLearning: 'Öyrənməyə başla',
     hero: {
       chip: 'C# və .NET · AZ / EN',

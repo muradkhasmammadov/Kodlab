@@ -13,6 +13,7 @@ export interface PageProgress {
   read?: boolean      // scrolled to the end of the lesson
   watched?: boolean   // stepped through an animation to the last step
   quiz?: { score: number; total: number; best: number }
+  game?: { best: number; plays: number; coins: number }   // games: best run, runs played, coins earned in total
 }
 export interface State { pages: Record<string, PageProgress>; last?: string; lastAt?: number; days: string[] }
 
@@ -61,6 +62,24 @@ export function recordQuiz(key: string, score: number, total: number) {
   page(key).quiz = { score, total, best: Math.max(score, prev?.best ?? 0) }
   touchDay()
 }
+
+/** A finished game run: keeps the best score and adds the coins earned to the wallet. */
+export function recordGame(id: string, earned: number) {
+  const g = page('/games/' + id).game || { best: 0, plays: 0, coins: 0 }
+  page('/games/' + id).game = { best: Math.max(g.best, earned), plays: g.plays + 1, coins: g.coins + earned }
+  touchDay()
+}
+
+/** Badges and daily challenges are stored as small page entries, so they merge and sync like everything else. */
+export const hasMark = (key: string) => !!progress.pages[key]?.game
+export function setMark(key: string) {
+  if (hasMark(key)) return false
+  page(key).game = { best: 1, plays: 1, coins: 0 }
+  return true
+}
+
+/** All coins earned in games. */
+export const coins = computed(() => Object.values(progress.pages).reduce((n, p) => n + (p.game?.coins || 0), 0))
 
 /** A lesson counts as done once its quiz has been completed. */
 export const isDone = (key: string) => !!progress.pages[key]?.quiz
@@ -127,6 +146,11 @@ export function mergeProgress(a: Partial<State> | undefined, b: Partial<State> |
       const qx = x.quiz, qy = y.quiz
       const top = !qx ? qy! : !qy ? qx : (qy.best > qx.best ? qy : qx)
       p.quiz = { score: top.score, total: top.total, best: Math.max(qx?.best ?? 0, qy?.best ?? 0) }
+    }
+    if (x.game || y.game) {
+      // Each device only ever adds, so the larger count is the most complete one.
+      const gx = x.game, gy = y.game
+      p.game = { best: Math.max(gx?.best ?? 0, gy?.best ?? 0), plays: Math.max(gx?.plays ?? 0, gy?.plays ?? 0), coins: Math.max(gx?.coins ?? 0, gy?.coins ?? 0) }
     }
     pages[k] = p
   }

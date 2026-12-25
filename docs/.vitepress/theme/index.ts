@@ -10,7 +10,13 @@ import Quiz from './components/Quiz.vue'
 import ModuleQuiz from './components/ModuleQuiz.vue'
 import ProgressPage from './components/ProgressPage.vue'
 import MockInterview from './components/MockInterview.vue'
+import GameHub from './components/games/GameHub.vue'
+import StackHeap from './components/games/StackHeap.vue'
+import OutputGuess from './components/games/OutputGuess.vue'
+import BugHunt from './components/games/BugHunt.vue'
+import OrderUp from './components/games/OrderUp.vue'
 import './custom.css'
+import './games.css'
 
 export default {
   extends: DefaultTheme,
@@ -35,5 +41,6 @@ export default {
     app.component('ModuleQuiz', ModuleQuiz)
     app.component('ProgressPage', ProgressPage)
     app.component('MockInterview', MockInterview)
+    for (const [n, c] of Object.entries({ GameHub, StackHeap, OutputGuess, BugHunt, OrderUp })) app.component(n, c)
   }
 } satisfies Theme
