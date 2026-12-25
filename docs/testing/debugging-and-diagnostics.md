@@ -6,7 +6,7 @@
 
 Hər proqramçı vaxtının böyük hissəsini nəyinsə niyə işləmədiyini tapmağa sərf edir. Ən sürətli debugger-lər ən yaxşı təxmin edənlər deyil. Onların **prosesi** var və alətlərini tanıyırlar: breakpoint-lər, call stack pəncərəsi, stack izləri və yalnız istehsalda baş verən problemlər üçün `dotnet` diaqnostika alətləri.
 
-## Həyatdan bənzətmə
+## Real bənzətmə
 
 <div class="analogy">
 

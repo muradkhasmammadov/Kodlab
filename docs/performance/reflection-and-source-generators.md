@@ -6,7 +6,7 @@
 
 JSON serializer-i property-lərinizin adlarını haradan bilir? ASP.NET Core controller-lərinizi, xUnit isə `[Fact]` ilə işarələnmiş method-ları necə tapır? Onlar kodunuzu məlumat kimi yoxlayır: ya proqram işləyərkən (reflection), ya da compile olunarkən (source generator-ları). Bu, .NET framework-lərinin çoxunun arxasındakı mexanizmdir.
 
-## Həyatdan bənzətmə
+## Real bənzətmə
 
 <div class="analogy">
 

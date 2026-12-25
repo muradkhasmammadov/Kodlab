@@ -4,7 +4,7 @@
 <b>Bir cümlədə</b> <code>await</code> <b>"bu yavaş iş bitənə qədər thread-i burax, qoy başqa işlə məşğul olsun; iş bitəndə bura qayıt"</b> deməkdir. Bu, işləri paralel icra etmək haqqında yox, <b>boş-boşuna gözləməmək</b> haqqındadır.
 </div>
 
-## Həyatdan bənzətmə
+## Real bənzətmə
 
 <div class="compare">
 <div>

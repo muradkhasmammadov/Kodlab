@@ -4,7 +4,7 @@
 <b>Bir cümlədə</b> <b>Boxing</b> value type-i (məsələn, <code>int</code>) <code>object</code> kimi istifadə etmək üçün onu heap-də yeni object-in içinə bükür; <b>unboxing</b> isə dəyəri geri çıxarıb kopyalayır.
 </div>
 
-## Həyatdan bənzətmə
+## Real bənzətmə
 
 <div class="analogy">
 

@@ -6,7 +6,7 @@
 
 Performans intuisiyası çox vaxt səhv olur. "Aşkar şəkildə daha sürətli" versiya JIT və prosessor cache-ləri işə qarışanda daha yavaş ola bilər, bir çox "optimallaşdırma" isə ölçülə bilən heç bir qazanc olmadan kodu oxumağı çətinləşdirir. Yaxşı benchmark fikirləri məlumata çevirir.
 
-## Həyatdan bənzətmə
+## Real bənzətmə
 
 <div class="analogy">
 

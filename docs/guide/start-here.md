@@ -7,7 +7,7 @@
 Hər dərs eyni sadə quruluşa əməl edir, ona görə harada olduğunuzu həmişə bilirsiniz:
 
 1. **Bir cümlədə**: bütün ideya tək cümlədə.
-2. **Həyatdan bənzətmə**: gündəlik həyatdan eyni cür işləyən bir şey.
+2. **Real bənzətmə**: gündəlik həyatdan eyni cür işləyən bir şey.
 3. **Animasiya**: kodun addım-addım işləməsinə baxın.
 4. **Dərinə**: runtime-ın içində əslində nə baş verir.
 5. **Tipik səhvlər**: hamını tələyə salan məqamlar.

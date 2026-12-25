@@ -4,7 +4,7 @@
 <b>Bir cümlədə</b> <b>Garbage collector (GC)</b> müntəzəm olaraq artıq heç bir variable-ın çata bilmədiyi heap object-lərini tapır və onların yaddaşını sizin yerinizə azad edir, ona görə siz heç vaxt <code>free</code> və ya <code>delete</code> çağırmırsınız.
 </div>
 
-## Həyatdan bənzətmə
+## Real bənzətmə
 
 <div class="analogy">
 

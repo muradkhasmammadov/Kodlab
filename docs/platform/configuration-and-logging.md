@@ -6,7 +6,7 @@
 
 Connection string-i və ya API URL-ni koda sərt yazmaq hər mühit üçün tətbiqi yenidən qurmaq deməkdir. Configuration **eyni build-in** fərqli parameter-lərlə noutbukunuzda, test mühitində və istehsalda işləməsinə imkan verir. Log isə gecə saat 3-də nəsə səhv gedəndə nə baş verdiyini öyrənmək üsuludur.
 
-## Həyatdan bənzətmə
+## Real bənzətmə
 
 <div class="analogy">
 

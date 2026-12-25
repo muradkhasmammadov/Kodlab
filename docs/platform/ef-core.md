@@ -6,7 +6,7 @@
 
 Demək olar ki, hər biznes tətbiqi məlumatı relyasiyalı verilənlər bazasında saxlayır. EF Core .NET-in standart **ORM**-idir (object-relational mapper): SQL string-lərini əl ilə yazıb sütunları property-lərə özünüz kopyalamaq əvəzinə `Order` və `Customer` object-ləri ilə işləyirsiniz.
 
-## Həyatdan bənzətmə
+## Real bənzətmə
 
 <div class="analogy">
 

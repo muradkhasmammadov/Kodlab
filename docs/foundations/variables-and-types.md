@@ -4,7 +4,7 @@
 <b>Bir cümlədə</b> <b>Variable</b> yaddaşda adı olan bir qutudur, onun <b>tipi</b> isə qutuya nə qoymaq olduğunu, qutunun nə qədər böyük olduğunu və onunla nə etmək mümkün olduğunu müəyyən edir.
 </div>
 
-## Həyatdan bənzətmə
+## Real bənzətmə
 
 <div class="analogy">
 

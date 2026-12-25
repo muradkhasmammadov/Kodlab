@@ -6,7 +6,7 @@
 
 Xətalar hər real proqramın bir hissəsidir: fayllar itir, şəbəkə kəsilir, istifadəçilər mənasız şeylər yazır. Exception-lar kodunuzun **normal yolunu** **xəta yolundan** allocate edir və xətanın səssizcə nəzərə alınmamasına imkan vermir. Onların stack boyu necə hərəkət etdiyini bilmək onları harada tutmalı və harada tutmamalı olduğunuzu göstərir.
 
-## Həyatdan bənzətmə
+## Real bənzətmə
 
 <div class="analogy">
 

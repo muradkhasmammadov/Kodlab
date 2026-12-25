@@ -6,7 +6,7 @@
 
 `foreach` `IEnumerable<T>` reallaşdıran istənilən şeylə işləyir. `yield return` ilə öz ardıcıllıqlarınızı bir neçə sətirdə yaza bilərsiniz: sonsuz ID stream-i, 10 GB faylın sətirləri (onu yükləmədən) və ya alqoritmin addımları. LINQ operatorları da məhz belə qurulub.
 
-## Həyatdan bənzətmə
+## Real bənzətmə
 
 <div class="analogy">
 

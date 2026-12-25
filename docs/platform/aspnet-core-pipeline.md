@@ -6,7 +6,7 @@
 
 Request ASP.NET Core tətbiqinə çatanda sizin kodunuz işləməzdən əvvəl çox şey baş verir: HTTPS-ə yönləndirmə, static fayllar, routing, autentifikasiya, avtorizasiya. Bunların hər biri **middleware** komponentidir və onların **ardıcıllığı** tətbiqinizin necə davranacağını müəyyən edir. Pipeline-ı görən kimi "niyə istifadəçim həmişə anonimdir?" kimi suallara cavab vermək asanlaşır.
 
-## Həyatdan bənzətmə
+## Real bənzətmə
 
 <div class="analogy">
 

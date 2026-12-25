@@ -6,7 +6,7 @@
 
 Method-lar bir məntiq parçasına ad verməyə, onu bir dəfə yazıb hər yerdə istifadə etməyə imkan verir. **Method-u çağıranda yaddaşda nə baş verdiyini** bilmək, əks halda sehr kimi görünən çox şeyi izah edir: lokal variable-lar niyə dəyərlərini "unudur", dəyişdirilmiş parameter niyə çağıranın variable-ını dəyişmir və `StackOverflowException` haradan gəlir.
 
-## Həyatdan bənzətmə
+## Real bənzətmə
 
 <div class="analogy">
 

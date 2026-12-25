@@ -6,7 +6,7 @@
 
 Unit testlər hər hissənin ayrılıqda işlədiyini sübut edir. Amma çoxlu səhv hissələrin **arasında** yaşayır: çatışmayan DI qeydiyyatı, səhv route, SQL-ə çevrilə bilməyən EF request-i, səhv yerdə olan middleware. İnteqrasiya testləri real şeyi yaddaşda, real (birdəfəlik) verilənlər bazası ilə işə salaraq bunları tutur.
 
-## Həyatdan bənzətmə
+## Real bənzətmə
 
 <div class="analogy">
 

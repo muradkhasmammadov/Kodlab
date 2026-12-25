@@ -6,7 +6,7 @@
 
 Inheritance **paylaşmaq** haqqındadır: ümumi kodu base class-da bir dəfə yazırsınız. Polymorphism **çeviklik** haqqındadır: `Animal` qəbul edən method itlərlə, pişiklərlə və gələn il əlavə olunacaq istənilən heyvanla bir sətir də dəyişmədən işləyir.
 
-## Həyatdan bənzətmə
+## Real bənzətmə
 
 <div class="analogy">
 

@@ -4,7 +4,7 @@
 <b>Bir cümlədə</b> C# kodunuz əvvəlcə <b>IL</b> adlanan universal intermediate language-ə compile olunur, sonra isə proqram işləyərkən <b>.NET runtime</b> həmin IL-i məhz sizin kompüteriniz üçün real maşın təlimatlarına çevirir.
 </div>
 
-## Həyatdan bənzətmə
+## Real bənzətmə
 
 <div class="analogy">
 

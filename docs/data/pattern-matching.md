@@ -6,7 +6,7 @@
 
 Köhnə üslubda kod tipi yoxlayır, çevirir, sonra iç-içə `if`-lərdə property-ləri bir-bir yoxlayır. Pattern-lər isə **məlumatın necə görünməli olduğunu** təsvir etməyə imkan verir, yoxlamanı, çevirməni və çıxarmanı C# sizin yerinizə edir. Switch expression-ləri ilə birlikdə uzun qərar kodunu cədvəl kimi oxunan bir şeyə çevirir.
 
-## Həyatdan bənzətmə
+## Real bənzətmə
 
 <div class="analogy">
 

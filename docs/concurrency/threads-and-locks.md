@@ -6,7 +6,7 @@
 
 Müasir prosessorların çoxlu nüvəsi var və .NET kodu məmnuniyyətlə eyni anda bir neçə thread-də işlədir: paralel loop-lar, çoxlu request-i idarə edən ASP.NET Core, arxa fon tapşırıqları. Bu, sürət üçün əladır, amma proqramlaşdırmanın ən çətin səhvlərini yaradır. Onlar yalnız bəzən, çox vaxt yalnız istehsalda üzə çıxır və breakpoint qoyanda yox olur.
 
-## Həyatdan bənzətmə
+## Real bənzətmə
 
 <div class="analogy">
 

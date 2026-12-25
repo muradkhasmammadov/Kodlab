@@ -6,7 +6,7 @@
 
 Generic-lərdən əvvəl təkrar istifadə olunan siyahı hər şeyi `object` kimi saxlayırdı. Ədədlər siyahısına təsadüfən string qoymaq olardı və hər oxuma çökə biləcək çevirmə tələb edirdi. Generic-lər həm təkrar istifadə, **həm də** təhlükəsizlik verir, value type-ləri üçün isə boxing-dən də qaçırlar.
 
-## Həyatdan bənzətmə
+## Real bənzətmə
 
 <div class="analogy">
 

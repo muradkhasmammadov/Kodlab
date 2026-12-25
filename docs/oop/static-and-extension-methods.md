@@ -6,7 +6,7 @@
 
 Hər şey konkret object-ə aid deyil. `Math.Sqrt`-ə "bir Math" lazım deyil. Neçə sifariş yaradıldığını sayan sayğac hər sifariş üçün ayrı deyil, ortaqdır. `static` məhz bunun üçündür. Extension method-ları isə `static` üzərində qurulur və `"hello".Shout()` kimi köməkçilər əlavə etməyə imkan verir. LINQ-in işləməsinin sirri də budur.
 
-## Həyatdan bənzətmə
+## Real bənzətmə
 
 <div class="analogy">
 

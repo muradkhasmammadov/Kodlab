@@ -6,7 +6,7 @@
 
 Class-lar standart seçimdir, amma C#-da hər biri konkret iş üçün yaradılmış daha üç tip növü var. Düzgün olanı seçmək niyyətinizi aydın edir və xeyli əl ilə yazılan kodu aradan qaldırır.
 
-## Həyatdan bənzətmə
+## Real bənzətmə
 
 <div class="analogy">
 

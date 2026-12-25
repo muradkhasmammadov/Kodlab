@@ -6,7 +6,7 @@
 
 `CheckoutService` ödəniş şlüzündən, e-poçt göndəricisindən və repozitoriyadan istifadə edir. Unit testlərin real kartlardan pul çıxmasını və ya real məktublar göndərməsini istəmirsiniz. Bəs "şlüz vaxtı aşdı" halını necə test edərdiniz? Dependency-ləri nəzarət etdiyiniz double-larla əvəz edin. Bu, yalnız class **interface-lərdən** asılı olduğu və onları **dependency injection** ilə aldığı üçün işləyir.
 
-## Həyatdan bənzətmə
+## Real bənzətmə
 
 <div class="analogy">
 

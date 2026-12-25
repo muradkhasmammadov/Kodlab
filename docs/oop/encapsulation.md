@@ -6,7 +6,7 @@
 
 Hər field public olsa, istənilən yerdəki istənilən kod bank balansını `-1 000 000`, yaşı isə `-5` edə bilər. Encapsulation object-i öz qaydalarının sahibi edir. C#-da bunun əsas aləti **property-dir** (property).
 
-## Həyatdan bənzətmə
+## Real bənzətmə
 
 <div class="analogy">
 

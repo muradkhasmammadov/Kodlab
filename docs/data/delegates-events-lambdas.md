@@ -6,7 +6,7 @@
 
 Bəzən məlumatı yox, **davranışı** ötürmək istəyirsiniz: "bunları qiymətə görə sırala", "yükləmə bitəndə mənə xəbər ver", "yalnız ... olan elementləri saxla". Delegate-lər funksiyaları saxlaya, ötürə və sonra çağıra biləcəyiniz dəyərlərə çevirir. LINQ, event-lər, callback-lər və ASP.NET Core-un minimal API-ləri hamısı bu bir ideyaya söykənir.
 
-## Həyatdan bənzətmə
+## Real bənzətmə
 
 <div class="analogy">
 

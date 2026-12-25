@@ -6,7 +6,7 @@
 
 Control flow olmasaydı, proqram hər sətri yuxarıdan aşağı bir dəfə icra edib dayanardı. Hər faydalı proqram qərar verməli ("parol düzdürmü?") və işi təkrarlamalıdır ("bu məktubu hər müştəriyə göndər"). C# bunun üçün iki növ alət verir: **branch-lar** və **loop-lar**.
 
-## Həyatdan bənzətmə
+## Real bənzətmə
 
 <div class="analogy">
 

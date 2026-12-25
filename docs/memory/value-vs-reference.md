@@ -6,7 +6,7 @@
 
 Bu, **C#-ın ən vacib ideyalarından biridir**. Bunu başa düşən kimi bir çox "qəribə" səhv birdən mənalı olur.
 
-## Həyatdan bənzətmə
+## Real bənzətmə
 
 <div class="compare">
 <div>

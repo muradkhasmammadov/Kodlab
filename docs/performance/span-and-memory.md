@@ -6,7 +6,7 @@
 
 Çoxlu kod məlumatı parçalara bölür: CSV sətrini təhlil etmək, bayt array-indən başlıq oxumaq, sətri kəsmək. Klassik üsul, `Substring` və `Split`, **hər parça üçün yeni object-lər** yaradır və qaynar loop-da bu allocation-lar garbage collector-u məşğul saxlayır. Span-lar isə orijinal məlumatın dilimləri üzərində işləməyə imkan verir.
 
-## Həyatdan bənzətmə
+## Real bənzətmə
 
 <div class="analogy">
 

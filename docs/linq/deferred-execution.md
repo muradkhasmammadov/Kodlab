@@ -4,7 +4,7 @@
 <b>Bir cümlədə</b> LINQ query-sini yazmaq onu <b>işə salmır</b>. Bu, yalnız <b>resept</b> qurur. İş sonra, kimsə nəticə üzərində dövrə vuranda (<code>foreach</code>, <code>ToList()</code>, <code>Count()</code>…) <b>hər dəfə bir element</b> olmaqla görülür.
 </div>
 
-## Həyatdan bənzətmə
+## Real bənzətmə
 
 <div class="analogy">
 

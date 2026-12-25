@@ -6,7 +6,7 @@
 
 C# yazmaq işin yalnız yarısıdır. Kodun layihələrə necə təşkil olunduğunu, layihələrin bir-birinə və NuGet paketlərinə necə reference etdiyini və `dotnet run` yazanda əslində nə baş verdiyini də bilmək lazımdır. Bu, real .NET kod bazasının xəritəsidir.
 
-## Həyatdan bənzətmə
+## Real bənzətmə
 
 <div class="analogy">
 

@@ -6,7 +6,7 @@
 
 Demək olar ki, hər proqram mətnlə işləyir: adlar, mesajlar, fayl yolları, JSON. C# string-lərini istifadə etmək asandır, amma bir detal, **immutability**, həm onların təhlükəsizliyini, həm də ən çox rast gəlinən performans tələsini izah edir.
 
-## Həyatdan bənzətmə
+## Real bənzətmə
 
 <div class="analogy">
 

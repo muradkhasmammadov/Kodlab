@@ -6,7 +6,7 @@
 
 Dependency injection (DI) hər müasir .NET tətbiqinə daxildir: ASP.NET Core, worker service-ləri, MAUI və Generic Host istifadə edən konsol tətbiqləri. Kodu **test edilə bilən** (testdə saxtasını ötürmək) və **çevik** (reallaşdırmanı bir sətirdə əvəz etmək) edən budur, həmçinin object-lərin ömrünü idarə edir ki, siz bununla məşğul olmayasınız.
 
-## Həyatdan bənzətmə
+## Real bənzətmə
 
 <div class="analogy">
 

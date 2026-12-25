@@ -6,7 +6,7 @@
 
 Testlər olmadan hər dəyişiklik qumardır: bunu düzəltmək onu sındırdımı? Testlərlə kodu inamla dəyişirsiniz, çünki qırmızı test bunu saniyələr ərzində sizə deyir. Testlər həm də **canlı sənəddir**: class-ın necə istifadə olunmalı olduğunu dəqiq göstərir.
 
-## Həyatdan bənzətmə
+## Real bənzətmə
 
 <div class="analogy">
 

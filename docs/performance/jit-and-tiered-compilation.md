@@ -6,7 +6,7 @@
 
 C# birbaşa machine code-a compile olunmur. Elə bu əlavə addım sayəsində eyni DLL Windows, Linux və macOS-da, Intel və ARM-da işləyir və .NET kodu **dəqiq prosessor** və işləyən proqramınızın **real davranışı** üçün optimallaşdıra bilir. Bunu başa düşmək warm-up (warm-up) vaxtlarını, benchmark-ların niyə warm-up tələb etdiyini və Native AOT-un nədən imtina etdiyini izah edir.
 
-## Həyatdan bənzətmə
+## Real bənzətmə
 
 <div class="analogy">
 

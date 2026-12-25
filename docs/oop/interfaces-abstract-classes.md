@@ -6,7 +6,7 @@
 
 Interface-lər dəyişdirilməsi və test edilməsi asan kod yazmaq üçün ən faydalı alətdir. Kodunuz `SmtpEmailSender` yerinə `IEmailSender`-dən asılı olanda, onu istifadə edən koda toxunmadan real göndəricini testlərdə saxta biri ilə, gələn il isə başqa provayderlə əvəz edə bilərsiniz.
 
-## Həyatdan bənzətmə
+## Real bənzətmə
 
 <div class="analogy">
 

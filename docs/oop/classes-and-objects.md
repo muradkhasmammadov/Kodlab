@@ -6,7 +6,7 @@
 
 İndiyə qədər proqramlarımız `int` və `string` kimi daxili tiplərdən istifadə edirdi. Real proqramlar isə **müştərilər, sifarişlər, hesab-fakturalar, oyunçular** haqqında danışır. Class-lar **məlumatı** (field-lər və property-lər) **davranışla** (method-lar) birləşdirən öz tiplərinizi yaratmağa imkan verir.
 
-## Həyatdan bənzətmə
+## Real bənzətmə
 
 <div class="analogy">
 
